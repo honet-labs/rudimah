@@ -19,6 +19,23 @@ class MfaManager
         return $user->mfaMethods()->where('is_verified', true)->exists();
     }
 
+    /**
+     * Apakah pengguna wajib MFA berdasarkan peran privileged di seluruh ruang kerja.
+     */
+    public function userRequiresMfa(User $user): bool
+    {
+        if ($user->is_super_admin) {
+            return true;
+        }
+
+        $privilegedRoles = config('rudimah.mfa.privileged_roles', ['owner', 'admin']);
+
+        return $user->memberships()
+            ->where('status', 'active')
+            ->whereIn('role', $privilegedRoles)
+            ->exists();
+    }
+
     public function createOtpChallenge(User $user, string $type = 'email'): MfaChallenge
     {
         // Generate random CSPRNG 6-digit code
@@ -171,5 +188,39 @@ class MfaManager
         }
 
         return $bytes;
+    }
+
+    /**
+     * Buat secret TOTP acak dalam encoding Base32 (kompatibel Google Authenticator).
+     */
+    public function generateSecret(int $bytes = 20): string
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $binary = '';
+
+        foreach (str_split(random_bytes($bytes)) as $char) {
+            $binary .= sprintf('%08b', ord($char));
+        }
+
+        $secret = '';
+        for ($i = 0; $i < strlen($binary); $i += 5) {
+            $chunk = substr($binary, $i, 5);
+            $secret .= $alphabet[bindec(str_pad($chunk, 5, '0'))];
+        }
+
+        return $secret;
+    }
+
+    /**
+     * URI otpauth:// untuk pendaftaran aplikasi authenticator.
+     */
+    public function provisioningUri(string $secret, string $account, string $issuer = 'RUDIMAH'): string
+    {
+        return sprintf(
+            'otpauth://totp/%s?secret=%s&issuer=%s&algorithm=SHA1&digits=6&period=30',
+            rawurlencode($issuer . ':' . $account),
+            $secret,
+            rawurlencode($issuer)
+        );
     }
 }

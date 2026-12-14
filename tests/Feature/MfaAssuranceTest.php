@@ -11,6 +11,8 @@ class MfaAssuranceTest extends TestCase
 {
     public function test_privileged_roles_require_mfa(): void
     {
+        config(['rudimah.mfa.privileged_roles' => ['owner', 'admin']]);
+
         $mfaManager = new MfaManager();
 
         $ownerUser = new User([
@@ -64,7 +66,7 @@ class MfaAssuranceTest extends TestCase
 
     public function test_ensure_mfa_verified_middleware_protects_routes(): void
     {
-        $middleware = new \App\Core\MFA\Http\Middleware\EnsureMfaVerified();
+        $middleware = app(\App\Core\MFA\Http\Middleware\EnsureMfaVerified::class);
 
         // Pengguna tanpa MFA aktif diizinkan lanjut
         $userWithoutMfa = new User([

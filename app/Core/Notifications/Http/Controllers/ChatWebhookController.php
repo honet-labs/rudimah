@@ -3,6 +3,7 @@
 namespace App\Core\Notifications\Http\Controllers;
 
 use App\Core\Notifications\Services\ExternalChatGatewayService;
+use App\Core\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -95,6 +96,10 @@ class ChatWebhookController
                 'message' => $e->getMessage(),
             ], 500);
         }
+        finally {
+            // Konteks ruang tidak boleh bocor ke request/job berikutnya.
+            TenantContext::clear();
+        }
     }
 
     /**
@@ -163,6 +168,10 @@ class ChatWebhookController
                 'ok' => false,
                 'message' => $e->getMessage(),
             ], 500);
+        }
+        finally {
+            // Konteks ruang tidak boleh bocor ke request/job berikutnya.
+            TenantContext::clear();
         }
     }
 

@@ -54,8 +54,11 @@ Aset: kredensial, sessions, MFA seeds, tenant membership, receipt images, transa
 
 ### 7.1 Kontrol yang sudah diterapkan
 - Peran `viewer` bersifat read-only dan ditegakkan terpusat di `ResolveTenantMiddleware`; request non-safe ditolak 403.
-- Entitlement aplikasi dicek dari `AppRegistry`; modul nonaktif/tidak dikenal menghasilkan 404 walaupun route-nya ada.
+- Entitlement aplikasi dicek dari `AppRegistry::isEnabledForTenant()`: modul harus aktif global dan punya baris `tenant_apps` aktif untuk ruang kerja (tanpa baris = mengikuti status global). Modul nonaktif/tidak dikenal menghasilkan 404 walaupun route-nya ada.
 - Webhook WAHA dan Telegram wajib menyertakan secret (`WAHA_WEBHOOK_SECRET` / `TELEGRAM_WEBHOOK_SECRET`). Secret kosong menghasilkan 503, signature salah 403; perbandingan memakai `hash_equals`.
+  - WAHA: set header `X-Webhook-Secret` pada konfigurasi webhook (`webhooks[].customHeaders`), atau kirim secret yang sama pada query `?secret=` bila versi WAHA belum mendukung custom header.
+  - Telegram: header `X-Telegram-Bot-Api-Secret-Token` diisi lewat parameter `secret_token` saat `setWebhook`.
+- MFA: peran `owner`/`admin` wajib mendaftarkan TOTP (`/mfa/setup`) sebelum mengakses ruang kerja; middleware `EnsureMfaVerified` menegakkan kebijakan ini.
 - Rate limit: login/registrasi/MFA 10/menit/IP, reset password 5/menit/IP, webhook 120/menit/IP.
 - Lampiran (transaksi, tagihan, tabungan, struk OCR) disimpan di `storage/app/private/tenants/{tenant_id}/...` dan hanya disajikan lewat route ber-sesi `/t/{tenantSlug}/files/{folder}/{filename}` dengan validasi nama berkas.
 

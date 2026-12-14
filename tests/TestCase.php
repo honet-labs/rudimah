@@ -14,6 +14,8 @@ abstract class TestCase extends BaseTestCase
         config([
             'app.key' => 'base64:' . base64_encode(str_repeat('t', 32)),
             'app.env' => 'testing',
+            // Penegakan MFA untuk peran privileged diuji khusus di MfaEnrollmentTest.
+            'rudimah.mfa.privileged_roles' => ['__none__'],
             'session.driver' => 'array',
             'cache.default' => 'array',
             'database.default' => 'platform',

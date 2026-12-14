@@ -196,7 +196,8 @@ if [ -z "${ROOT_DB_PASS:-}" ]; then
 fi
 
 if [ -z "${ADMIN_PASS:-}" ]; then
-    ADMIN_PASS=$(openssl rand -hex 12 2>/dev/null || echo "AdminRUDIMAH2026!")
+    # Wajib memuat huruf dan angka agar lolos kebijakan kata sandi aplikasi.
+    ADMIN_PASS="Rd$(openssl rand -hex 10 2>/dev/null || echo "adminrudimah2026")9"
 fi
 
 if [ -z "${WAHA_WEBHOOK_SECRET:-}" ]; then

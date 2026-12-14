@@ -62,6 +62,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/mfa/challenge', [MfaController::class, 'showChallenge'])->name('mfa.challenge');
     Route::post('/mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:login')->name('mfa.verify');
+    Route::get('/mfa/setup', [MfaController::class, 'showSetup'])->name('mfa.setup');
+    Route::post('/mfa/setup', [MfaController::class, 'confirmSetup'])->middleware('throttle:login')->name('mfa.setup.confirm');
+    Route::delete('/mfa/methods/{id}', [MfaController::class, 'destroyMethod'])->name('mfa.methods.destroy');
 });
 
 // Rute Portal Utama RUDIMAH (Telah Login & Lolos Verifikasi MFA)

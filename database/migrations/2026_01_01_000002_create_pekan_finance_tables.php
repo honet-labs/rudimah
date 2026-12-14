@@ -10,17 +10,7 @@ return new class extends Migration
     {
         $schema = Schema::connection('pekan');
 
-        // Bersihkan tabel yang mungkin terbuat sebagian jika migrasi sebelumnya gagal
-        $schema->dropIfExists('finance_receipt_scans');
-        $schema->dropIfExists('finance_reminders');
-        $schema->dropIfExists('finance_savings');
-        $schema->dropIfExists('finance_budgets');
-        $schema->dropIfExists('finance_transaction_attachments');
-        $schema->dropIfExists('finance_transaction_items');
-        $schema->dropIfExists('finance_transactions');
-        $schema->dropIfExists('finance_categories');
-        $schema->dropIfExists('finance_accounts');
-
+        // Migrasi wajib aditif: tabel yang sudah ada tidak boleh dihapus di up().
         $schema->create('finance_accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id')->index();

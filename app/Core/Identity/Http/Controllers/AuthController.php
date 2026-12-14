@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,6 +59,15 @@ class AuthController
                 return redirect()->route('mfa.challenge');
             }
 
+            // Peran privileged tanpa faktor kuat diarahkan mendaftar TOTP lebih dulu.
+            if (app(\App\Core\MFA\MfaManager::class)->userRequiresMfa($user)) {
+                $request->session()->forget('mfa_verified');
+                $request->session()->put('mfa_required', true);
+
+                return redirect()->route('mfa.setup')
+                    ->with('status', 'Akun administrator wajib mengaktifkan autentikasi dua faktor (TOTP) sebelum melanjutkan.');
+            }
+
             $request->session()->put('mfa_verified', true);
             $request->session()->forget('mfa_required');
 
@@ -77,7 +87,7 @@ class AuthController
         $validated = $request->validate([
             'name' => 'required|string|max:200',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::min(10)->letters()->numbers()],
         ]);
 
         $email = strtolower(trim($validated['email']));
@@ -222,7 +232,7 @@ class AuthController
         $validated = $request->validate([
             'token' => 'required|string',
             'email' => 'required|email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::min(10)->letters()->numbers()],
         ]);
 
         $email = strtolower(trim($validated['email']));

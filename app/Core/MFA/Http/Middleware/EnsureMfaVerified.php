@@ -2,12 +2,17 @@
 
 namespace App\Core\MFA\Http\Middleware;
 
+use App\Core\MFA\MfaManager;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureMfaVerified
 {
+    public function __construct(
+        protected MfaManager $mfaManager
+    ) {}
+
     /**
      * Pastikan pengguna yang memiliki MFA aktif telah menyelesaikan verifikasi sebelum mengakses area aplikasi.
      */
@@ -34,6 +39,15 @@ class EnsureMfaVerified
 
                 return redirect()->route('mfa.challenge');
             }
+        } elseif ($this->mfaManager->userRequiresMfa($user)) {
+            // Peran privileged wajib mendaftarkan faktor kuat sebelum memakai aplikasi.
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Pendaftaran MFA wajib diselesaikan oleh peran administrator.',
+                ], 403);
+            }
+
+            return redirect()->route('mfa.setup');
         }
 
         return $next($request);

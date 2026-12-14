@@ -10,7 +10,7 @@ mkdir -p \
     /var/www/html/bootstrap/cache
 
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
-chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
 # 2. Inisialisasi otomatis jika perintah adalah php-fpm (container app)
 if [ "$1" = "php-fpm" ]; then
@@ -74,8 +74,11 @@ if [ "$1" = "php-fpm" ]; then
     echo "[*] Menjalankan migrasi basis data..."
     php artisan migrate --force || true
 
-    echo "[*] Menjalankan seeder data awal..."
-    php artisan db:seed --force || true
+    # Seeder hanya berjalan bila diminta eksplisit agar restart tidak mengubah data.
+    if [ "${RUDIMAH_RUN_SEEDER:-false}" = "true" ]; then
+        echo "[*] Menjalankan seeder data awal..."
+        php artisan db:seed --force || true
+    fi
 
     # Buat symbolic link storage
     php artisan storage:link --force 2>/dev/null || true
@@ -85,7 +88,7 @@ if [ "$1" = "php-fpm" ]; then
 
     # Pastikan izin storage, session, dan cache selalu dapat ditulis penuh oleh www-data
     chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
-    chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+    chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 fi
 
 # 3. Jeda inisialisasi jika proses adalah worker antrean
@@ -96,6 +99,6 @@ fi
 
 # Pastikan izin storage selalu aman sebelum proses dieksekusi
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
-chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
 exec "$@"

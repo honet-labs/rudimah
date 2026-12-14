@@ -51,10 +51,9 @@ class ResolveTenantMiddleware
                 abort(403, 'Peran Viewer hanya dapat membaca data ruang kerja.');
             }
 
-            // Entitlement aplikasi: modul yang dinonaktifkan tidak boleh diakses walau route ada.
+            // Entitlement aplikasi: modul harus aktif global DAN di-entitle ke ruang kerja ini.
             if ($request->segment(3) === 'apps' && ($appSlug = $request->segment(4))) {
-                $manifest = AppRegistry::find($appSlug);
-                if (!$manifest || !$manifest->enabled) {
+                if (!AppRegistry::isEnabledForTenant($tenant->id, $appSlug)) {
                     abort(404, 'Aplikasi tidak tersedia untuk ruang kerja ini.');
                 }
             }

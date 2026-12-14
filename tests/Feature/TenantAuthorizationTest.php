@@ -149,6 +149,21 @@ class TenantAuthorizationTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_app_disabled_for_tenant_is_not_reachable(): void
+    {
+        $tenant = $this->tenant('tenant-entitlement');
+        $user = $this->member($tenant, 'owner');
+
+        \App\Core\Applications\Models\TenantApp::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('app_slug', 'pekan')
+            ->update(['is_enabled' => false]);
+
+        $this->actingAs($user)
+            ->get('/t/tenant-entitlement/apps/pekan/transactions')
+            ->assertNotFound();
+    }
+
     public function test_webhook_requires_configured_secret_and_valid_signature(): void
     {
         config(['rudimah.webhooks.telegram_secret' => '']);

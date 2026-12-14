@@ -32,4 +32,23 @@ class AppRegistry
 
         return null;
     }
+
+    /**
+     * Apakah aplikasi aktif secara global dan di-entitle ke ruang kerja tertentu.
+     */
+    public static function isEnabledForTenant(string $tenantId, string $key): bool
+    {
+        $manifest = self::find($key);
+
+        if (!$manifest || !$manifest->enabled) {
+            return false;
+        }
+
+        $rows = \App\Core\Applications\Models\TenantApp::query()
+            ->where('tenant_id', $tenantId)
+            ->where('app_slug', $manifest->slug);
+
+        // Tanpa baris entitlement eksplisit, modul mengikuti status global (default aktif).
+        return $rows->exists() ? (bool) $rows->value('is_enabled') : true;
+    }
 }
