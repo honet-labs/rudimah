@@ -7,6 +7,7 @@ storage/*.key
 .env
 .env.backup
 .phpunit.result.cache
+bootstrap/cache
 tests
 docs
 *.log
