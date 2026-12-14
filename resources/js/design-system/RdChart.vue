@@ -56,7 +56,7 @@ async function loadECharts(): Promise<any> {
 
         const script = document.createElement('script');
         script.id = scriptId;
-        script.src = 'https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js';
+        script.src = 'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js';
         script.async = true;
         script.onload = () => {
           cachedECharts = (window as any).echarts;
