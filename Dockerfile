@@ -8,7 +8,8 @@ COPY . .
 RUN npm run build
 
 # Stage 2: PHP Application Runner
-FROM php:8.3-fpm-alpine
+# Composer mengunci symfony 8.x yang menuntut PHP >= 8.4.1, jadi image dasar wajib 8.4.
+FROM php:8.4-fpm-alpine
 
 # Install System Dependencies & PHP Extensions
 RUN apk add --no-cache \
