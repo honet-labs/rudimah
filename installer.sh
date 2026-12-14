@@ -199,6 +199,14 @@ if [ -z "${ADMIN_PASS:-}" ]; then
     ADMIN_PASS=$(openssl rand -hex 12 2>/dev/null || echo "AdminRUDIMAH2026!")
 fi
 
+if [ -z "${WAHA_WEBHOOK_SECRET:-}" ]; then
+    WAHA_WEBHOOK_SECRET=$(openssl rand -hex 24 2>/dev/null || echo "")
+fi
+
+if [ -z "${TELEGRAM_WEBHOOK_SECRET:-}" ]; then
+    TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24 2>/dev/null || echo "")
+fi
+
 if [ -z "${APP_KEY:-}" ]; then
     APP_KEY="base64:$(openssl rand -base64 32 2>/dev/null || echo "KjU2aGs4OWpmODkzag==")"
 fi
@@ -260,6 +268,9 @@ REDIS_PORT=6379
 
 AI_DEFAULT_PROVIDER=$AI_PROVIDER
 OCR_AUTO_COMMIT=false
+
+WAHA_WEBHOOK_SECRET=$WAHA_WEBHOOK_SECRET
+TELEGRAM_WEBHOOK_SECRET=$TELEGRAM_WEBHOOK_SECRET
 EOF
 
 chmod 600 .env

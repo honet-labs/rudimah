@@ -42,7 +42,7 @@ class DashboardController
                     'category_name' => $tx->category?->name ?? 'Umum',
                     'type' => $tx->type,
                     'amount_minor' => $tx->amount_minor,
-                    'currency' => $tx->currency ?? 'Rp',
+                    'currency' => $tx->currency ?? 'IDR',
                     'transaction_date' => $tx->transaction_date ? $tx->transaction_date->toDateString() : now()->toDateString(),
                     'description' => $tx->description ?? '-',
                     'created_at' => $tx->created_at ? $tx->created_at->toIso8601String() : now()->toIso8601String(),

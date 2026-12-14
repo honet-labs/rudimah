@@ -2,26 +2,33 @@
 
 namespace App\Modules\Pekan\Services;
 
+use App\Core\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class AttachmentUploadService
 {
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
+
     /**
-     * Simpan beberapa gambar ke public/uploads/{folder}
+     * Simpan lampiran ke storage privat ber-prefix tenant, bukan ke public webroot.
      *
      * @param UploadedFile[] $files
-     * @param string $folder 'reminders' | 'savings'
+     * @param string $folder 'transactions' | 'reminders' | 'savings' | 'receipts'
      * @return array
      */
     public function uploadMultiple(array $files, string $folder = 'attachments'): array
     {
-        $uploaded = [];
-        $targetDir = public_path("uploads/{$folder}");
-
-        if (!is_dir($targetDir)) {
-            @mkdir($targetDir, 0755, true);
+        $tenant = TenantContext::get();
+        if (!$tenant) {
+            throw new \RuntimeException('Konteks ruang belum aktif.');
         }
+
+        $targetDir = storage_path("app/private/tenants/{$tenant->id}/uploads/{$folder}");
+        File::ensureDirectoryExists($targetDir, 0750, true);
+
+        $uploaded = [];
 
         foreach ($files as $file) {
             if (!$file instanceof UploadedFile || !$file->isValid()) {
@@ -29,31 +36,31 @@ class AttachmentUploadService
             }
 
             // Kamera mobile kadang mengirim nama tanpa ekstensi. Gunakan MIME terdeteksi.
-            $ext = $file->guessExtension() ?: strtolower($file->getClientOriginalExtension());
-            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'])) {
+            $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+            if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
                 continue;
             }
 
             $uuid = (string) Str::uuid();
             $filename = "{$uuid}.{$ext}";
+            $destination = "{$targetDir}/{$filename}";
 
             try {
                 // Jangan memindahkan temp file: OCR dan request masih membutuhkannya.
-                if (!copy($file->getRealPath(), "{$targetDir}/{$filename}")) {
+                if (!copy($file->getRealPath(), $destination)) {
                     throw new \RuntimeException('Gagal menyalin lampiran.');
                 }
-                $filePath = "{$targetDir}/{$filename}";
-                $fileSize = file_exists($filePath) ? filesize($filePath) : 0;
+                @chmod($destination, 0640);
 
                 $uploaded[] = [
                     'id' => $uuid,
                     'name' => $file->getClientOriginalName(),
-                    'url' => "/uploads/{$folder}/{$filename}",
-                    'size' => $fileSize,
+                    'url' => "/t/{$tenant->slug}/files/{$folder}/{$filename}",
+                    'size' => filesize($destination) ?: 0,
                     'created_at' => now()->toIso8601String(),
                 ];
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning("[AttachmentUploadService] Gagal menyimpan salinan fisik berkas {$filename}: " . $e->getMessage());
+                \Illuminate\Support\Facades\Log::warning("[AttachmentUploadService] Gagal menyimpan lampiran {$filename}: " . $e->getMessage());
                 throw new \RuntimeException('Lampiran belum tersimpan. Silakan coba unggah kembali.', 0, $e);
             }
         }
@@ -62,18 +69,34 @@ class AttachmentUploadService
     }
 
     /**
-     * Hapus berkas gambar lama dari direktori public uploads
+     * Hapus lampiran privat. URL legacy /uploads/... tetap ditangani agar data lama bisa dibersihkan.
      */
     public function deleteFile(?string $url): void
     {
-        if (empty($url) || !str_starts_with($url, '/uploads/')) {
+        if (empty($url)) {
             return;
         }
 
-        $relativePath = ltrim($url, '/');
-        $fullPath = public_path($relativePath);
-        if (file_exists($fullPath) && is_file($fullPath)) {
-            @unlink($fullPath);
+        if (preg_match('#^/uploads/([^/]+)/([^/]+)$#', $url, $matches)) {
+            $legacyPath = public_path("uploads/{$matches[1]}/{$matches[2]}");
+            if (is_file($legacyPath)) {
+                @unlink($legacyPath);
+            }
+            return;
+        }
+
+        if (!preg_match('#^/t/[^/]+/files/([^/]+)/([^/]+)$#', $url, $matches)) {
+            return;
+        }
+
+        $tenantId = TenantContext::id();
+        if (!$tenantId) {
+            return;
+        }
+
+        $path = storage_path("app/private/tenants/{$tenantId}/uploads/{$matches[1]}/{$matches[2]}");
+        if (is_file($path)) {
+            @unlink($path);
         }
     }
 }

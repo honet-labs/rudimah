@@ -8,6 +8,7 @@ use App\Core\Identity\Http\Controllers\WorkspaceController;
 use App\Core\MFA\Http\Controllers\MfaController;
 use App\Core\MFA\Http\Middleware\EnsureMfaVerified;
 use App\Core\Tenancy\ResolveTenantMiddleware;
+use App\Http\Controllers\AttachmentController;
 use App\Modules\App1\Http\Controllers\App1Controller;
 use App\Modules\App2\Http\Controllers\App2Controller;
 use App\Modules\Pekan\Http\Controllers\AccountController;
@@ -46,13 +47,13 @@ Route::get('/csrf-token', function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:login');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->middleware('throttle:password-reset')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -60,7 +61,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Rute MFA
 Route::middleware('auth')->group(function () {
     Route::get('/mfa/challenge', [MfaController::class, 'showChallenge'])->name('mfa.challenge');
-    Route::post('/mfa/verify', [MfaController::class, 'verify'])->name('mfa.verify');
+    Route::post('/mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:login')->name('mfa.verify');
 });
 
 // Rute Portal Utama RUDIMAH (Telah Login & Lolos Verifikasi MFA)
@@ -99,6 +100,12 @@ Route::prefix('t/{tenantSlug}')->middleware(['auth', EnsureMfaVerified::class, R
     Route::get('/', function (string $tenantSlug) {
         return redirect("/t/{$tenantSlug}/apps/pekan/dashboard");
     });
+
+    // Lampiran privat ber-prefix tenant
+    Route::get('/files/{folder}/{filename}', [AttachmentController::class, 'show'])
+        ->where('folder', '[a-z]+')
+        ->where('filename', '[0-9a-fA-F-]+\.[a-zA-Z0-9]+')
+        ->name('files.show');
 
     // Asisten Cerdas AI (Terisolasi per Tenant)
     Route::prefix('assistant')->name('assistant.')->group(function () {

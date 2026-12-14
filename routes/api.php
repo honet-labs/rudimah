@@ -13,6 +13,6 @@ Route::get('/healthz', function () {
 });
 
 // Webhook integrasi obrolan WAHA & Telegram Bot
-Route::post('/webhook/whatsapp', [ChatWebhookController::class, 'handleWhatsApp']);
-Route::post('/webhook/telegram', [ChatWebhookController::class, 'handleTelegram']);
+Route::post('/webhook/whatsapp', [ChatWebhookController::class, 'handleWhatsApp'])->middleware('throttle:webhooks');
+Route::post('/webhook/telegram', [ChatWebhookController::class, 'handleTelegram'])->middleware('throttle:webhooks');
 

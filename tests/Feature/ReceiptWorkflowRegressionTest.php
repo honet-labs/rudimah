@@ -119,22 +119,16 @@ class ReceiptWorkflowRegressionTest extends TestCase
 
     public function test_mobile_upload_is_saved_as_a_real_transaction_attachment(): void
     {
-        $root = sys_get_temp_dir() . '/rudimah-upload-' . Str::uuid();
-        mkdir($root, 0700, true);
-        $this->app->usePublicPath($root);
         $file = UploadedFile::fake()->image('kamera.jpg', 200, 300);
         $this->post('/t/uji/apps/pekan/transactions', ['type' => 'expense', 'amount_minor' => 45000,
             'description' => 'Upload Mobile', 'transaction_date' => '2026-11-03', 'images' => [$file]])->assertRedirect();
         TenantContext::set($this->tenant);
         $transaction = FinanceTransaction::firstOrFail();
         $this->assertCount(1, $transaction->images);
-        $path = $root . $transaction->images[0]['url'];
+        $path = storage_path('app/private/tenants/' . $this->tenant->id . '/uploads/transactions/' . basename($transaction->images[0]['url']));
         $this->assertFileExists($path);
         $this->assertFileExists($file->getRealPath());
         unlink($path);
-        rmdir(dirname($path));
-        rmdir($root . '/uploads');
-        rmdir($root);
     }
 
     public function test_vision_retries_transient_failure_and_preserves_raw_date_and_total(): void
@@ -172,9 +166,6 @@ class ReceiptWorkflowRegressionTest extends TestCase
 
     public function test_receipt_upload_returns_the_saved_proof_and_draft_without_committing_a_transaction(): void
     {
-        $root = sys_get_temp_dir() . '/rudimah-ocr-' . Str::uuid();
-        mkdir($root, 0700, true);
-        $this->app->usePublicPath($root);
         Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode([
             'merchant_name' => 'Toko OCR', 'transaction_date_raw' => '03/11/26', 'subtotal_minor' => 48500,
             'discount_minor' => 3500, 'total_minor' => 45000,
@@ -189,12 +180,9 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertSame('pending_review', $scan->status);
         $this->assertSame(0, FinanceTransaction::count());
         $this->assertCount(1, $scan->images);
-        $path = $root . $scan->images[0]['url'];
+        $path = storage_path('app/private/tenants/' . $this->tenant->id . '/uploads/receipts/' . basename($scan->images[0]['url']));
         $this->assertFileExists($path);
         unlink($path);
-        rmdir(dirname($path));
-        rmdir($root . '/uploads');
-        rmdir($root);
     }
 
     public function test_correction_without_a_new_date_does_not_replace_the_original_date_with_today(): void

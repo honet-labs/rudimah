@@ -148,11 +148,11 @@ class TransactionService
                 );
             }
 
-            $targetAccountId = $data['account_id'] ?? $transaction->account_id;
+            $targetAccountId = ($data['account_id'] ?? null) ?: $transaction->account_id;
             $newAccount = $targetAccountId ? (FinanceAccount::find($targetAccountId) ?: $account) : $account;
 
             $updatePayload = [
-                'account_id' => $targetAccountId,
+                'account_id' => $targetAccountId ?: $transaction->account_id,
                 'category_id' => $resolvedCategoryId ?? $transaction->category_id,
                 'type' => $data['type'] ?? $transaction->type,
                 'amount_minor' => (int) ($data['amount_minor'] ?? $transaction->amount_minor),

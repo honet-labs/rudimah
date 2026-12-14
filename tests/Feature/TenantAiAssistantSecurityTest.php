@@ -232,7 +232,7 @@ class TenantAiAssistantSecurityTest extends TestCase
 
         $this->assertNotEmpty($actions);
         $this->assertEquals('update', $actions[0]['action']);
-        $this->assertEquals('256b9c1d', $actions[0]['id']);
+        $this->assertEquals('256b9c1d', $actions[0]['transaction_id']);
         $this->assertEquals(45000, $actions[0]['amount_minor']);
         $this->assertStringNotContainsString('[Info Sistem:', $cleanedReply);
     }

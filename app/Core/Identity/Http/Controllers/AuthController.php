@@ -81,35 +81,45 @@ class AuthController
         ]);
 
         $email = strtolower(trim($validated['email']));
-        $userId = (string) Str::uuid();
-        $user = User::create([
-            'id' => $userId,
-            'email' => $email,
-            'full_name' => $validated['name'],
-            'password' => $validated['password'],
-            'is_active' => true,
-        ]);
+        $baseSlug = Str::slug($validated['name'] . ' Personal') ?: 'personal';
 
-        // Buat tenant default personal
-        $tenantId = (string) Str::uuid();
-        $tenantSlug = Str::slug($validated['name'] . ' Personal');
-        $tenant = Tenant::create([
-            'id' => $tenantId,
-            'code' => $tenantSlug,
-            'name' => $validated['name'] . ' Personal',
-            'slug' => $tenantSlug,
-            'status' => 'active',
-            'timezone' => 'Asia/Jakarta',
-        ]);
+        // Slug tenant wajib unik; dua pengguna dengan nama sama tidak boleh gagal 500.
+        [$user, $tenant] = DB::connection('platform')->transaction(function () use ($validated, $email, $baseSlug) {
+            $tenantSlug = $baseSlug;
+            $counter = 1;
+            while (Tenant::where('slug', $tenantSlug)->orWhere('code', $tenantSlug)->exists()) {
+                $tenantSlug = "{$baseSlug}-{$counter}";
+                $counter++;
+            }
 
-        TenantMembership::create([
-            'id' => (string) Str::uuid(),
-            'tenant_id' => $tenant->id,
-            'user_id' => $user->id,
-            'role' => 'owner',
-            'status' => 'active',
-            'joined_at' => now(),
-        ]);
+            $user = User::create([
+                'id' => (string) Str::uuid(),
+                'email' => $email,
+                'full_name' => $validated['name'],
+                'password' => $validated['password'],
+                'is_active' => true,
+            ]);
+
+            $tenant = Tenant::create([
+                'id' => (string) Str::uuid(),
+                'code' => $tenantSlug,
+                'name' => $validated['name'] . ' Personal',
+                'slug' => $tenantSlug,
+                'status' => 'active',
+                'timezone' => 'Asia/Jakarta',
+            ]);
+
+            TenantMembership::create([
+                'id' => (string) Str::uuid(),
+                'tenant_id' => $tenant->id,
+                'user_id' => $user->id,
+                'role' => 'owner',
+                'status' => 'active',
+                'joined_at' => now(),
+            ]);
+
+            return [$user, $tenant];
+        });
 
         Auth::login($user);
         $request->session()->put('mfa_verified', true);

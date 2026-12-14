@@ -26,3 +26,11 @@ Catatan di atas adalah laporan historis, bukan hasil pengujian ulang pada sesi i
 - Suite regresi baru receipt/mobile/context: **13 tes / 67 assertions lulus**, menggunakan SQLite in-memory dan HTTP fake, bukan database atau AI produksi.
 - Build frontend serta integrasi browser fixture untuk upload, total, tanggal, ikon, dan responsivitas lulus.
 - Suite lama **belum seluruhnya lulus**: 4 errors dan 4 failures juga muncul pada baseline `d27f520` di environment pengujian ini. Klaim seluruh release gates selesai tidak dapat disimpulkan dari laporan historis.
+
+## 4. Verifikasi aktual hardening authorization, webhook, dan storage — 14 Desember 2026
+- `phpunit`: **54 tes / 243 assertions lulus** dengan SQLite in-memory untuk koneksi `platform` dan `pekan`.
+- `npm run build`: lulus (Vite 6, 1440 modul).
+- Cakupan baru:
+  - `TenantAuthorizationTest`: isolasi baca Tenant A/B, viewer read-only, owner tetap dapat menulis, modul nonaktif tidak dapat diakses, dan webhook menolak secret kosong/salah.
+  - Lampiran disimpan di `storage/app/private/tenants/{tenant_id}/...` dan disajikan lewat route `/t/{tenantSlug}/files/{folder}/{filename}` yang terikat sesi dan tenant.
+- Baseline AI parser diperbaiki: ekstraksi nominal `[Info Sistem]` tidak lagi mengambil angka dari ID UUID, ID `#...` terbaca, dan prefiks percakapan tidak ikut menjadi nama item.

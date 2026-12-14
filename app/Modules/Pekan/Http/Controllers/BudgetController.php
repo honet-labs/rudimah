@@ -123,7 +123,7 @@ class BudgetController
         $budget->category_id = $validated['category_id'];
         $budget->amount_limit_minor = $validated['amount_limit_minor'];
         $budget->spent_amount_minor = 0;
-        $budget->currency = 'Rp';
+        $budget->currency = 'IDR';
         $budget->period = $validated['period'];
         $budget->start_date = $validated['start_date'];
         $budget->end_date = !empty($validated['end_date']) ? $validated['end_date'] : null;

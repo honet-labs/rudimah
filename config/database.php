@@ -5,7 +5,7 @@ return [
 
     'connections' => [
         'platform' => [
-            'driver' => 'mariadb',
+            'driver' => env('DB_PLATFORM_DRIVER', 'mariadb'),
             'url' => env('DB_PLATFORM_URL'),
             'host' => env('DB_PLATFORM_HOST', env('DB_HOST', 'mariadb')),
             'port' => env('DB_PLATFORM_PORT', env('DB_PORT', '3306')),
@@ -21,7 +21,7 @@ return [
         ],
 
         'pekan' => [
-            'driver' => 'mariadb',
+            'driver' => env('DB_PEKAN_DRIVER', 'mariadb'),
             'url' => env('DB_PEKAN_URL'),
             'host' => env('DB_PEKAN_HOST', env('DB_HOST', 'mariadb')),
             'port' => env('DB_PEKAN_PORT', env('DB_PORT', '3306')),

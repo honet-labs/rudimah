@@ -4,6 +4,7 @@
 /storage/*.key
 /storage/logs/*
 /storage/framework/*
+/storage/app/private/*
 /bootstrap/cache/*.php
 /.phpunit.cache
 /vendor

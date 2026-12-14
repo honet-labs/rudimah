@@ -12,7 +12,7 @@ class AppAccessTest extends TestCase
 {
     public function test_launch_app_redirects_to_active_tenant(): void
     {
-        $tenant = new Tenant([
+        $tenant = Tenant::create([
             'id' => (string) Str::uuid(),
             'code' => 'keluarga-uji',
             'name' => 'Keluarga Uji',
@@ -20,10 +20,11 @@ class AppAccessTest extends TestCase
             'status' => 'active',
         ]);
 
-        $user = new User([
+        $user = User::create([
             'id' => (string) Str::uuid(),
             'email' => 'superadmin@test.local',
             'full_name' => 'Super Admin Test',
+            'password' => 'rahasia-uji',
             'is_active' => true,
             'is_super_admin' => true,
         ]);
@@ -44,7 +45,7 @@ class AppAccessTest extends TestCase
 
     public function test_launch_skeleton_apps_resolves_correctly(): void
     {
-        $tenant = new Tenant([
+        $tenant = Tenant::create([
             'id' => (string) Str::uuid(),
             'code' => 'keluarga-uji',
             'name' => 'Keluarga Uji',
@@ -52,10 +53,11 @@ class AppAccessTest extends TestCase
             'status' => 'active',
         ]);
 
-        $user = new User([
+        $user = User::create([
             'id' => (string) Str::uuid(),
             'email' => 'superadmin@test.local',
             'full_name' => 'Super Admin Test',
+            'password' => 'rahasia-uji',
             'is_active' => true,
             'is_super_admin' => true,
         ]);

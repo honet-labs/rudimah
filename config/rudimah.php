@@ -90,4 +90,9 @@ return [
             'waha_session' => env('WAHA_SESSION', 'default'),
         ],
     ],
+
+    'webhooks' => [
+        'whatsapp_secret' => env('WAHA_WEBHOOK_SECRET', ''),
+        'telegram_secret' => env('TELEGRAM_WEBHOOK_SECRET', ''),
+    ],
 ];

@@ -6,10 +6,8 @@ use App\Core\Applications\AppRegistry;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\Pekan\Models\FinanceSavings;
 use App\Modules\Pekan\Services\AttachmentUploadService;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -91,26 +89,14 @@ class SavingsController
         $savings->name = $validated['name'];
         $savings->target_amount_minor = $validated['target_amount_minor'];
         $savings->current_amount_minor = $validated['current_amount_minor'] ?? 0;
-        $savings->currency = 'Rp';
+        $savings->currency = 'IDR';
         $savings->start_date = now()->toDateString();
         $savings->target_date = $validated['target_date'] ?? null;
         $savings->notes = $validated['notes'] ?? null;
         $savings->images = $uploadedImages;
         $savings->status = 'active';
         $savings->created_by = auth()->id();
-
-        try {
-            $savings->save();
-        } catch (\Throwable $e) {
-            if (str_contains($e->getMessage(), "Unknown column 'images'")) {
-                Schema::connection('pekan')->table('finance_savings', function (Blueprint $table) {
-                    $table->json('images')->nullable()->after('notes');
-                });
-                $savings->save();
-            } else {
-                throw $e;
-            }
-        }
+        $savings->save();
 
         $slug = $tenant?->slug ?: $tenantSlug;
         return redirect("/t/{$slug}/apps/pekan/savings")

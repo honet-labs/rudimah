@@ -52,6 +52,13 @@ Aset: kredensial, sessions, MFA seeds, tenant membership, receipt images, transa
 - No unresolved Critical/High without explicit risk acceptance and mitigation.
 - Security review required for every new external integration, data export endpoint, and privileged action.
 
+### 7.1 Kontrol yang sudah diterapkan
+- Peran `viewer` bersifat read-only dan ditegakkan terpusat di `ResolveTenantMiddleware`; request non-safe ditolak 403.
+- Entitlement aplikasi dicek dari `AppRegistry`; modul nonaktif/tidak dikenal menghasilkan 404 walaupun route-nya ada.
+- Webhook WAHA dan Telegram wajib menyertakan secret (`WAHA_WEBHOOK_SECRET` / `TELEGRAM_WEBHOOK_SECRET`). Secret kosong menghasilkan 503, signature salah 403; perbandingan memakai `hash_equals`.
+- Rate limit: login/registrasi/MFA 10/menit/IP, reset password 5/menit/IP, webhook 120/menit/IP.
+- Lampiran (transaksi, tagihan, tabungan, struk OCR) disimpan di `storage/app/private/tenants/{tenant_id}/...` dan hanya disajikan lewat route ber-sesi `/t/{tenantSlug}/files/{folder}/{filename}` dengan validasi nama berkas.
+
 ## 8. Referensi
 - https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
 - https://owasp.org/www-project-application-security-verification-standard/

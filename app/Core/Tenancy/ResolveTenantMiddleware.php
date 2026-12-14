@@ -5,6 +5,7 @@ namespace App\Core\Tenancy;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use App\Core\Applications\AppRegistry;
 use App\Core\Tenancy\Models\Tenant;
 use App\Core\Tenancy\Models\TenantMembership;
 
@@ -44,6 +45,19 @@ class ResolveTenantMiddleware
             }
 
             $tenant->role = $membership ? $membership->role : ($user->is_super_admin ? 'admin' : 'member');
+
+            // Viewer bersifat read-only; seluruh aksi tulis ditolak di titik pusat ini.
+            if (!$request->isMethodSafe() && $tenant->role === 'viewer' && !$user->is_super_admin) {
+                abort(403, 'Peran Viewer hanya dapat membaca data ruang kerja.');
+            }
+
+            // Entitlement aplikasi: modul yang dinonaktifkan tidak boleh diakses walau route ada.
+            if ($request->segment(3) === 'apps' && ($appSlug = $request->segment(4))) {
+                $manifest = AppRegistry::find($appSlug);
+                if (!$manifest || !$manifest->enabled) {
+                    abort(404, 'Aplikasi tidak tersedia untuk ruang kerja ini.');
+                }
+            }
 
             TenantContext::set($tenant);
             session(['current_tenant_slug' => $tenant->slug]);

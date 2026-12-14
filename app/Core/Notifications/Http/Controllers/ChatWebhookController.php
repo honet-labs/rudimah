@@ -21,6 +21,8 @@ class ChatWebhookController
      */
     public function handleWhatsApp(Request $request): JsonResponse
     {
+        $this->verifySecret($request, 'whatsapp', 'X-Webhook-Secret');
+
         try {
             $data = $request->all();
             $payload = $request->input('payload', $data);
@@ -100,6 +102,8 @@ class ChatWebhookController
      */
     public function handleTelegram(Request $request): JsonResponse
     {
+        $this->verifySecret($request, 'telegram', 'X-Telegram-Bot-Api-Secret-Token');
+
         try {
             $message = $request->input('message');
             if (!$message) {
@@ -159,6 +163,22 @@ class ChatWebhookController
                 'ok' => false,
                 'message' => $e->getMessage(),
             ], 500);
+        }
+    }
+
+    /**
+     * Verifikasi secret webhook. Fail-closed bila secret belum dikonfigurasi.
+     */
+    private function verifySecret(Request $request, string $channel, string $header): void
+    {
+        $secret = (string) config("rudimah.webhooks.{$channel}_secret", '');
+
+        if ($secret === '') {
+            abort(503, 'Webhook secret belum dikonfigurasi.');
+        }
+
+        if (!hash_equals($secret, (string) $request->header($header, ''))) {
+            abort(403, 'Signature webhook tidak valid.');
         }
     }
 }

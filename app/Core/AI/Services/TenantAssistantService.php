@@ -1248,7 +1248,10 @@ class TenantAssistantService
 
             $amountMinor = 0;
             $infoWithoutItems = preg_replace('/items:\s*\[.*?\]/is', '', $infoRaw);
-            if (preg_match('/(?:Rp\.?|IDR)?\s*([\d\.,]+)/i', $infoWithoutItems, $am)) {
+            $infoWithoutItems = preg_replace('/\bid\s*:\s*#?[a-f0-9\-]+/i', '', $infoWithoutItems);
+            if (preg_match('/(?:Rp\.?|IDR)\s*([\d\.,]+)/i', $infoWithoutItems, $am)) {
+                $amountMinor = (int) preg_replace('/[^\d]/', '', $am[1]);
+            } elseif (preg_match('/\b(?:total|amount|nominal)\b[^\d]{0,15}([\d\.,]+)/i', $infoWithoutItems, $am)) {
                 $amountMinor = (int) preg_replace('/[^\d]/', '', $am[1]);
             }
             if ($amountMinor <= 0 && !empty($parsedItems)) {
@@ -1267,7 +1270,7 @@ class TenantAssistantService
             }
 
             $txId = null;
-            if (preg_match('/ID:\s*([a-f0-9\-]+)/i', $infoRaw, $idm)) {
+            if (preg_match('/ID:\s*#?([a-f0-9\-]+)/i', $infoRaw, $idm)) {
                 $txId = trim($idm[1]);
             }
 
@@ -1491,11 +1494,12 @@ class TenantAssistantService
                 $rawItemName = trim($match[1]);
                 $rawNominal = trim($match[2]);
 
-                // Bersihkan stopwords di awal nama item
-                $rawItemName = preg_replace('/^(?:dan|serta|sama|lalu|juga|tadi|beli|makan|minum)\s+/i', '', $rawItemName);
-                $rawItemName = preg_replace('/^(?:makan\s+(?:siang|malam|pagi)\s+)/i', '', $rawItemName);
+                // Bersihkan stopwords dan penanda percakapan di awal nama item
+                $prefixPattern = '/^(?:saya|aku|kami|dan|serta|sama|lalu|juga|tadi|kemarin|barusan|beli|makan|minum|sarapan|jajan|jajanan|siang|malam|pagi)\s+/i';
+                while (preg_match($prefixPattern, $rawItemName)) {
+                    $rawItemName = preg_replace($prefixPattern, '', $rawItemName);
+                }
                 $rawItemName = preg_replace('/^(?:beli\s+)/i', '', $rawItemName);
-                $rawItemName = preg_replace('/^(?:sarapan|jajan|jajanan)\s+/i', '', $rawItemName);
                 $rawItemName = preg_replace('/\s+di\s+[a-zA-Z0-9\s]+$/i', '', $rawItemName);
                 $rawItemName = trim($rawItemName);
 
