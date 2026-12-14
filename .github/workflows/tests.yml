@@ -36,6 +36,9 @@ jobs:
       - name: Install Node dependencies
         run: npm install --no-audit
 
+      - name: Check money parsing
+        run: npm run test:format
+
       - name: Build frontend
         run: npm run build
 

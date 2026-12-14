@@ -12,6 +12,7 @@ import RdMoney from '../../../design-system/RdMoney.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
 import RdAlert from '../../../design-system/RdAlert.vue';
 import { calendarDate, localDate } from '../../../utils/date';
+import { toMinorUnit, toQuantity } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceCategory, Transaction, TransactionItem } from '../../../types/pekan';
 
@@ -63,7 +64,7 @@ const accountOptions = computed(() =>
 const initialItems: TransactionItem[] = (props.transaction.items && props.transaction.items.length > 0)
   ? props.transaction.items.map(it => ({
       item_name: it.item_name,
-      quantity: Number(it.quantity) || 1,
+      quantity: toQuantity(it.quantity),
       price_minor: it.price_minor || 0,
       discount_minor: it.discount_minor || 0,
       total_minor: it.total_minor || 0,
@@ -111,36 +112,48 @@ function removeItem(index: number) {
 }
 
 function updateItemTotal(item: TransactionItem) {
-  const line = (item.quantity * item.price_minor) - item.discount_minor;
-  item.total_minor = Math.max(0, line);
+  const line = (toQuantity(item.quantity) * toMinorUnit(item.price_minor)) - toMinorUnit(item.discount_minor);
+  item.total_minor = Math.max(0, Math.round(line));
 }
 
 // Preserve the verified receipt total when editing unrelated fields. Only apply item deltas.
 const initialItemsTotal = initialItems.reduce((sum, item) => sum + item.total_minor, 0);
 const subtotalMinor = computed(() => (props.transaction.subtotal_minor ?? props.transaction.amount_minor)
-  + items.value.reduce((sum, item) => sum + item.total_minor, 0) - initialItemsTotal);
-const grandTotalMinor = computed(() => subtotalMinor.value + taxMinor.value + serviceMinor.value - discountMinor.value);
+  + items.value.reduce((sum, item) => sum + toMinorUnit(item.total_minor), 0) - initialItemsTotal);
+const grandTotalMinor = computed(() => subtotalMinor.value + toMinorUnit(taxMinor.value) + toMinorUnit(serviceMinor.value) - toMinorUnit(discountMinor.value));
+
+function normalizedItems() {
+  return items.value.map((it) => ({
+    ...it,
+    quantity: toQuantity(it.quantity),
+    price_minor: toMinorUnit(it.price_minor),
+    discount_minor: toMinorUnit(it.discount_minor),
+    total_minor: toMinorUnit(it.total_minor),
+  }));
+}
 
 function handleSubmit() {
   if (isSubmitting.value) return;
   isSubmitting.value = true;
+
+  const amountMinor = toMinorUnit(grandTotalMinor.value);
 
   router.post(`/t/${props.tenant.slug}/apps/pekan/transactions/${props.transaction.id}`, {
     _method: 'put',
     account_id: accountId.value || null,
     type: transactionType.value,
     category_id: categoryId.value || null,
-    amount_minor: grandTotalMinor.value > 0 ? grandTotalMinor.value : props.transaction.amount_minor,
+    amount_minor: amountMinor > 0 ? amountMinor : toMinorUnit(props.transaction.amount_minor),
     transaction_date: transactionDate.value,
     description: description.value || 'Pencatatan transaksi',
     merchant_name: merchantName.value,
     receipt_number: receiptNumber.value,
     notes: notes.value,
-    items: items.value,
-    subtotal_minor: subtotalMinor.value,
-    tax_minor: taxMinor.value,
-    service_charge_minor: serviceMinor.value,
-    receipt_discount_minor: discountMinor.value,
+    items: normalizedItems(),
+    subtotal_minor: toMinorUnit(subtotalMinor.value),
+    tax_minor: toMinorUnit(taxMinor.value),
+    service_charge_minor: toMinorUnit(serviceMinor.value),
+    receipt_discount_minor: toMinorUnit(discountMinor.value),
     images: images.value,
     existing_images: JSON.stringify(existingImages.value.map(image => image.id)),
   }, {
@@ -298,10 +311,9 @@ function handleSubmit() {
                 <div>
                   <RdInput
                     :id="`qty_${idx}`"
-                    v-model.number="item.quantity"
-                    type="number"
-                    step="any"
-                    min="0.0001"
+                    v-model="item.quantity"
+                    type="text"
+                    inputmode="decimal"
                     placeholder="Qty"
                     @input="updateItemTotal(item)"
                   />
@@ -309,8 +321,9 @@ function handleSubmit() {
                 <div>
                   <RdInput
                     :id="`price_${idx}`"
-                    v-model.number="item.price_minor"
-                    type="number"
+                    v-model="item.price_minor"
+                    type="text"
+                    inputmode="decimal"
                     min="0"
                     placeholder="Harga satuan"
                     @input="updateItemTotal(item)"

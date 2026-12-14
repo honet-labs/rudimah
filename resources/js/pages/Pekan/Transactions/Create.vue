@@ -11,6 +11,7 @@ import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
 import RdAlert from '../../../design-system/RdAlert.vue';
 import { localDate } from '../../../utils/date';
+import { toMinorUnit, toQuantity } from '../../../utils/format';
 import RdMoney from '../../../design-system/RdMoney.vue';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceCategory, TransactionItem } from '../../../types/pekan';
@@ -84,13 +85,23 @@ function removeItem(index: number) {
 }
 
 function updateItemTotal(item: TransactionItem) {
-  const line = (item.quantity * item.price_minor) - item.discount_minor;
-  item.total_minor = Math.max(0, line);
+  const line = (toQuantity(item.quantity) * toMinorUnit(item.price_minor)) - toMinorUnit(item.discount_minor);
+  item.total_minor = Math.max(0, Math.round(line));
 }
 
 const grandTotalMinor = computed(() => {
-  return items.value.reduce((acc, it) => acc + (it.total_minor || 0), 0);
+  return items.value.reduce((acc, it) => acc + toMinorUnit(it.total_minor), 0);
 });
+
+function normalizedItems() {
+  return items.value.map((it) => ({
+    ...it,
+    quantity: toQuantity(it.quantity),
+    price_minor: toMinorUnit(it.price_minor),
+    discount_minor: toMinorUnit(it.discount_minor),
+    total_minor: toMinorUnit(it.total_minor),
+  }));
+}
 
 function handleSubmit() {
   if (isSubmitting.value) return;
@@ -100,13 +111,13 @@ function handleSubmit() {
     account_id: accountId.value || null,
     type: transactionType.value,
     category_id: categoryId.value || null,
-    amount_minor: grandTotalMinor.value,
+    amount_minor: toMinorUnit(grandTotalMinor.value),
     transaction_date: transactionDate.value,
     description: description.value || 'Pencatatan transaksi',
     merchant_name: merchantName.value,
     receipt_number: receiptNumber.value,
     notes: notes.value,
-    items: items.value,
+    items: normalizedItems(),
     images: images.value,
   }, {
     forceFormData: true,
@@ -230,10 +241,9 @@ function handleSubmit() {
             <div class="sm:col-span-2">
               <RdInput
                 :id="`item_qty_${idx}`"
-                v-model.number="it.quantity"
-                type="number"
-                step="any"
-                min="0.0001"
+                v-model="it.quantity"
+                type="text"
+                inputmode="decimal"
                 label="Jumlah"
                 required
                 @input="updateItemTotal(it)"
@@ -242,8 +252,9 @@ function handleSubmit() {
             <div class="sm:col-span-2">
               <RdInput
                 :id="`item_price_${idx}`"
-                v-model.number="it.price_minor"
-                type="number"
+                v-model="it.price_minor"
+                type="text"
+                inputmode="decimal"
                 label="Harga Satuan (Rp)"
                 required
                 @input="updateItemTotal(it)"

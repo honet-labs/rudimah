@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test:browser": "node tests/Browser/mobile-receipt.cjs"
+    "test:browser": "node tests/Browser/mobile-receipt.cjs",
+    "test:format": "node --experimental-strip-types tests/Unit/format.selfcheck.ts"
   },
   "dependencies": {
     "@inertiajs/vue3": "^2.0.0",
