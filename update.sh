@@ -29,8 +29,9 @@ echo "=================================================================="
 
 # 0. Tarik Pembaruan Kode Terbaru dari Repositori Git jika Tersedia
 if [ "${RUDIMAH_UPDATED_SELF:-0}" != "1" ] && [ -d ".git" ] && command -v git >/dev/null 2>&1; then
-    echo "[*] Tahap 0: Mengambil kode terbaru dari repositori Git..."
-    PULL_OUT=$(git pull origin main 2>&1 || true)
+    UPDATE_BRANCH="${RUDIMAH_UPDATE_BRANCH:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)}"
+    echo "[*] Tahap 0: Mengambil kode terbaru dari repositori Git (branch ${UPDATE_BRANCH})..."
+    PULL_OUT=$(git pull origin "$UPDATE_BRANCH" 2>&1 || true)
     echo "$PULL_OUT"
     if echo "$PULL_OUT" | grep -q -E "Fast-forward|Updating [0-9a-f]"; then
         export RUDIMAH_UPDATED_SELF=1
