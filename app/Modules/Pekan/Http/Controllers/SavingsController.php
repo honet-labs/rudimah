@@ -165,18 +165,7 @@ class SavingsController
             'images' => $allImages,
         ];
 
-        try {
-            $saving->update($savingData);
-        } catch (\Throwable $e) {
-            if (str_contains($e->getMessage(), "Unknown column 'images'")) {
-                Schema::connection('pekan')->table('finance_savings', function (Blueprint $table) {
-                    $table->json('images')->nullable()->after('notes');
-                });
-                $saving->update($savingData);
-            } else {
-                throw $e;
-            }
-        }
+        $saving->update($savingData);
 
         $tenant = TenantContext::get();
         $slug = $tenant?->slug ?: $tenantSlug;
