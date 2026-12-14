@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Core\Identity\Models\User;
 use App\Core\Tenancy\Models\Tenant;
 use App\Core\Tenancy\Models\TenantMembership;
+use App\Modules\Pekan\Models\FinanceSavings;
 use App\Modules\Pekan\Models\FinanceTransaction;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -103,5 +104,29 @@ class TransactionAmountValidationTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(1, FinanceTransaction::withoutGlobalScopes()->count());
+    }
+
+    public function test_savings_transaction_credits_primary_goal_and_delete_reverts_it(): void
+    {
+        $user = $this->owner();
+
+        $this->actingAs($user)
+            ->post('/t/tenant-amount/apps/pekan/transactions', $this->payload([
+                'type' => 'savings',
+                'amount_minor' => 250000,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $goal = FinanceSavings::withoutGlobalScopes()->firstOrFail();
+        $this->assertSame(250000, (int) $goal->current_amount_minor);
+
+        $transaction = FinanceTransaction::withoutGlobalScopes()->firstOrFail();
+
+        $this->actingAs($user)
+            ->delete("/t/tenant-amount/apps/pekan/transactions/{$transaction->id}")
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, (int) $goal->fresh()->current_amount_minor);
+        $this->assertSoftDeleted($transaction);
     }
 }

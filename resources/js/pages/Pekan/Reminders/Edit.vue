@@ -9,6 +9,7 @@ import RdInput from '../../../design-system/RdInput.vue';
 import RdSelect from '../../../design-system/RdSelect.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceReminder } from '../../../types/pekan';
 
@@ -61,7 +62,7 @@ function handleSubmit() {
     _method: 'PUT',
     category_id: categoryId.value || null,
     title: title.value,
-    amount_minor: Number(amountMinor.value),
+    amount_minor: toMinorUnit(amountMinor.value),
     due_date: dueDate.value,
     repeat_interval: repeatInterval.value,
     is_installment: isInstallment.value,

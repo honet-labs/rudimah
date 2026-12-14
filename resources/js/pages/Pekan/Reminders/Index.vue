@@ -16,6 +16,7 @@ import RdEmptyState from '../../../design-system/RdEmptyState.vue';
 import RdModal from '../../../design-system/RdModal.vue';
 import RdConfirmDialog from '../../../design-system/RdConfirmDialog.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceReminder, FinanceCategory, AttachmentImage } from '../../../types/pekan';
 
@@ -148,6 +149,7 @@ function openPayModal(reminder: FinanceReminder) {
 
 function submitPayment() {
   if (!selectedReminder.value) return;
+  payForm.amount_minor = toMinorUnit(payForm.amount_minor);
   payForm.post(`/t/${tenantSlug.value}/apps/pekan/reminders/${selectedReminder.value.id}/pay`, {
     forceFormData: true,
     preserveScroll: true,
@@ -537,16 +539,15 @@ function statusLabel(status?: string): string {
               Nominal Bayar (Rp) <span class="text-red-500">*</span>
             </label>
             <RdInput
-              v-model.number="payForm.amount_minor"
-              type="number"
-              min="1000"
-              step="1000"
+              v-model="payForm.amount_minor"
+              type="text"
+              inputmode="decimal"
               required
             />
             <div class="flex items-center justify-between text-xs text-slate-500 mt-1">
-              <span>Terbilang: <RdMoney :amount-minor="payForm.amount_minor" /></span>
+              <span>Terbilang: <RdMoney :amount-minor="toMinorUnit(payForm.amount_minor)" /></span>
               <span
-                v-if="selectedReminder && payForm.amount_minor !== selectedReminder.amount_minor"
+                v-if="selectedReminder && toMinorUnit(payForm.amount_minor) !== selectedReminder.amount_minor"
                 class="text-amber-600 dark:text-amber-400 font-medium"
               >
                 Tagihan: <RdMoney :amount-minor="selectedReminder.amount_minor" />

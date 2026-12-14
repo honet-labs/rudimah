@@ -7,6 +7,7 @@ import RdButton from '../../../design-system/RdButton.vue';
 import RdInput from '../../../design-system/RdInput.vue';
 import RdSelect from '../../../design-system/RdSelect.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceCategory } from '../../../types/pekan';
 
@@ -41,6 +42,7 @@ const periodOptions = [
 ];
 
 function submit() {
+  form.amount_limit_minor = toMinorUnit(form.amount_limit_minor);
   form.post(`/t/${props.tenant.slug}/apps/pekan/budgets`);
 }
 </script>
@@ -97,10 +99,9 @@ function submit() {
                 Batas Nominal Anggaran (Rp)
               </label>
               <RdInput
-                v-model.number="form.amount_limit_minor"
-                type="number"
-                min="1000"
-                step="1000"
+                v-model="form.amount_limit_minor"
+                type="text"
+                inputmode="decimal"
                 required
               />
               <p v-if="form.errors.amount_limit_minor" class="text-xs text-red-600 mt-1">{{ form.errors.amount_limit_minor }}</p>

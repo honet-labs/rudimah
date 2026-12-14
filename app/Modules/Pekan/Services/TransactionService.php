@@ -7,6 +7,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Modules\Pekan\Models\FinanceAccount;
 use App\Modules\Pekan\Models\FinanceBudget;
 use App\Modules\Pekan\Models\FinanceCategory;
+use App\Modules\Pekan\Models\FinanceSavings;
 use App\Modules\Pekan\Models\FinanceTransaction;
 use App\Modules\Pekan\Models\FinanceTransactionItem;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +108,11 @@ class TransactionService
                 }
             }
 
+            // Setoran tabungan wajib menambah saldo tujuan simpanan, bukan hanya mengurangi kas.
+            if ($transaction->type === 'savings') {
+                $this->adjustSavingsGoal($tenantId, (int) $data['amount_minor']);
+            }
+
             AuditLogger::log('create_transaction', 'finance_transactions', $txId, null, $transaction->toArray());
 
             // Sinkronkan realisasi anggaran aktif otomatis jika pengeluaran
@@ -135,6 +141,10 @@ class TransactionService
                 } elseif ($oldType === 'expense' || $oldType === 'savings') {
                     $account->increment('current_balance_minor', (int) $oldAmount);
                 }
+            }
+
+            if ($oldType === 'savings') {
+                $this->adjustSavingsGoal($tenantId, -1 * (int) $oldAmount);
             }
 
             $resolvedCategoryId = $data['category_id'] ?? null;
@@ -204,12 +214,87 @@ class TransactionService
                 }
             }
 
+            if ($transaction->type === 'savings') {
+                $this->adjustSavingsGoal($tenantId, (int) $transaction->amount_minor);
+            }
+
             AuditLogger::log('update_transaction', 'finance_transactions', $transaction->id, null, $transaction->toArray());
 
             // Sinkronkan realisasi anggaran aktif otomatis
             $this->syncActiveBudgets($tenantId);
 
             return $transaction;
+        });
+    }
+
+    /**
+     * Setor/tarik dana pada pos tabungan utama. Pos "Tabungan Utama" dibuat otomatis
+     * saat setoran pertama dan saldo tidak pernah negatif.
+     */
+    protected function adjustSavingsGoal(string $tenantId, int $deltaMinor): void
+    {
+        if ($deltaMinor === 0) {
+            return;
+        }
+
+        $goal = FinanceSavings::where('tenant_id', $tenantId)
+            ->where('status', 'active')
+            ->orderBy('created_at')
+            ->first();
+
+        if (!$goal) {
+            if ($deltaMinor < 0) {
+                return;
+            }
+
+            $goal = FinanceSavings::create([
+                'id' => (string) Str::uuid(),
+                'tenant_id' => $tenantId,
+                'name' => 'Tabungan Utama',
+                'target_amount_minor' => 0,
+                'current_amount_minor' => 0,
+                'currency' => 'IDR',
+                'start_date' => now()->toDateString(),
+                'status' => 'active',
+                'created_by' => auth()->id() ?: null,
+            ]);
+        }
+
+        $goal->current_amount_minor = max(0, (int) $goal->current_amount_minor + $deltaMinor);
+        $goal->updated_by = auth()->id() ?: null;
+        $goal->save();
+    }
+
+    /**
+     * Hapus transaksi sekaligus membalikkan efek saldo akun dan pos tabungan.
+     */
+    public function deleteTransaction(FinanceTransaction $transaction): void
+    {
+        $tenantId = TenantContext::id();
+        if (!$tenantId) {
+            throw new \RuntimeException('Konteks ruang belum aktif.');
+        }
+
+        DB::connection('pekan')->transaction(function () use ($transaction, $tenantId) {
+            $amount = (int) $transaction->amount_minor;
+            $account = FinanceAccount::find($transaction->account_id);
+
+            if ($account) {
+                if ($transaction->type === 'income') {
+                    $account->decrement('current_balance_minor', $amount);
+                } elseif ($transaction->type === 'expense' || $transaction->type === 'savings') {
+                    $account->increment('current_balance_minor', $amount);
+                }
+            }
+
+            if ($transaction->type === 'savings') {
+                $this->adjustSavingsGoal($tenantId, -1 * $amount);
+            }
+
+            $transaction->delete();
+            $this->syncActiveBudgets($tenantId);
+
+            AuditLogger::log('delete_transaction', 'finance_transactions', $transaction->id, $transaction->toArray(), null);
         });
     }
 

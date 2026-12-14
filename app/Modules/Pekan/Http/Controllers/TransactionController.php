@@ -239,10 +239,8 @@ class TransactionController
     {
         $resolvedId = $id ?: $request->route('id') ?: $tenantSlug;
         $transaction = FinanceTransaction::findOrFail($resolvedId);
-        $tenantId = $transaction->tenant_id;
-        $transaction->delete();
 
-        $this->transactionService->syncActiveBudgets($tenantId);
+        $this->transactionService->deleteTransaction($transaction);
 
         $tenant = TenantContext::get();
         $slug = $tenant?->slug ?: $tenantSlug ?: session('current_tenant_slug');

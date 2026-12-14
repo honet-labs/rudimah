@@ -14,6 +14,7 @@ import RdDateTime from '../../../design-system/RdDateTime.vue';
 import RdAlert from '../../../design-system/RdAlert.vue';
 import RdModal from '../../../design-system/RdModal.vue';
 import { secureFetch } from '../../../utils/csrf';
+import { toMinorUnit, toQuantity } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { ReceiptExtraction, AttachmentImage } from '../../../types/pekan';
 
@@ -292,24 +293,24 @@ function removeItemRow(idx: number) {
 function updateLineTotal(idx: number) {
   const item = extraction.value.items[idx];
   if (!item) return;
-  const qty = Number(item.quantity) || 1;
-  const price = Number(item.price_minor) || 0;
-  const discount = Number(item.discount_minor) || 0;
-  const oldTotal = Number(item.total_minor) || 0;
+  const qty = toQuantity(item.quantity);
+  const price = toMinorUnit(item.price_minor);
+  const discount = toMinorUnit(item.discount_minor);
+  const oldTotal = toMinorUnit(item.total_minor);
   item.total_minor = Math.max(0, Math.round(qty * price) - discount);
-  extraction.value.subtotal_minor += item.total_minor - oldTotal;
+  extraction.value.subtotal_minor = Math.max(0, toMinorUnit(extraction.value.subtotal_minor) + item.total_minor - oldTotal);
   recalculateGrandTotal();
 }
 
 function recalculateGrandTotal() {
-  const tax = Number(extraction.value.tax_minor) || 0;
-  const service = Number(extraction.value.service_charge_minor) || 0;
-  const discount = Number(extraction.value.discount_minor) || 0;
-  extraction.value.total_minor = Math.max(0, Number(extraction.value.subtotal_minor) + tax + service - discount);
+  const tax = toMinorUnit(extraction.value.tax_minor);
+  const service = toMinorUnit(extraction.value.service_charge_minor);
+  const discount = toMinorUnit(extraction.value.discount_minor);
+  extraction.value.total_minor = Math.max(0, toMinorUnit(extraction.value.subtotal_minor) + tax + service - discount);
 }
 
-const totalsMatch = computed(() => Number(extraction.value.total_minor) === Number(extraction.value.subtotal_minor)
-  + Number(extraction.value.tax_minor) + Number(extraction.value.service_charge_minor) - Number(extraction.value.discount_minor));
+const totalsMatch = computed(() => toMinorUnit(extraction.value.total_minor) === toMinorUnit(extraction.value.subtotal_minor)
+  + toMinorUnit(extraction.value.tax_minor) + toMinorUnit(extraction.value.service_charge_minor) - toMinorUnit(extraction.value.discount_minor));
 
 async function saveConfirmedTransaction() {
   if (isSaving.value || isProcessing.value) return;
@@ -340,12 +341,18 @@ async function saveConfirmedTransaction() {
         transaction_date: extraction.value.transaction_date,
         category_id: selectedCategoryId.value || undefined,
         account_id: selectedAccountId.value || undefined,
-        subtotal_minor: extraction.value.subtotal_minor,
-        tax_minor: extraction.value.tax_minor,
-        service_charge_minor: extraction.value.service_charge_minor,
-        discount_minor: extraction.value.discount_minor,
-        total_minor: extraction.value.total_minor,
-        items: extraction.value.items,
+        subtotal_minor: toMinorUnit(extraction.value.subtotal_minor),
+        tax_minor: toMinorUnit(extraction.value.tax_minor),
+        service_charge_minor: toMinorUnit(extraction.value.service_charge_minor),
+        discount_minor: toMinorUnit(extraction.value.discount_minor),
+        total_minor: toMinorUnit(extraction.value.total_minor),
+        items: extraction.value.items.map((it: any) => ({
+          ...it,
+          quantity: toQuantity(it.quantity),
+          price_minor: toMinorUnit(it.price_minor),
+          discount_minor: toMinorUnit(it.discount_minor),
+          total_minor: toMinorUnit(it.total_minor),
+        })),
         images: scannedImages.value,
       }),
     });
@@ -547,8 +554,9 @@ const categoryOptions = computed(() => {
                 <div class="sm:col-span-2">
                   <RdInput
                     :id="`ocr_qty_${idx}`"
-                    v-model.number="it.quantity"
-                    type="number"
+                    v-model="it.quantity"
+                    type="text"
+                    inputmode="decimal"
                     label="Jumlah"
                     required
                     @update:model-value="updateLineTotal(idx)"
@@ -557,8 +565,9 @@ const categoryOptions = computed(() => {
                 <div class="sm:col-span-2">
                   <RdInput
                     :id="`ocr_price_${idx}`"
-                    v-model.number="it.price_minor"
-                    type="number"
+                    v-model="it.price_minor"
+                    type="text"
+                    inputmode="decimal"
                     label="Harga Satuan (Rp)"
                     required
                     @update:model-value="updateLineTotal(idx)"

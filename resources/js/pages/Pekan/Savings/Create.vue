@@ -7,6 +7,7 @@ import RdButton from '../../../design-system/RdButton.vue';
 import RdInput from '../../../design-system/RdInput.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 
 const props = defineProps<{
@@ -26,6 +27,8 @@ const form = useForm({
 });
 
 function submit() {
+  form.target_amount_minor = toMinorUnit(form.target_amount_minor);
+  form.current_amount_minor = toMinorUnit(form.current_amount_minor);
   form.post(`/t/${props.tenant.slug}/apps/pekan/savings`);
 }
 </script>
@@ -70,10 +73,9 @@ function submit() {
                 Target Nominal Dana (Rp)
               </label>
               <RdInput
-                v-model.number="form.target_amount_minor"
-                type="number"
-                min="10000"
-                step="10000"
+                v-model="form.target_amount_minor"
+                type="text"
+                inputmode="decimal"
                 required
               />
               <p v-if="form.errors.target_amount_minor" class="text-xs text-red-600 mt-1">{{ form.errors.target_amount_minor }}</p>
@@ -84,10 +86,9 @@ function submit() {
                 Saldo Awal Yang Terkumpul (Rp)
               </label>
               <RdInput
-                v-model.number="form.current_amount_minor"
-                type="number"
-                min="0"
-                step="10000"
+                v-model="form.current_amount_minor"
+                type="text"
+                inputmode="decimal"
               />
               <span class="text-[11px] text-slate-400 mt-0.5 block">Isi 0 jika tabungan dimulai dari awal</span>
             </div>

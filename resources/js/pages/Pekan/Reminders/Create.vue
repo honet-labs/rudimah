@@ -9,6 +9,7 @@ import RdInput from '../../../design-system/RdInput.vue';
 import RdSelect from '../../../design-system/RdSelect.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 
 interface CategoryOption {
@@ -50,6 +51,8 @@ const repeatOptions = [
 ];
 
 function submit() {
+  form.amount_minor = toMinorUnit(form.amount_minor);
+
   if (!form.is_installment) {
     form.total_tenor = null;
     form.current_tenor = null;
@@ -98,10 +101,9 @@ function submit() {
                 Nominal Tagihan (Rp)
               </label>
               <RdInput
-                v-model.number="form.amount_minor"
-                type="number"
-                min="1000"
-                step="1000"
+                v-model="form.amount_minor"
+                type="text"
+                inputmode="decimal"
                 required
               />
               <p v-if="form.errors.amount_minor" class="text-xs text-red-600 mt-1">{{ form.errors.amount_minor }}</p>

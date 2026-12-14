@@ -97,10 +97,7 @@ function submit() {
         </form>
 
         <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4 text-center text-xs text-slate-500">
-          Mengalami kendala autentikator?
-          <a href="/mfa/recovery" class="font-medium text-teal-700 hover:underline block mt-1">
-            Gunakan kode pemulihan darurat
-          </a>
+          Kehilangan akses autentikator? Hubungi administrator platform untuk mereset faktor MFA akun Anda.
         </div>
       </div>
     </div>

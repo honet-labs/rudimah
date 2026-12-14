@@ -9,6 +9,7 @@ import RdInput from '../../../design-system/RdInput.vue';
 import RdSelect from '../../../design-system/RdSelect.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdConfirmDialog from '../../../design-system/RdConfirmDialog.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceBudget, FinanceCategory } from '../../../types/pekan';
 
@@ -54,7 +55,7 @@ function handleSubmit() {
   router.put(`/t/${props.tenant.slug}/apps/pekan/budgets/${props.budget.id}`, {
     name: name.value,
     category_id: categoryId.value,
-    amount_limit_minor: Number(amountLimitMinor.value),
+    amount_limit_minor: toMinorUnit(amountLimitMinor.value),
     period: period.value,
     start_date: startDate.value,
     end_date: endDate.value || null,
@@ -125,9 +126,9 @@ function handleDelete() {
 
           <RdInput
             id="amount_limit_minor"
-            v-model.number="amountLimitMinor"
-            type="number"
-            min="1000"
+            v-model="amountLimitMinor"
+            type="text"
+            inputmode="decimal"
             label="Batas Maksimal Plafon (Rupiah)"
             required
           />

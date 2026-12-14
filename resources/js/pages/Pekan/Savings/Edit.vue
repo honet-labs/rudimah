@@ -8,6 +8,7 @@ import RdButton from '../../../design-system/RdButton.vue';
 import RdInput from '../../../design-system/RdInput.vue';
 import RdTextarea from '../../../design-system/RdTextarea.vue';
 import RdImageUploadMultiple from '../../../design-system/RdImageUploadMultiple.vue';
+import { toMinorUnit } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { FinanceSavings } from '../../../types/pekan';
 
@@ -36,8 +37,8 @@ function handleSubmit() {
   router.post(`/t/${props.tenant.slug}/apps/pekan/savings/${props.saving.id}`, {
     _method: 'PUT',
     name: name.value,
-    target_amount_minor: Number(targetAmountMinor.value),
-    current_amount_minor: Number(currentAmountMinor.value),
+    target_amount_minor: toMinorUnit(targetAmountMinor.value),
+    current_amount_minor: toMinorUnit(currentAmountMinor.value),
     target_date: targetDate.value || null,
     notes: notes.value,
     existing_images: JSON.stringify(existingImages.value),
@@ -78,18 +79,18 @@ function handleSubmit() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <RdInput
               id="target_amount_minor"
-              v-model.number="targetAmountMinor"
-              type="number"
-              min="10000"
+              v-model="targetAmountMinor"
+              type="text"
+              inputmode="decimal"
               label="Target Nominal Total (Rp)"
               required
             />
 
             <RdInput
               id="current_amount_minor"
-              v-model.number="currentAmountMinor"
-              type="number"
-              min="0"
+              v-model="currentAmountMinor"
+              type="text"
+              inputmode="decimal"
               label="Saldo Awal / Saat Ini (Rp)"
             />
           </div>
