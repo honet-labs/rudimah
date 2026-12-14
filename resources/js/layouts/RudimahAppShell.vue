@@ -185,7 +185,7 @@ function isCurrentRoute(targetPath: string): boolean {
 </script>
 
 <template>
-  <div :class="['bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans', noPadding ? 'h-screen overflow-hidden' : 'min-h-screen']">
+  <div :class="['bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans', noPadding ? 'h-[100dvh] overflow-hidden' : 'min-h-screen']">
     <!-- Global Header -->
     <header class="sticky top-0 z-40 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between shrink-0">
       <div class="flex items-center gap-3">
@@ -313,7 +313,7 @@ function isCurrentRoute(targetPath: string): boolean {
       <!-- Desktop Sidebar -->
       <aside
         :class="[
-          'hidden md:flex flex-col w-60 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] self-start z-20',
+          'hidden md:flex flex-col w-60 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 sticky top-14 h-[calc(100dvh-3.5rem)] self-start z-20',
           noPadding ? 'h-full' : ''
         ]"
       >

@@ -112,6 +112,9 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertStringContainsString('70 dari 70', $context);
         $this->assertStringContainsString('Rp 70.000', $context);
         $this->assertSame(20, substr_count($context, '"description":"Belanja Lama"'));
+        // 50 transaksi di luar halaman rincian tetap terlihat lewat indeks ringkas beserta ID-nya.
+        $this->assertSame(50, substr_count($context, '| Belanja Lama |'));
+        $this->assertSame(50, substr_count($context, ' | ID: '));
         $this->assertStringNotContainsString('RAHASIA_TENANT_B', $context);
         TenantContext::clear();
         $this->assertStringNotContainsString('Belanja Lama', app(TenantFinancialContextBuilder::class)->buildTransactionContext());

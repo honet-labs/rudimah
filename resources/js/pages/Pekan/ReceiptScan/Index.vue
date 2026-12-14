@@ -14,6 +14,7 @@ import RdDateTime from '../../../design-system/RdDateTime.vue';
 import RdAlert from '../../../design-system/RdAlert.vue';
 import RdModal from '../../../design-system/RdModal.vue';
 import { secureFetch } from '../../../utils/csrf';
+import { toJpegFile } from '../../../utils/image';
 import { toMinorUnit, toQuantity } from '../../../utils/format';
 import type { User, Tenant, AppManifest } from '../../../types/core';
 import type { ReceiptExtraction, AttachmentImage } from '../../../types/pekan';
@@ -92,85 +93,6 @@ const extraction = ref<ReceiptExtraction>({
   items: [],
 });
 
-async function compressImageForUpload(file: File): Promise<File> {
-  if (!file.type.startsWith('image/')) {
-    return file;
-  }
-
-  // Jika ukuran sudah di bawah 400KB, lewati kompresi
-  if (file.size <= 400 * 1024) {
-    return file;
-  }
-
-  return new Promise((resolve) => {
-    try {
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(file);
-
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-
-        const maxDim = 2560;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > maxDim) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          }
-        } else {
-          if (height > maxDim) {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-          resolve(file);
-          return;
-        }
-
-        // Latar belakang putih bersih
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              resolve(file);
-              return;
-            }
-            const cleanName = file.name.replace(/\.[^/.]+$/, '') + '.jpg';
-            const compressed = new File([blob], cleanName, {
-              type: 'image/jpeg',
-              lastModified: Date.now(),
-            });
-            resolve(compressed);
-          },
-          'image/jpeg',
-          0.92
-        );
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        resolve(file);
-      };
-
-      img.src = objectUrl;
-    } catch {
-      resolve(file);
-    }
-  });
-}
-
 async function handleFileSelected(file: File) {
   if (isProcessing.value || isSaving.value) return;
   isProcessing.value = true;
@@ -179,7 +101,15 @@ async function handleFileSelected(file: File) {
   scanId.value = null;
   scannedImages.value = [];
 
-  const fileToUpload = await compressImageForUpload(file);
+  let fileToUpload: File;
+  try {
+    // PDF dilewatkan apa adanya; semua gambar dinormalkan ke JPEG agar HEIC kamera mobile terbaca.
+    fileToUpload = file.type === 'application/pdf' ? file : await toJpegFile(file);
+  } catch (err: any) {
+    errorMessage.value = err?.message || 'Berkas struk tidak dapat dibaca. Gunakan JPG, PNG, WEBP, atau PDF.';
+    isProcessing.value = false;
+    return;
+  }
 
   const formData = new FormData();
   formData.append('receipt_file', fileToUpload);

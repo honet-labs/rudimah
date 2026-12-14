@@ -3,11 +3,13 @@
 namespace App\Core\AI\Services;
 
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Pekan\Models\FinanceAccount;
 use App\Modules\Pekan\Models\FinanceBudget;
 use App\Modules\Pekan\Models\FinanceReminder;
 use App\Modules\Pekan\Models\FinanceSavings;
 use App\Modules\Pekan\Models\FinanceTransaction;
 use App\Shared\Helpers\MoneyHelper;
+use Illuminate\Support\Facades\Log;
 
 class TenantFinancialContextBuilder
 {
@@ -79,6 +81,11 @@ class TenantFinancialContextBuilder
                 ->pluck('name')
                 ->toArray();
 
+            $accounts = FinanceAccount::where('tenant_id', $tenantId)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['name', 'account_type']);
+
             if (empty($categories)) {
                 $categories = [
                     'Makanan & Minuman',
@@ -105,6 +112,11 @@ class TenantFinancialContextBuilder
             $contextText .= "KATEGORI TRANSAKSI YANG TERSEDIA:\n";
             $contextText .= empty($categories) ? "Kategori Umum\n\n" : implode(', ', $categories) . "\n\n";
 
+            $contextText .= "AKUN / SUMBER DANA AKTIF:\n";
+            $contextText .= $accounts->isEmpty()
+                ? "Belum ada akun kas aktif.\n\n"
+                : $accounts->map(fn ($account) => "- {$account->name} ({$account->account_type})")->implode("\n") . "\n\n";
+
             $contextText .= "RINGKASAN ARUS KAS & SALDO BERJALAN:\n";
             $contextText .= "- Total Pemasukan: " . MoneyHelper::formatIdr($totalIncomeMinor) . "\n";
             $contextText .= "- Total Pengeluaran: " . MoneyHelper::formatIdr($totalExpenseMinor) . "\n";
@@ -125,7 +137,8 @@ class TenantFinancialContextBuilder
             $contextText .= $transactionContext;
 
             return $contextText;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Log::warning('[TenantFinancialContextBuilder] Konteks ruang tidak lengkap: ' . $e->getMessage());
             return "=== KONTEKS RUANG AKTIF ===\nNama Ruang: {$tenant->name}\nTanggal Hari Ini: " . now()->toDateString()
                 . "\nSebagian ringkasan anggaran/tagihan tidak dapat dimuat. Jangan mengarang data yang tidak tersedia.\n" . $transactionContext;
         }
@@ -392,7 +405,8 @@ class TenantFinancialContextBuilder
         }
 
         $prompt .= "\nGunakan agregat seluruh riwayat untuk pertanyaan total/tren, bukan menjumlahkan halaman rincian saja. "
-            . "Rincian dipaginasi. Sebutkan cakupan, filter dan halaman; jangan mengaku melihat baris yang tidak dimuat. "
+            . "Rincian item dipaginasi, sedangkan INDEKS TRANSAKSI memuat hingga 200 transaksi lain beserta ID-nya. "
+            . "Sebutkan cakupan, filter dan halaman; jangan mengaku melihat baris yang tidak dimuat. "
             . "Jika diperlukan, pengguna dapat meminta halaman berikutnya atau menyebut tanggal/kata kunci dalam tanda kutip.\n";
         $prompt .= $this->buildContext($question);
 
@@ -480,6 +494,22 @@ class TenantFinancialContextBuilder
                 'account' => $tx->account?->name, 'notes' => $tx->notes,
                 'items' => $tx->items->map(fn ($item) => $item->only(['item_name', 'quantity', 'price_minor', 'discount_minor', 'total_minor'])),
             ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+        }
+
+        // Baris tanpa rincian item untuk transaksi di luar halaman rincian, agar asisten tetap
+        // dapat menjawab pertanyaan tentang seluruh data tanpa menggandakan payload.
+        $detailIds = $transactions->pluck('id')->all();
+        $index = (clone $query)->orderByDesc('transaction_date')->orderByDesc('id')->offset(0)->limit(200)
+            ->get(['id', 'transaction_date', 'type', 'amount_minor', 'description', 'merchant_name', 'category_id'])
+            ->reject(fn ($tx) => in_array($tx->id, $detailIds, true));
+        if ($index->isNotEmpty()) {
+            $text .= "\nINDEKS TRANSAKSI LAIN HASIL FILTER (tanpa rincian item; maksimal 200 terbaru):\n";
+            foreach ($index as $tx) {
+                $merchant = $tx->merchant_name ? " | {$tx->merchant_name}" : '';
+                $text .= "- {$tx->transaction_date?->format('Y-m-d')} | {$tx->type} | " . MoneyHelper::formatIdr((int) $tx->amount_minor)
+                    . " | {$tx->description}{$merchant} | " . ($categoryNames[$tx->category_id] ?? 'Tanpa kategori')
+                    . " | ID: {$tx->id}\n";
+            }
         }
         return $text;
     }

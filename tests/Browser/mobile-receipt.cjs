@@ -22,13 +22,20 @@ const props = { tenant, tenants: [tenant], user: { id: 'user-a', name: 'Pengguna
   accounts: [{ id: 'cash', name: 'Kas', account_type: 'cash' }], categories: [], transaction, transactions: [transaction],
   summary: { incomeMinor: 0, expenseMinor: 45000, netMinor: -45000, savingsMinor: 0 },
   activeBudgets: [], activeSavings: [], recentTransactions: [transaction],
-  ai_engine: { is_configured: true, provider_name: 'Fixture', model: 'test' } };
+  ai_engine: { is_configured: true, provider_name: 'Fixture', model: 'test' },
+  conversations: [{ id: 'conv-a', title: 'Percakapan Uji', provider: 'fixture', model: 'test',
+    created_at: '2026-11-19T05:53:00Z', updated_at: '2026-11-19T05:53:00Z' }],
+  settings: { is_custom: false, provider: 'fixture', model: 'test', api_endpoint: null, has_custom_key: false,
+    system_instructions: null, is_enabled: true, temperature: 0.7 },
+  platform_config: { provider: 'fixture', provider_name: 'Fixture', model: 'test', api_endpoint: '', has_api_key: true, is_configured: true },
+  can_manage_settings: true, available_providers: [{ code: 'fixture', name: 'Fixture', description: '' }] };
 let submittedMultipart = '';
 const routes = { '/workspaces': 'WorkspaceSelector', '/t/uji/apps/pekan/transactions/create': 'Pekan/Transactions/Create',
   '/t/uji/apps/pekan/transactions/transaction-a/edit': 'Pekan/Transactions/Edit',
   '/t/uji/apps/pekan/receipt-scan': 'Pekan/ReceiptScan/Index', '/t/uji/apps/pekan/transactions': 'Pekan/Transactions/Index',
   '/t/uji/apps/pekan/transactions/transaction-a': 'Pekan/Transactions/Detail',
-  '/t/uji/apps/pekan/dashboard': 'Pekan/Dashboard', '/t/uji/apps/app1': 'App1/Index', '/t/uji/apps/app2': 'App2/Index' };
+  '/t/uji/apps/pekan/dashboard': 'Pekan/Dashboard', '/t/uji/apps/app1': 'App1/Index', '/t/uji/apps/app2': 'App2/Index',
+  '/t/uji/assistant': 'Assistant/Index' };
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (url.pathname === '/proof.png') { response.setHeader('Content-Type', 'image/png'); return response.end(image); }
@@ -78,8 +85,19 @@ const server = http.createServer(async (request, response) => {
     await page.locator('#description').fill('Lampiran mobile');
     await page.getByRole('button', { name: 'Simpan Transaksi', exact: true }).click();
     await page.waitForURL('**/transactions');
-    assert.match(submittedMultipart, /name="images\[0\]"; filename="kamera.png"/);
-    console.log('PASS mobile multipart attachment');
+    assert.match(submittedMultipart, /name="images\[0\]"; filename="kamera.jpg"/);
+    console.log('PASS mobile multipart attachment converted to JPEG');
+
+    // Kamera iPhone memberi nama .HEIC walau isinya JPEG/PNG: unggahan tetap harus sampai.
+    await page.goto(base + '/t/uji/apps/pekan/transactions/create');
+    const heicChooser = page.waitForEvent('filechooser');
+    await page.locator('[role=button]').filter({ has: page.locator('input[type=file]') }).click();
+    await (await heicChooser).setFiles({ name: 'IMG_0042.HEIC', mimeType: 'image/heic', buffer: image });
+    await page.locator('#description').fill('Foto HEIC');
+    await page.getByRole('button', { name: 'Simpan Transaksi', exact: true }).click();
+    await page.waitForURL('**/transactions');
+    assert.match(submittedMultipart, /name="images\[0\]"; filename="IMG_0042.jpg"/);
+    console.log('PASS HEIC-named camera photo uploaded as JPEG');
 
     await page.route('**/receipt-scan/upload', route => route.fulfill({ json: {
       success: true, scan_id: 'scan-a', images: transaction.images,
@@ -148,13 +166,20 @@ const server = http.createServer(async (request, response) => {
       await page.setViewportSize({ width, height: 900 });
       for (const [url, component] of Object.entries(routes)) {
         await page.goto(base + url);
-        await page.locator('h1').waitFor();
+        // Pada layar lebar judul bisa menyusut bukan karena disembunyikan, jadi cukup pastikan sudah terpasang.
+        await page.locator('h1').first().waitFor({ state: 'attached' });
         const header = page.locator('h1');
-        if (!component.startsWith('Workspace')) {
+        if (!component.startsWith('Workspace') && component !== 'Assistant/Index') {
           const order = await header.evaluate(el => Boolean(el.previousElementSibling?.querySelector('button')));
           assert.equal(order, true, `information icon before title: ${component}`);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no page overflow: ${width}/${component}`);
+        if (component === 'Assistant/Index') {
+          // Kolom kirim harus terlihat tanpa menggeser halaman: tinggi layout memakai 100dvh, bukan 100vh.
+          const composer = await page.locator('input[placeholder^="Tanyakan"]').boundingBox();
+          const viewportHeight = await page.evaluate(() => innerHeight);
+          assert.ok(composer && composer.y + composer.height <= viewportHeight, `assistant composer visible: ${width}`);
+        }
         for (const theme of ['light', 'dark']) {
           await page.evaluate(theme => {
             document.documentElement.classList.toggle('dark', theme === 'dark');

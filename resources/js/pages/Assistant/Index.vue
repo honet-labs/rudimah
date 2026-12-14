@@ -495,8 +495,8 @@ onUnmounted(() => {
             <span class="hidden sm:inline">Asisten Cerdas Ruang</span>
           </h1>
 
-          <!-- Badges tersembunyi di mobile agar tidak menumpuk baris tombol -->
-          <div class="hidden md:flex items-center gap-2 shrink-0">
+          <!-- Badges disembunyikan sampai layar lebar: pada tablet judul dan tombol aksi tidak kebagian ruang -->
+          <div class="hidden lg:flex items-center gap-2 shrink-0">
             <RdBadge variant="neutral" size="sm">
               Konteks: {{ tenant.name }}
             </RdBadge>
@@ -612,12 +612,9 @@ onUnmounted(() => {
         <!-- Area Pesan & Dialog -->
         <section aria-label="Percakapan Asisten AI" class="flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 h-full overflow-hidden">
           <!-- Banner Keamanan Tenant (Compact & Responsive) -->
-          <div class="py-2 px-3 sm:px-4 bg-slate-100/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between shrink-0">
-            <div class="leading-normal">
-              <span class="font-semibold text-slate-800 dark:text-slate-200">Proteksi Keamanan Aktif:</span>
-              Asisten dibatasi ketat pada konteks ruang ini.
-            </div>
-            <span class="text-[10px] text-slate-400 shrink-0 hidden md:inline ml-2">Fail-Closed Context</span>
+          <div class="py-2 px-3 sm:px-4 bg-slate-100/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 shrink-0">
+            <span><span class="font-semibold text-slate-800 dark:text-slate-200">Proteksi Keamanan Aktif:</span> konteks dibatasi pada ruang ini.</span>
+            <span class="hidden lg:inline text-[10px] text-slate-400">Fail-Closed Context</span>
           </div>
 
           <!-- Message List -->
@@ -955,17 +952,17 @@ onUnmounted(() => {
           </div>
 
           <!-- Input Bar (Pinned at Bottom) -->
-          <div class="p-3 md:p-3.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
+          <div class="p-3 md:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
             <form
-              class="max-w-4xl mx-auto flex gap-2 items-center"
+              class="max-w-4xl mx-auto flex flex-col sm:flex-row gap-2 sm:items-center"
               @submit.prevent="handleSendMessage()"
             >
               <input
                 ref="chatInputRef"
                 v-model="inputMessage"
                 type="text"
-                placeholder="Tanyakan hal terkait keuangan ruang Anda... (Tekan Enter untuk mengirim)"
-                class="flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                placeholder="Tanyakan keuangan ruang Anda..."
+                class="w-full sm:flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600"
                 :disabled="isSending"
               />
               <RdButton
@@ -974,6 +971,7 @@ onUnmounted(() => {
                 size="md"
                 :loading="isSending"
                 :disabled="!inputMessage.trim() || isSending"
+                class="w-full sm:w-auto shrink-0"
               >
                 Kirim
               </RdButton>

@@ -213,7 +213,7 @@ class TransactionController
             'service_charge_minor' => 'nullable|integer|min:0',
             'receipt_discount_minor' => 'nullable|integer|min:0',
             'images' => 'nullable|array|max:8',
-            'images.*' => 'file|mimes:jpg,jpeg,png,webp|max:5120',
+            'images.*' => 'file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'existing_images' => 'nullable|json',
         ]);
 

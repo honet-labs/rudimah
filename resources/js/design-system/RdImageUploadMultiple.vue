@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted } from 'vue';
+import { toJpegFile } from '../utils/image';
 
 export interface ExistingImage {
   id: string;
@@ -21,9 +22,9 @@ const props = withDefaults(
     modelValue: () => [],
     existingImages: () => [],
     label: 'Lampiran Gambar / Bukti Foto',
-    description: 'Format yang didukung: JPG, PNG, WEBP (maks. 5MB per gambar, bisa pilih beberapa)',
+    description: 'Format: JPG, PNG, WEBP, atau HEIC (maks. 10MB per gambar, otomatis dioptimalkan)',
     maxFiles: 8,
-    maxSizeMb: 5,
+    maxSizeMb: 10,
   }
 );
 
@@ -34,6 +35,7 @@ const emit = defineEmits<{
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
+const isPreparing = ref(false);
 const errorMessage = ref<string | null>(null);
 const previewModalUrl = ref<string | null>(null);
 const previewModalTitle = ref<string | null>(null);
@@ -54,7 +56,7 @@ function syncLocalPreviews(files: File[]) {
   }));
 }
 
-function handleIncomingFiles(fileList: FileList | null) {
+async function handleIncomingFiles(fileList: FileList | null) {
   if (!fileList || fileList.length === 0) return;
   errorMessage.value = null;
 
@@ -66,40 +68,55 @@ function handleIncomingFiles(fileList: FileList | null) {
     return;
   }
 
-  const validNewFiles: File[] = [];
-  const maxBytes = props.maxSizeMb * 1024 * 1024;
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-
-  for (let i = 0; i < fileList.length; i++) {
-    if (validNewFiles.length >= remainingSlots) {
-      errorMessage.value = `Hanya ${props.maxFiles} gambar yang dapat dilampirkan. Sisa berkas diabaikan.`;
-      break;
-    }
-
-    const file = fileList[i];
-    const detectedType = file.type.toLowerCase();
-    const knownExtension = /\.(jpe?g|png|webp)$/i.test(file.name);
-    if (!allowedTypes.includes(detectedType) && detectedType !== 'image/jpg' && !(detectedType === '' && knownExtension)) {
-      errorMessage.value = `Berkas "${file.name}" bukan format gambar yang didukung (JPG, PNG, WEBP).`;
-      continue;
-    }
-
-    if (file.size > maxBytes) {
-      errorMessage.value = `Ukuran berkas "${file.name}" melebihi batas ${props.maxSizeMb}MB.`;
-      continue;
-    }
-
-    validNewFiles.push(file);
+  const candidates = Array.from(fileList);
+  const errors: string[] = [];
+  if (candidates.length > remainingSlots) {
+    errors.push(`Hanya ${props.maxFiles} gambar yang dapat dilampirkan. Sisa berkas diabaikan.`);
   }
 
-  if (validNewFiles.length > 0) {
-    const updated = [...(props.modelValue || []), ...validNewFiles];
-    emit('update:modelValue', updated);
+  // Selalu konversi ke JPEG: kamera mobile mengirim HEIC/tipe kosong yang ditolak validator server.
+  const maxBytes = props.maxSizeMb * 1024 * 1024;
+  const converted: File[] = [];
+
+  isPreparing.value = true;
+  try {
+    for (const file of candidates.slice(0, remainingSlots)) {
+      if (!isCandidateImage(file)) {
+        errors.push(`Berkas "${file.name}" bukan gambar. Gunakan JPG, PNG, WEBP, atau HEIC.`);
+        continue;
+      }
+      try {
+        const jpeg = await toJpegFile(file);
+        if (jpeg.size > maxBytes) {
+          errors.push(`Ukuran berkas "${file.name}" masih melebihi ${props.maxSizeMb}MB setelah diperkecil. Silakan pilih foto lain.`);
+          continue;
+        }
+        converted.push(jpeg);
+      } catch (err: any) {
+        errors.push(err?.message || `Berkas "${file.name}" gagal diproses.`);
+      }
+    }
+  } finally {
+    isPreparing.value = false;
+  }
+
+  if (errors.length > 0) {
+    errorMessage.value = errors.join(' ');
+  }
+
+  if (converted.length > 0) {
+    emit('update:modelValue', [...(props.modelValue || []), ...converted]);
   }
 
   if (fileInput.value) {
     fileInput.value.value = '';
   }
+}
+
+/** Tolak dokumen non-gambar yang jelas dari namanya; sisanya dicoba dikonversi karena kamera mobile sering tanpa tipe MIME. */
+function isCandidateImage(file: File): boolean {
+  if (file.type.startsWith('image/')) return true;
+  return !/\.(pdf|docx?|xlsx?|zip|txt|csv|mp4|mov)$/i.test(file.name);
 }
 
 function removeNewFile(index: number) {
@@ -185,7 +202,7 @@ function formatFileSize(bytes?: number): string {
         ref="fileInput"
         @click.stop
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/*,.heic,.heif"
         multiple
         class="hidden"
         @change="onChange"
@@ -198,7 +215,7 @@ function formatFileSize(bytes?: number): string {
           Pilih atau seret beberapa foto gambar ke sini
         </p>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-          {{ description }}
+          {{ isPreparing ? 'Mengoptimalkan gambar…' : description }}
         </p>
       </div>
     </div>

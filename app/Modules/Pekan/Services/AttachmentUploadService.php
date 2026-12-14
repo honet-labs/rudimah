@@ -31,14 +31,19 @@ class AttachmentUploadService
         $uploaded = [];
 
         foreach ($files as $file) {
-            if (!$file instanceof UploadedFile || !$file->isValid()) {
-                continue;
+            if (!$file instanceof UploadedFile) {
+                throw new \RuntimeException('Berkas lampiran tidak valid. Silakan pilih ulang gambar.');
+            }
+
+            if (!$file->isValid()) {
+                throw new \RuntimeException('Unggahan lampiran gagal atau terputus. Periksa koneksi lalu coba lagi.');
             }
 
             // Kamera mobile kadang mengirim nama tanpa ekstensi. Gunakan MIME terdeteksi.
             $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
             if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
-                continue;
+                // Jangan pernah membuang lampiran secara diam-diam: pengguna harus tahu berkasnya tidak tersimpan.
+                throw new \RuntimeException('Format lampiran "' . $file->getClientOriginalName() . '" tidak didukung. Gunakan JPG, PNG, WEBP, GIF, atau PDF.');
             }
 
             $uuid = (string) Str::uuid();

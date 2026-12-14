@@ -230,7 +230,7 @@ class NineRouterProvider implements AiProviderInterface
     }
   ]
 }
-Catatan: Semua nilai nominal berupa integer dalam satuan Rupiah (tanpa sen). Pastikan total_minor = subtotal_minor + tax_minor + service_charge_minor - discount_minor. Kembalikan HANYA format JSON valid di atas tanpa teks pengantar, tanpa pemikiran/reasoning, dan tanpa markdown wrapper.';
+Catatan: Semua nilai nominal berupa integer dalam satuan Rupiah (tanpa sen). Kembalikan HANYA format JSON valid di atas tanpa teks pengantar, tanpa pemikiran/reasoning, dan tanpa markdown wrapper.';
 
         $normalizedMime = strtolower(trim($mimeType));
         if ($normalizedMime === 'image/jpg' || $normalizedMime === 'image/pjpeg') {
