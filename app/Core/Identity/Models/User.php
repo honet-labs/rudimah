@@ -4,14 +4,17 @@ namespace App\Core\Identity\Models;
 
 use App\Core\Tenancy\Models\TenantMembership;
 use App\Core\MFA\Models\MfaMethod;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use Notifiable;
+    use MustVerifyEmailTrait;
 
     protected $connection = 'platform';
     protected $table = 'users';
@@ -24,6 +27,7 @@ class User extends Authenticatable
         'email',
         'password',
         'full_name',
+        'email_verified_at',
         'is_active',
         'is_super_admin',
         'last_login_at',

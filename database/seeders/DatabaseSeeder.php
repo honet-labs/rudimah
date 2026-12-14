@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
             $admin->password = $adminPassword;
             $admin->is_active = true;
             $admin->is_super_admin = true;
+            // Akun awal dibuat oleh installer sehingga email dianggap terverifikasi.
+            $admin->email_verified_at = now();
             $admin->save();
         }
 

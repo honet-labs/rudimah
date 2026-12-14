@@ -6,6 +6,7 @@ use App\Core\Identity\Http\Controllers\AuthController;
 use App\Core\Identity\Http\Controllers\ProfileController;
 use App\Core\Identity\Http\Controllers\WorkspaceController;
 use App\Core\MFA\Http\Controllers\MfaController;
+use App\Core\Identity\Http\Controllers\EmailVerificationController;
 use App\Core\MFA\Http\Middleware\EnsureMfaVerified;
 use App\Core\Tenancy\ResolveTenantMiddleware;
 use App\Http\Controllers\AttachmentController;
@@ -58,8 +59,14 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Rute MFA
+// Verifikasi email & MFA (belum menuntut email terverifikasi)
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:login'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:password-reset')->name('verification.send');
+
     Route::get('/mfa/challenge', [MfaController::class, 'showChallenge'])->name('mfa.challenge');
     Route::post('/mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:login')->name('mfa.verify');
     Route::get('/mfa/setup', [MfaController::class, 'showSetup'])->name('mfa.setup');
@@ -68,7 +75,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Rute Portal Utama RUDIMAH (Telah Login & Lolos Verifikasi MFA)
-Route::middleware(['auth', EnsureMfaVerified::class])->group(function () {
+Route::middleware(['auth', 'verified', EnsureMfaVerified::class])->group(function () {
     Route::get('/workspaces', [WorkspaceController::class, 'index'])->name('workspaces.index');
     Route::post('/workspaces', [WorkspaceController::class, 'store'])->name('workspaces.store');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
@@ -98,7 +105,7 @@ Route::middleware(['auth', EnsureMfaVerified::class])->group(function () {
 });
 
 // Rute Terikat Ruang Kerja (Tenant Scoped: Asisten AI & Modul Aplikasi)
-Route::prefix('t/{tenantSlug}')->middleware(['auth', EnsureMfaVerified::class, ResolveTenantMiddleware::class])->group(function () {
+Route::prefix('t/{tenantSlug}')->middleware(['auth', 'verified', EnsureMfaVerified::class, ResolveTenantMiddleware::class])->group(function () {
     // Pengalihan cerdas jika pengguna mengakses akar URL ruang kerja
     Route::get('/', function (string $tenantSlug) {
         return redirect("/t/{$tenantSlug}/apps/pekan/dashboard");

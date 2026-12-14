@@ -93,6 +93,10 @@ class AuthController
         $email = strtolower(trim($validated['email']));
         $baseSlug = Str::slug($validated['name'] . ' Personal') ?: 'personal';
 
+        // Tanpa kanal email, verifikasi tidak mungkin dikirim; akun langsung dianggap terverifikasi
+        // agar pengguna tidak terkunci. Dengan SMTP aktif, verifikasi wajib sebelum masuk ruang kerja.
+        $mailConfigured = self::hasConfiguredNotificationChannel();
+
         // Slug tenant wajib unik; dua pengguna dengan nama sama tidak boleh gagal 500.
         [$user, $tenant] = DB::connection('platform')->transaction(function () use ($validated, $email, $baseSlug) {
             $tenantSlug = $baseSlug;
@@ -107,6 +111,7 @@ class AuthController
                 'email' => $email,
                 'full_name' => $validated['name'],
                 'password' => $validated['password'],
+                'email_verified_at' => $mailConfigured ? null : now(),
                 'is_active' => true,
             ]);
 
@@ -134,7 +139,15 @@ class AuthController
         Auth::login($user);
         $request->session()->put('mfa_verified', true);
 
-        return redirect("/t/{$tenant->slug}/apps/pekan/dashboard");
+        if (!$mailConfigured) {
+            Log::warning('[RUDIMAH] Registrasi tanpa kanal email: verifikasi otomatis untuk ' . $user->email);
+
+            return redirect("/t/{$tenant->slug}/apps/pekan/dashboard");
+        }
+
+        EmailVerificationController::sendVerificationLink($user);
+
+        return redirect()->route('verification.notice');
     }
 
     public function logout(Request $request): RedirectResponse

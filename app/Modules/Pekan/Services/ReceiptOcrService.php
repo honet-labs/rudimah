@@ -70,7 +70,7 @@ class ReceiptOcrService
                 'openai' => 'gpt-4o-mini',
                 'gemini' => 'gemini-1.5-flash',
                 'claude' => 'claude-3-5-sonnet-20241022',
-                '9router' => config('rudimah.ai.9router_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini')),
+                '9router' => config('rudimah.ai.ninerouter_model', 'gpt-4o-mini'),
                 default => 'gpt-4o-mini',
             };
         }

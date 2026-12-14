@@ -33,5 +33,13 @@ abstract class TestCase extends BaseTestCase
         foreach (glob(database_path('migrations/*.php')) as $file) {
             (require $file)->up();
         }
+
+        // Sebagian besar pengujian berfokus pada otorisasi/MFA, bukan alur verifikasi email:
+        // akun uji dianggap sudah terverifikasi kecuali dinyatakan lain secara eksplisit.
+        \App\Core\Identity\Models\User::creating(function ($user) {
+            if ($user->email_verified_at === null) {
+                $user->email_verified_at = now();
+            }
+        });
     }
 }

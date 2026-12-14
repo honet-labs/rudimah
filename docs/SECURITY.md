@@ -59,6 +59,9 @@ Aset: kredensial, sessions, MFA seeds, tenant membership, receipt images, transa
   - WAHA: set header `X-Webhook-Secret` pada konfigurasi webhook (`webhooks[].customHeaders`), atau kirim secret yang sama pada query `?secret=` bila versi WAHA belum mendukung custom header.
   - Telegram: header `X-Telegram-Bot-Api-Secret-Token` diisi lewat parameter `secret_token` saat `setWebhook`.
 - MFA: peran `owner`/`admin` wajib mendaftarkan TOTP (`/mfa/setup`) sebelum mengakses ruang kerja; middleware `EnsureMfaVerified` menegakkan kebijakan ini.
+- Verifikasi email: registrasi baru wajib memverifikasi alamat email lewat tautan bertanda tangan (60 menit, route `verification.verify`) sebelum mengakses ruang kerja. Akun lama di-backfill sebagai terverifikasi agar tidak terkunci. Bila kanal email belum dikonfigurasi, registrasi menandai akun terverifikasi otomatis dan mencatat peringatan di log.
+- Kata sandi minimal 10 karakter dan wajib memuat huruf serta angka (`Illuminate\Validation\Rules\Password`).
+- Tidak ada DDL runtime di jalur aplikasi; seluruh perubahan skema lewat migrasi.
 - Rate limit: login/registrasi/MFA 10/menit/IP, reset password 5/menit/IP, webhook 120/menit/IP.
 - Lampiran (transaksi, tagihan, tabungan, struk OCR) disimpan di `storage/app/private/tenants/{tenant_id}/...` dan hanya disajikan lewat route ber-sesi `/t/{tenantSlug}/files/{folder}/{filename}` dengan validasi nama berkas.
 
