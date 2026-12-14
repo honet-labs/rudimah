@@ -41,9 +41,9 @@ class PlatformAiService
         $claudeModel = $dbSettings->get('ai_claude_model', config('rudimah.ai.claude_model', 'claude-3-5-sonnet-20241022'));
 
         // 4. 9Router AI Gateway
-        $routerRawKey = $dbSettings->get('ai_9router_key', $dbSettings->get('ai_ninerouter_key', config('rudimah.ai.9router_key', config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', '')))));
-        $routerEndpoint = $dbSettings->get('ai_9router_endpoint', $dbSettings->get('ai_ninerouter_endpoint', config('rudimah.ai.9router_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1'))));
-        $routerModel = $dbSettings->get('ai_9router_model', $dbSettings->get('ai_ninerouter_model', config('rudimah.ai.9router_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini'))));
+        $routerRawKey = $dbSettings->get('ai_9router_key', $dbSettings->get('ai_ninerouter_key', config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', ''))));
+        $routerEndpoint = $dbSettings->get('ai_9router_endpoint', $dbSettings->get('ai_ninerouter_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')));
+        $routerModel = $dbSettings->get('ai_9router_model', $dbSettings->get('ai_ninerouter_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini')));
 
         $activeModel = match ($activeProvider) {
             'openai' => $openaiModel ?: 'gpt-4o-mini',
@@ -180,9 +180,9 @@ class PlatformAiService
             $claudeEndpoint = $settings->get('ai_claude_endpoint', config('rudimah.ai.claude_endpoint', 'https://api.anthropic.com/v1'));
             $claudeModel = $settings->get('ai_claude_model', config('rudimah.ai.claude_model', 'claude-3-5-sonnet-20241022'));
 
-            $routerKey = $settings->get('ai_9router_key', $settings->get('ai_ninerouter_key', config('rudimah.ai.9router_key', config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', '')))));
-            $routerEndpoint = $settings->get('ai_9router_endpoint', $settings->get('ai_ninerouter_endpoint', config('rudimah.ai.9router_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1'))));
-            $routerModel = $settings->get('ai_9router_model', $settings->get('ai_ninerouter_model', config('rudimah.ai.9router_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini'))));
+            $routerKey = $settings->get('ai_9router_key', $settings->get('ai_ninerouter_key', config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', ''))));
+            $routerEndpoint = $settings->get('ai_9router_endpoint', $settings->get('ai_ninerouter_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')));
+            $routerModel = $settings->get('ai_9router_model', $settings->get('ai_ninerouter_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini')));
 
             $activeModel = match ($activeProvider) {
                 'openai' => $openaiModel ?: 'gpt-4o-mini',
@@ -212,9 +212,9 @@ class PlatformAiService
                 'rudimah.ai.ninerouter_key' => $routerKey,
                 'rudimah.ai.ninerouter_endpoint' => $routerEndpoint,
                 'rudimah.ai.ninerouter_model' => $routerModel,
-                'rudimah.ai.9router_key' => $routerKey,
-                'rudimah.ai.9router_endpoint' => $routerEndpoint,
-                'rudimah.ai.9router_model' => $routerModel,
+                'rudimah.ai.ninerouter_key' => $routerKey,
+                'rudimah.ai.ninerouter_endpoint' => $routerEndpoint,
+                'rudimah.ai.ninerouter_model' => $routerModel,
 
                 // Fitur OCR dan Chat AI 100% menggunakan provider dan model yang sama
                 'rudimah.ocr.provider' => $activeProvider,

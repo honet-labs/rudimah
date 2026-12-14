@@ -14,9 +14,9 @@ class NineRouterProvider implements AiProviderInterface
 
     public function __construct(?string $apiKey = null, ?string $defaultModel = null, ?string $apiBaseUrl = null)
     {
-        $this->apiKey = $apiKey ?: (string) config('rudimah.ai.9router_key', config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', '')));
-        $this->defaultModel = $defaultModel ?: config('rudimah.ai.9router_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini'));
-        $this->apiBaseUrl = rtrim($apiBaseUrl ?: config('rudimah.ai.9router_endpoint', config('rudimah.ai.ninerouter_endpoint', env('NINEROUTER_API_ENDPOINT', 'https://api.9router.com/v1'))), '/');
+        $this->apiKey = $apiKey ?: (string) config('rudimah.ai.ninerouter_key', env('NINEROUTER_API_KEY', ''));
+        $this->defaultModel = $defaultModel ?: config('rudimah.ai.ninerouter_model', 'gpt-4o-mini');
+        $this->apiBaseUrl = rtrim($apiBaseUrl ?: config('rudimah.ai.ninerouter_endpoint', env('NINEROUTER_API_ENDPOINT', 'https://api.9router.com/v1')), '/');
     }
 
     public function getName(): string
@@ -30,10 +30,10 @@ class NineRouterProvider implements AiProviderInterface
         $endpoint = !empty($options['api_endpoint']) ? rtrim($options['api_endpoint'], '/') : $this->apiBaseUrl;
 
         if (empty($endpoint)) {
-            $endpoint = rtrim(config('rudimah.ai.9router_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')), '/');
+            $endpoint = rtrim(config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1'), '/');
         }
 
-        $apiKey = !empty($this->apiKey) ? $this->apiKey : (string) config('rudimah.ai.9router_key', config('rudimah.ai.ninerouter_key', ''));
+        $apiKey = !empty($this->apiKey) ? $this->apiKey : (string) config('rudimah.ai.ninerouter_key', '');
 
         if (empty($apiKey)) {
             throw new \RuntimeException('Token akses / API Key 9Router belum dikonfigurasi di Pusat Konfigurasi AI Platform.');
@@ -193,16 +193,16 @@ class NineRouterProvider implements AiProviderInterface
         // Gunakan persis model yang dipilih/dikonfigurasi pada Administrasi Sistem atau Ruang Kerja
         $model = !empty($options['model']) ? $options['model'] : $this->defaultModel;
         if (empty($model)) {
-            $model = (string) config('rudimah.ai.9router_model', config('rudimah.ai.ninerouter_model', 'high-models-agent'));
+            $model = (string) config('rudimah.ai.ninerouter_model', 'high-models-agent');
         }
 
         $endpoint = !empty($options['api_endpoint']) ? rtrim($options['api_endpoint'], '/') : $this->apiBaseUrl;
 
         if (empty($endpoint)) {
-            $endpoint = rtrim(config('rudimah.ai.9router_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')), '/');
+            $endpoint = rtrim(config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1'), '/');
         }
 
-        $apiKey = !empty($this->apiKey) ? $this->apiKey : (string) config('rudimah.ai.9router_key', config('rudimah.ai.ninerouter_key', ''));
+        $apiKey = !empty($this->apiKey) ? $this->apiKey : (string) config('rudimah.ai.ninerouter_key', '');
 
         if (empty($apiKey)) {
             throw new \RuntimeException('Token akses 9Router belum dikonfigurasi di Pusat Konfigurasi AI Platform.');
