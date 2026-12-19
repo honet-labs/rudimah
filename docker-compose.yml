@@ -18,6 +18,7 @@ services:
       - certbot_www:/var/www/certbot
       - tls_data:/etc/nginx/tls
     entrypoint: ["/bin/sh", "/usr/local/bin/rudimah-nginx-entrypoint.sh"]
+    command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - app
     networks:
