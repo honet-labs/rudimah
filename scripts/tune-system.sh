@@ -286,9 +286,9 @@ appendfsync everysec
 EOF
 echo "  [OK] Konfigurasi Redis diperbarui (docker/redis/redis.conf)"
 
-# 5. Update Keepalive di docker/nginx/http.conf jika ada
-if [ -f docker/nginx/http.conf ]; then
-    sed -i "s/keepalive [0-9]\+;/keepalive ${NGINX_KEEPALIVE};/" docker/nginx/http.conf 2>/dev/null || true
+# 5. Update Keepalive di docker/nginx/default.conf.template jika ada
+if [ -f docker/nginx/default.conf.template ]; then
+    sed -i "s/keepalive [0-9]\+;/keepalive ${NGINX_KEEPALIVE};/" docker/nginx/default.conf.template 2>/dev/null || true
     echo "  [OK] Konfigurasi Nginx FastCGI keepalive diperbarui ($NGINX_KEEPALIVE)"
 fi
 

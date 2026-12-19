@@ -70,7 +70,7 @@ fi
 # 3. Membangun Image Container Aplikasi Terbaru
 echo "[*] Tahap 3: Membangun image container aplikasi terbaru..."
 if command -v docker >/dev/null 2>&1; then
-    docker compose build app
+    docker compose build app nginx
 fi
 
 # 4. Sinkronisasi Hak Akses dan Pengguna Basis Data MariaDB
@@ -196,7 +196,7 @@ fi
 echo "[*] Tahap 5: Memuat ulang layanan kontainer..."
 if command -v docker >/dev/null 2>&1; then
     docker compose up -d --force-recreate --remove-orphans app horizon scheduler
-    docker compose restart nginx || true
+    docker compose up -d --force-recreate nginx || true
 
     echo "  ... Menunggu kontainer aplikasi siap..."
     APP_RETRIES=30

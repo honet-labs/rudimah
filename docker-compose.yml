@@ -1,20 +1,35 @@
 services:
   nginx:
-    image: nginx:alpine
+    build:
+      context: ./docker/nginx
     container_name: rudimah_nginx
     restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
     volumes:
       - app_public:/var/www/html/public:ro
-      - ./docker/nginx/http.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./docker/nginx/security.conf:/etc/nginx/security.conf:ro
-      - certs_data:/etc/letsencrypt:ro
+      - ./docker/nginx/entrypoint.sh:/usr/local/bin/rudimah-nginx-entrypoint.sh:ro
+      - certbot_www:/var/www/certbot
+      - tls_data:/etc/nginx/tls
+    entrypoint: ["/bin/sh", "/usr/local/bin/rudimah-nginx-entrypoint.sh"]
     depends_on:
       - app
     networks:
       - rudimah_network
+
+  certbot:
+    image: certbot/certbot
+    container_name: rudimah_certbot
+    volumes:
+      - certs_data:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+      - tls_data:/tls
+      - ./docker/nginx/tls-hook.sh:/usr/local/bin/rudimah-tls-hook.sh:ro
 
   app:
     build:
@@ -118,4 +133,6 @@ volumes:
   redis_data:
   storage_data:
   certs_data:
+  certbot_www:
+  tls_data:
   app_public:
