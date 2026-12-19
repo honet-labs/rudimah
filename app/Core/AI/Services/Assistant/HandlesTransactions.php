@@ -14,9 +14,15 @@ trait HandlesTransactions
      */
     protected function extractTransactionActions(string $replyContent, string $userMessageText, ?string $conversationId = null, ?string $tenantId = null): array
     {
-        // 0. Cegah pencatatan mutasi transaksi jika pesan pengguna jelas berupa pertanyaan informasional atau keluhan/pertanyaan klarifikasi
-        $isInformationalQuery = (bool) preg_match('/^\s*(berapa|apa|apakah|kapan|cek|info|lihat|tampilkan|daftar)\b/i', $userMessageText)
-            && !preg_match('/\b(catat|catet|nyatet|masuk|simpan|input|buatkan mutasi|bayar|ubah|ganti|ralat)\b/i', $userMessageText);
+        // 0. Cegah pencatatan mutasi transaksi jika pesan pengguna berupa pertanyaan/permintaan informasi.
+        // Kata benda seperti "makan", "beli", atau "bayar" di dalam pertanyaan tidak boleh dianggap perintah mencatat;
+        // hanya kata kerja perintah eksplisit (catat/simpan/masukkan/dst.) yang membuka jalan pencatatan.
+        $hasExplicitRecordVerb = (bool) preg_match('/\b(?:tolong\s+|segera\s+|mohon\s+)?(?:catat(?:kan|in)?|catet(?:in)?|nyatet|simpan(?:kan)?|masuk(?:in|kan)?|input(?:kan)?|tambah(?:kan)?\s+(?:transaksi|mutasi|pengeluaran|pemasukan|catatan)|buatkan\s+(?:transaksi|mutasi)|catat\s+ulang|catet\s+ulang|masukkan\s+ulang)\b/i', $userMessageText);
+        $isInformationalQuery = !$hasExplicitRecordVerb && (
+            str_contains($userMessageText, '?')
+            || (bool) preg_match('/^\s*(berapa|apa|apakah|kapan|mana|dimana|di\s+mana|siapa|bagaimana|gimana|kenapa|mengapa|bisakah|boleh|tanya|mau\s+tanya|saya\s+(?:mau|ingin)\s+(?:tanya|tahu|lihat|cek)|tolong\s+(?:tampilkan|cek|jelaskan|info)|info|cek|lihat|tampilkan|daftar|ringkas|total|hitung|tunjukkan|pengeluaran|pemasukan|rekap|laporan)\b/i', $userMessageText)
+            || (bool) preg_match('/\b(berapa|bagaimana|gimana|kenapa|mengapa|apakah)\b/i', $userMessageText)
+        );
 
         $isNegatedOrQuestion = (bool) preg_match('/\b(belum|jangan|tidak|bukan|kok|kenapa|mengapa)\s+(?:pernah\s+)?(?:di)?(?:catat|catet|simpan|masuk|input|perbarui|update)\b/i', $userMessageText)
             && !preg_match('/\b(tolong\s+(?:catat|catet)|sekarang\s+(?:catat|catet)|catat\s+ulang|catet\s+ulang|masukkan\s+ulang|buatkan\s+baru)\b/i', $userMessageText);
@@ -341,8 +347,9 @@ trait HandlesTransactions
         }
 
             // C. Ekstraksi format list baris item standar ("- Item: Rp XX.XXX")
+            // Hanya untuk pesan yang memang meminta pencatatan; daftar transaksi di jawaban informasi tidak boleh disalin jadi mutasi baru.
             $transactions = [];
-            if (preg_match_all('/^[\s*•-]*([A-Za-z0-9\s\/\(\)]+?)\s*:\s*(?:Rp\.?|IDR)?\s*([\d\.,]+)/mi', $replyContent, $lineMatches, PREG_SET_ORDER)) {
+            if (($isUserAskingToRecord || $isAiConfirmingRecord) && preg_match_all('/^[\s*•-]*([A-Za-z0-9\s\/\(\)]+?)\s*:\s*(?:Rp\.?|IDR)?\s*([\d\.,]+)/mi', $replyContent, $lineMatches, PREG_SET_ORDER)) {
                 $isIncome = (bool) preg_match('/(pemasukan|gaji|income|transfer masuk)\b/i', $userMessageText);
                 $type = $isIncome ? 'income' : 'expense';
 

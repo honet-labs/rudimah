@@ -263,6 +263,31 @@ class TenantAiAssistantSecurityTest extends TestCase
         $this->assertStringContainsString('Rp 24.000', $cleanedReply);
     }
 
+    public function test_ai_assistant_does_not_record_transaction_from_informational_questions(): void
+    {
+        $assistantService = app(\App\Core\AI\Services\TenantAssistantService::class);
+        $reflection = new \ReflectionClass($assistantService);
+        $method = $reflection->getMethod('extractTransactionActions');
+        $method->setAccessible(true);
+
+        // Pertanyaan berisi kata "beli"/"makan" dan jawaban berisi nominal tidak boleh membuat mutasi baru.
+        $userMsg = 'Total pengeluaran beli makan bulan ini berapa ya?';
+        $aiReply = 'Total pengeluaran makan Anda bulan ini Rp 1.250.000 dicatat dari 12 transaksi.';
+        [$actions] = $method->invoke($assistantService, $aiReply, $userMsg);
+        $this->assertSame([], $actions);
+
+        // Daftar transaksi pada jawaban informasi tidak boleh disalin menjadi transaksi baru.
+        $userMsg2 = 'Tolong tampilkan rincian transaksi beli kopi bulan ini';
+        $aiReply2 = "Berikut rincian pengeluaran Anda:\n- Kopi Kenangan: Rp 25.000\n- Makan siang: Rp 40.000\nTotal: Rp 65.000";
+        [$actions2] = $method->invoke($assistantService, $aiReply2, $userMsg2);
+        $this->assertSame([], $actions2);
+
+        // Pernyataan yang tidak meminta pencatatan juga tidak boleh memicu mutasi hanya karena kata kunci belanja.
+        $userMsg3 = 'Saya mau lihat pengeluaran beli bulan ini';
+        [$actions3] = $method->invoke($assistantService, $aiReply, $userMsg3);
+        $this->assertSame([], $actions3);
+    }
+
     public function test_generate_short_transaction_summary_produces_concise_titles(): void
     {
         $assistantService = app(\App\Core\AI\Services\TenantAssistantService::class);
