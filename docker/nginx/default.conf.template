@@ -27,7 +27,7 @@ server {
     }
 
     if (-f /etc/nginx/tls/letsencrypt) {
-        return 301 https://$host$request_uri;
+        return 301 https://$host:${HTTPS_PUBLIC_PORT}$request_uri;
     }
 
     include /etc/nginx/security.conf;

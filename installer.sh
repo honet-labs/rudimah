@@ -255,7 +255,11 @@ echo "[*] Menulis konfigurasi ke berkas .env..."
 umask 077
 
 if [ -n "$DOMAIN" ]; then
-    FINAL_APP_URL="https://${DOMAIN}"
+    if [ -n "$HTTPS_PORT" ] && [ "$HTTPS_PORT" != "443" ]; then
+        FINAL_APP_URL="https://${DOMAIN}:${HTTPS_PORT}"
+    else
+        FINAL_APP_URL="https://${DOMAIN}"
+    fi
 else
     FINAL_APP_URL="http://${HOST_IP}:${APP_PORT}"
 fi
