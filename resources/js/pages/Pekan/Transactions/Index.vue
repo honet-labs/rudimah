@@ -164,7 +164,7 @@ const columns = [
 
     <!-- Bilah Filter & Pencarian -->
     <RdCard padding class="mb-4">
-      <form @submit.prevent="applyFilter(1)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <form @submit.prevent="applyFilter(1)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <RdInput
           v-model="searchQuery"
           placeholder="Cari transaksi berdasarkan catatan..."
@@ -175,11 +175,11 @@ const columns = [
           :options="typeOptions"
           @update:model-value="applyFilter(1)"
         />
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <RdButton type="submit" variant="secondary" size="md" class="w-full h-10 whitespace-nowrap justify-center">
+        <div class="flex gap-2 sm:col-span-2 lg:col-span-1">
+          <RdButton type="submit" variant="secondary" size="md" class="flex-1 h-10 whitespace-nowrap justify-center">
             Terapkan Filter
           </RdButton>
-          <a :href="`/t/${tenant.slug}/apps/pekan/reports`" class="w-full flex">
+          <a :href="`/t/${tenant.slug}/apps/pekan/reports`" class="flex-1 flex">
             <RdButton type="button" variant="outline" size="md" class="w-full h-10 whitespace-nowrap justify-center">
               Ekspor
             </RdButton>

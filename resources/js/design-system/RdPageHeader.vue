@@ -19,8 +19,8 @@ withDefaults(
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-    <div>
+  <div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="min-w-0">
       <nav v-if="breadcrumbs.length > 0" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
         <template v-for="(item, idx) in breadcrumbs" :key="idx">
           <span v-if="idx > 0" class="text-slate-400 dark:text-slate-600" aria-hidden="true">/</span>
@@ -48,7 +48,7 @@ withDefaults(
         </h1>
       </div>
     </div>
-    <div v-if="$slots.actions" class="flex items-center gap-2 self-start md:self-auto">
+    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
       <slot name="actions" />
     </div>
   </div>

@@ -124,7 +124,7 @@ const txColumns = [
     </RdPageHeader>
 
     <!-- Kartu Metrik Utama -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <RdCard padding>
         <div class="flex items-center gap-1.5">
           <RdInfoTooltip text="Total seluruh mutasi kas masuk bulan berjalan" size="sm" title="Pemasukan" />

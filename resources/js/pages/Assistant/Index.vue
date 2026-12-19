@@ -476,7 +476,7 @@ onUnmounted(() => {
           <!-- Mobile toggle riwayat percakapan -->
           <button
             type="button"
-            class="md:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+            class="lg:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
             @click="isHistoryDrawerOpen = !isHistoryDrawerOpen"
             title="Buka Riwayat Percakapan"
           >
@@ -547,7 +547,7 @@ onUnmounted(() => {
         <!-- Backdrop Mobile Riwayat -->
         <div
           v-if="isHistoryDrawerOpen"
-          class="fixed inset-0 bg-slate-900/50 z-20 md:hidden"
+          class="fixed inset-0 bg-slate-900/50 z-20 lg:hidden"
           @click="isHistoryDrawerOpen = false"
         ></div>
 
@@ -556,8 +556,8 @@ onUnmounted(() => {
           :class="[
             'w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex-col shrink-0 h-full transition-all duration-200',
             isHistoryDrawerOpen
-              ? 'flex fixed inset-y-0 left-0 z-30 pt-14 md:pt-0 shadow-2xl md:shadow-none'
-              : 'hidden md:flex'
+              ? 'flex fixed inset-y-0 left-0 z-30 pt-14 lg:pt-0 shadow-2xl lg:shadow-none'
+              : 'hidden lg:flex'
           ]"
         >
           <div class="p-3 border-b border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center justify-between shrink-0">
@@ -565,7 +565,7 @@ onUnmounted(() => {
             <button
               v-if="isHistoryDrawerOpen"
               type="button"
-              class="md:hidden text-slate-400 hover:text-slate-600 p-1"
+              class="lg:hidden text-slate-400 hover:text-slate-600 p-1"
               @click="isHistoryDrawerOpen = false"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
