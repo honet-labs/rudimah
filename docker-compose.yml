@@ -12,6 +12,7 @@ services:
     volumes:
       - app_public:/var/www/html/public:ro
       - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/app.conf:/etc/nginx/rudimah-app.conf:ro
       - ./docker/nginx/security.conf:/etc/nginx/security.conf:ro
       - ./docker/nginx/entrypoint.sh:/usr/local/bin/rudimah-nginx-entrypoint.sh:ro
       - certbot_www:/var/www/certbot

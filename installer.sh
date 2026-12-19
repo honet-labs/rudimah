@@ -28,6 +28,8 @@ ADMIN_EMAIL="admin@rudimah.id"
 ADMIN_PASS=""
 AI_PROVIDER="gemini"
 AUTO_START=true
+DOMAIN="${DOMAIN:-}"
+LETSENCRYPT_EMAIL="${LETSENCRYPT_EMAIL:-}"
 
 # Deteksi IP server host jika memungkinkan
 if command -v hostname >/dev/null 2>&1; then
@@ -104,6 +106,8 @@ DEFAULT_M_DB="rudimah_pekan"
 DEFAULT_DB_USER="rudimah_user"
 DEFAULT_ADMIN_EMAIL="admin@rudimah.id"
 DEFAULT_AI="gemini"
+DEFAULT_DOMAIN=""
+DEFAULT_LE_EMAIL="$DEFAULT_ADMIN_EMAIL"
 
 if [ -f .env ]; then
     echo "[*] Berkas .env terdeteksi. Membaca konfigurasi sebelumnya sebagai nilai default..."
@@ -114,6 +118,8 @@ if [ -f .env ]; then
     EXISTING_DB_USER=$(grep -E '^DB_PLATFORM_USERNAME=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
     EXISTING_ADMIN_EMAIL=$(grep -E '^INITIAL_ADMIN_EMAIL=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
     EXISTING_AI=$(grep -E '^AI_DEFAULT_PROVIDER=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
+    EXISTING_DOMAIN=$(grep -E '^DOMAIN=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
+    EXISTING_LE_EMAIL=$(grep -E '^LETSENCRYPT_EMAIL=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
 
     EXISTING_APP_KEY=$(grep -E '^APP_KEY=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
     EXISTING_ROOT_PASS=$(grep -E '^DB_ROOT_PASSWORD=' .env | cut -d '=' -f2- | tr -d '\r"' || true)
@@ -127,6 +133,8 @@ if [ -f .env ]; then
     [ -n "$EXISTING_DB_USER" ] && DEFAULT_DB_USER="$EXISTING_DB_USER"
     [ -n "$EXISTING_ADMIN_EMAIL" ] && DEFAULT_ADMIN_EMAIL="$EXISTING_ADMIN_EMAIL"
     [ -n "$EXISTING_AI" ] && DEFAULT_AI="$EXISTING_AI"
+    [ -n "$EXISTING_DOMAIN" ] && DEFAULT_DOMAIN="$EXISTING_DOMAIN"
+    [ -n "$EXISTING_LE_EMAIL" ] && DEFAULT_LE_EMAIL="$EXISTING_LE_EMAIL"
 
     [ -n "$EXISTING_APP_KEY" ] && APP_KEY="$EXISTING_APP_KEY"
     [ -n "$EXISTING_ROOT_PASS" ] && ROOT_DB_PASS="$EXISTING_ROOT_PASS"
@@ -156,6 +164,13 @@ if [ "$NON_INTERACTIVE" = false ] && [ -z "$CONFIG_FILE" ]; then
     read -rp "Port HTTPS publik [default: ${DEFAULT_HTTPS}]: " input_https
     HTTPS_PORT="${input_https:-$DEFAULT_HTTPS}"
 
+    read -rp "Domain publik untuk HTTPS, kosongkan untuk HTTP/IP saja [default: ${DEFAULT_DOMAIN:-kosong}]: " input_domain
+    DOMAIN="${input_domain:-$DEFAULT_DOMAIN}"
+    if [ -n "$DOMAIN" ]; then
+        read -rp "Email Let's Encrypt [default: ${DEFAULT_LE_EMAIL}]: " input_le_email
+        LETSENCRYPT_EMAIL="${input_le_email:-$DEFAULT_LE_EMAIL}"
+    fi
+
     read -rp "Nama basis data Platform [default: ${DEFAULT_P_DB}]: " input_p_db
     DB_PLATFORM_NAME="${input_p_db:-$DEFAULT_P_DB}"
 
@@ -177,6 +192,8 @@ else
     DB_USER="${DB_USER:-$DEFAULT_DB_USER}"
     ADMIN_EMAIL="${ADMIN_EMAIL:-$DEFAULT_ADMIN_EMAIL}"
     AI_PROVIDER="${AI_PROVIDER:-$DEFAULT_AI}"
+    DOMAIN="${DOMAIN:-$DEFAULT_DOMAIN}"
+    LETSENCRYPT_EMAIL="${LETSENCRYPT_EMAIL:-$DEFAULT_LE_EMAIL}"
 fi
 
 # Muat dari file konfigurasi bila diberikan
@@ -184,6 +201,10 @@ if [ -n "$CONFIG_FILE" ] && [ -f "$CONFIG_FILE" ]; then
     echo "[*] Memuat konfigurasi dari $CONFIG_FILE..."
     # shellcheck disable=SC1090
     source "$CONFIG_FILE"
+fi
+
+if [ -n "$DOMAIN" ] && [ -z "$LETSENCRYPT_EMAIL" ]; then
+    LETSENCRYPT_EMAIL="$ADMIN_EMAIL"
 fi
 
 # Generate password acak jika masih kosong
@@ -221,6 +242,7 @@ echo "    - Platform Database   : $DB_PLATFORM_NAME"
 echo "    - PEKAN Database      : $DB_PEKAN_NAME"
 echo "    - Database User       : $DB_USER"
 echo "    - Akun Administrator  : $ADMIN_EMAIL"
+echo "    - Domain HTTPS        : ${DOMAIN:-tidak diatur (HTTP/IP saja)}"
 echo ""
 
 if [ "$DRY_RUN" = true ]; then
@@ -232,16 +254,24 @@ fi
 echo "[*] Menulis konfigurasi ke berkas .env..."
 umask 077
 
+if [ -n "$DOMAIN" ]; then
+    FINAL_APP_URL="https://${DOMAIN}"
+else
+    FINAL_APP_URL="http://${HOST_IP}:${APP_PORT}"
+fi
+
 cat > .env << EOF
 APP_NAME=RUDIMAH
 APP_ENV=production
 APP_KEY=$APP_KEY
 APP_DEBUG=false
-APP_URL=http://$HOST_IP:$APP_PORT
+APP_URL=$FINAL_APP_URL
 APP_TIMEZONE=Asia/Jakarta
 
 HTTP_PORT=$APP_PORT
 HTTPS_PORT=$HTTPS_PORT
+DOMAIN=$DOMAIN
+LETSENCRYPT_EMAIL=$LETSENCRYPT_EMAIL
 
 DB_CONNECTION=platform
 DB_PLATFORM_HOST=$DB_HOST
@@ -291,10 +321,10 @@ echo "=================================================================="
 echo "          MEMULAI DEPLOYMENT OTOMATIS KONTAINER DOCKER           "
 chmod +x artisan *.sh docker/mariadb/*.sh 2>/dev/null || true
 
-echo "[1/6] Membangun dan menjalankan kontainer Docker..."
+echo "[1/7] Membangun dan menjalankan kontainer Docker..."
 docker compose up -d --build
 
-echo "[2/6] Menunggu MariaDB dan Redis siap menerima koneksi..."
+echo "[2/7] Menunggu MariaDB dan Redis siap menerima koneksi..."
 RETRIES=30
 while [ $RETRIES -gt 0 ]; do
     if docker compose exec -u 0 -T mariadb mariadb -u root -e "SELECT 1;" >/dev/null 2>&1 || \
@@ -313,7 +343,7 @@ if [ $RETRIES -eq 0 ]; then
     exit 1
 fi
 
-echo "[3/6] Memverifikasi ketersediaan basis data Platform dan PEKAN..."
+echo "[3/7] Memverifikasi ketersediaan basis data Platform dan PEKAN..."
 SYNC_SQL="
     CREATE DATABASE IF NOT EXISTS \`${DB_PLATFORM_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
     CREATE DATABASE IF NOT EXISTS \`${DB_PEKAN_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -394,17 +424,28 @@ SYNC_SQL="
         echo "  [OK] Autentikasi pengguna basis data '${DB_USER}' terverifikasi sukses!"
     fi
 
-echo "[4/6] Menjalankan migrasi basis data Laravel..."
+echo "[4/7] Menjalankan migrasi basis data Laravel..."
 docker compose exec -T app php artisan migrate --force
 
-echo "[5/6] Menginisialisasi akun administrator dan data awal..."
+echo "[5/7] Menginisialisasi akun administrator dan data awal..."
 docker compose exec -T app php artisan db:seed --force
 
-echo "[6/6] Menyiapkan tautan penyimpanan dan membersihkan cache..."
+echo "[6/7] Menyiapkan tautan penyimpanan dan membersihkan cache..."
 docker compose exec -T app php artisan storage:link || true
 docker compose exec -T app php artisan optimize:clear || true
 docker compose exec -T app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 docker compose exec -T app chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+
+echo "[7/7] Mengaktifkan HTTPS Let's Encrypt..."
+if [ -n "$DOMAIN" ]; then
+    if bash scripts/init-ssl.sh; then
+        echo "  [OK] Sertifikat HTTPS untuk ${DOMAIN} terpasang."
+    else
+        echo "  [PERINGATAN] Sertifikat HTTPS gagal diterbitkan. Pastikan DNS ${DOMAIN} mengarah ke server ini dan port 80 terbuka, lalu jalankan: ./scripts/init-ssl.sh"
+    fi
+else
+    echo "  [INFO] DOMAIN tidak diisi; HTTPS dilewati dan situs diakses lewat HTTP."
+fi
 
 echo ""
 echo "=================================================================="
@@ -412,7 +453,11 @@ echo "          INSTALASI DAN DEPLOYMENT RUDIMAH BERHASIL SELESAI       "
 echo "=================================================================="
 echo ""
 echo "Portal RUDIMAH telah aktif dan siap digunakan:"
-echo "  URL Platform   : http://$HOST_IP:$APP_PORT"
+if [ -n "$DOMAIN" ]; then
+    echo "  URL Platform   : https://$DOMAIN"
+else
+    echo "  URL Platform   : http://$HOST_IP:$APP_PORT"
+fi
 echo "  Email Admin    : $ADMIN_EMAIL"
 echo "  Password Admin : $ADMIN_PASS"
 echo ""

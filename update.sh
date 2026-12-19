@@ -209,8 +209,23 @@ if command -v docker >/dev/null 2>&1; then
     done
 fi
 
-# 6. Eksekusi Migrasi Basis Data & Sinkronisasi Seeder
-echo "[*] Tahap 6: Menjalankan migrasi basis data dan seeder..."
+# 6. Pastikan Sertifikat HTTPS Aktif
+echo "[*] Tahap 6: Memastikan sertifikat HTTPS Let's Encrypt..."
+if command -v docker >/dev/null 2>&1; then
+    DOMAIN_VAL=$(grep -E '^DOMAIN=' .env 2>/dev/null | cut -d '=' -f2- | tr -d '\r' || true)
+    if [ -z "$DOMAIN_VAL" ]; then
+        echo "  [INFO] DOMAIN belum diisi di .env; HTTPS tidak diaktifkan (akses lewat HTTP)."
+    elif docker compose run --rm --no-deps certbot certificates 2>/dev/null | grep -q "Certificate Name: ${DOMAIN_VAL}"; then
+        echo "  [INFO] Sertifikat untuk ${DOMAIN_VAL} sudah ada; menjalankan pembaruan..."
+        bash scripts/renew-ssl.sh || echo "  [PERINGATAN] Pembaruan sertifikat gagal; sertifikat lama tetap dipakai."
+    else
+        echo "  [INFO] Menerbitkan sertifikat pertama untuk ${DOMAIN_VAL}..."
+        bash scripts/init-ssl.sh || echo "  [PERINGATAN] Penerbitan sertifikat gagal. Pastikan DNS ${DOMAIN_VAL} mengarah ke server ini dan port 80 terbuka, lalu jalankan: ./scripts/init-ssl.sh"
+    fi
+fi
+
+# 7. Eksekusi Migrasi Basis Data & Sinkronisasi Seeder
+echo "[*] Tahap 7: Menjalankan migrasi basis data dan seeder..."
 if command -v docker >/dev/null 2>&1; then
     echo "  ... Mengeksekusi 'php artisan migrate --force'..."
     docker compose exec -T app php artisan migrate --force
@@ -218,8 +233,8 @@ if command -v docker >/dev/null 2>&1; then
     docker compose exec -T app php artisan db:seed --force || true
 fi
 
-# 7. Pembersihan Cache dan Sinkronisasi Penyimpanan
-echo "[*] Tahap 7: Membersihkan cache dan memperbarui aset..."
+# 8. Pembersihan Cache dan Sinkronisasi Penyimpanan
+echo "[*] Tahap 8: Membersihkan cache dan memperbarui aset..."
 if command -v docker >/dev/null 2>&1; then
     docker compose exec -T app php artisan storage:link --force 2>/dev/null || true
     docker compose exec -T app php artisan optimize:clear 2>/dev/null || true
@@ -227,8 +242,8 @@ if command -v docker >/dev/null 2>&1; then
     docker compose exec -T app chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 fi
 
-# 8. Uji Kesehatan Sistem
-echo "[*] Tahap 8: Memverifikasi kesiapan sistem..."
+# 9. Uji Kesehatan Sistem
+echo "[*] Tahap 9: Memverifikasi kesiapan sistem..."
 if [ -f "./status.sh" ]; then
     bash ./status.sh || true
 fi
