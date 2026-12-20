@@ -82,6 +82,20 @@ Semua penyedia diakses lewat `AiProviderInterface` (`chat()` + `extractReceipt()
 - Kunci/endpoint/model `hermes` dan `openclaw` disimpan di `system_settings` (grup `ai`, kunci bersifat rahasia) dan diterapkan ke konfigurasi runtime oleh `PlatformAiService::applyRuntimeConfig()`.
 - `hermes`/`openclaw` boleh tanpa API key untuk server lokal; deteksi model memakai `GET {endpoint}/models`.
 - Provider tanpa dukungan vision wajib menolak `extractReceipt()` dengan pesan jelas, bukan hasil palsu.
+- Foto struk yang terbalik, miring, atau tercermin membuat model membalas teks bebas. `ReceiptOcrService`
+  mengulang pemindaian dengan variasi orientasi (180°, 90° kiri/kanan, cermin) sebelum menyatakan gagal,
+  dengan batas total waktu 150 detik. Respons non-JSON juga diurai toleran (markdown, tag `<think>`, teks pengantar,
+  koma berlebih) sebelum percobaan ulang.
+
+### 8.2 Lampiran pada Asisten AI
+`Asisten AI → lampiran gambar` memakai dua jalur:
+- **Tanya gambar (vision chat)**: gambar dikirim sebagai bagian multimodal (`text` + `image_url` data URL) hanya
+  pada pesan terkini; riwayat tetap teks. Gemini dan Claude dikonversi ke format native masing-masing
+  (`inlineData`/blok `image`), provider OpenAI-compatible meneruskan format `image_url`.
+- **Pindai sebagai struk**: memakai ulang `ReceiptOcrService::processUpload()` (validasi, penyimpanan privat,
+  OCR, normalisasi) lalu membuat pesan asisten berisi ringkasan draf dan tautan konfirmasi
+  `/t/{slug}/apps/pekan/receipt-scan?scan_id=...`. Tetap human-in-the-loop: tidak ada transaksi otomatis.
+- Lampiran chat disimpan di storage privat per-tenant (`uploads/assistant`), bukan webroot publik.
 
 
 ## 9. Deployment topology

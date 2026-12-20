@@ -13,7 +13,17 @@ class LocalMockProvider implements AiProviderInterface
 
     public function chat(array $messages, array $options = []): array
     {
-        $lastMsg = end($messages)['content'] ?? '';
+        $rawContent = end($messages)['content'] ?? '';
+        if (is_array($rawContent)) {
+            $texts = [];
+            foreach ($rawContent as $part) {
+                if (is_array($part) && ($part['type'] ?? '') === 'text') {
+                    $texts[] = (string) ($part['text'] ?? '');
+                }
+            }
+            $rawContent = implode(' ', $texts);
+        }
+        $lastMsg = (string) $rawContent;
         $model = $options['model'] ?? 'local-mock-v1';
 
         $reply = "Halo dari Local Mock Assistant ({$model}). Pesan Anda: \"" . mb_strimwidth($lastMsg, 0, 80, '...') . "\" telah diterima dalam batas aman ruang Anda.";

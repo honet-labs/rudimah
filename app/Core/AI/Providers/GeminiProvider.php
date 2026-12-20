@@ -37,13 +37,37 @@ class GeminiProvider implements AiProviderInterface
 
         foreach ($messages as $msg) {
             if ($msg['role'] === 'system') {
-                $systemInstruction = ['parts' => [['text' => $msg['content']]]];
-            } else {
-                $contents[] = [
-                    'role' => $msg['role'] === 'user' ? 'user' : 'model',
-                    'parts' => [['text' => $msg['content']]],
-                ];
+                if (!empty($systemInstruction)) {
+                    $systemInstruction['parts'][] = ['text' => self::flattenText($msg['content'])];
+                } else {
+                    $systemInstruction = ['parts' => [['text' => self::flattenText($msg['content'])]]];
+                }
+                continue;
             }
+
+            $parts = [];
+            if (is_array($msg['content'])) {
+                foreach ($msg['content'] as $part) {
+                    if (!is_array($part)) {
+                        continue;
+                    }
+                    if (($part['type'] ?? '') === 'text') {
+                        $parts[] = ['text' => (string) ($part['text'] ?? '')];
+                    } elseif (($part['type'] ?? '') === 'image_url') {
+                        $dataUrl = $part['image_url']['url'] ?? ($part['image_url'] ?? '');
+                        if (is_string($dataUrl) && preg_match('#^data:([^;]+);base64,(.+)$#s', $dataUrl, $m)) {
+                            $parts[] = ['inlineData' => ['mimeType' => $m[1], 'data' => $m[2]]];
+                        }
+                    }
+                }
+            } else {
+                $parts[] = ['text' => (string) $msg['content']];
+            }
+
+            $contents[] = [
+                'role' => $msg['role'] === 'user' ? 'user' : 'model',
+                'parts' => $parts !== [] ? $parts : [['text' => '']],
+            ];
         }
 
         $payload = [
@@ -94,6 +118,22 @@ class GeminiProvider implements AiProviderInterface
         Log::warning('Gemini API call returned non-200', ['status' => $status, 'body' => $errBody]);
 
         throw new \RuntimeException("Permintaan ke Google Gemini gagal (HTTP {$status}): {$errBody}");
+    }
+
+    protected static function flattenText(mixed $content): string
+    {
+        if (!is_array($content)) {
+            return (string) $content;
+        }
+
+        $parts = [];
+        foreach ($content as $part) {
+            if (is_array($part) && ($part['type'] ?? '') === 'text') {
+                $parts[] = (string) ($part['text'] ?? '');
+            }
+        }
+
+        return implode("\n", $parts);
     }
 
     public function extractReceipt(string $fileBase64, string $mimeType, array $options = []): array

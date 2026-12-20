@@ -42,7 +42,7 @@ class OpenAiProvider implements AiProviderInterface
         foreach ($messages as $msg) {
             $formattedMessages[] = [
                 'role' => $msg['role'],
-                'content' => $msg['content'],
+                'content' => self::formatContent($msg['content']),
             ];
         }
 
@@ -140,6 +140,33 @@ class OpenAiProvider implements AiProviderInterface
         Log::warning('OpenAI API returned non-200', ['status' => $status, 'body' => $errBody]);
 
         throw new \RuntimeException("Permintaan ke OpenAI gagal (HTTP {$status}): {$errBody}");
+    }
+
+    /**
+     * Terima konten teks biasa maupun bagian multimodal (OpenAI image_url).
+     */
+    protected static function formatContent(mixed $content): mixed
+    {
+        if (!is_array($content)) {
+            return $content;
+        }
+
+        $parts = [];
+        foreach ($content as $part) {
+            if (!is_array($part) || !isset($part['type'])) {
+                continue;
+            }
+            if ($part['type'] === 'text') {
+                $parts[] = ['type' => 'text', 'text' => (string) ($part['text'] ?? '')];
+            } elseif ($part['type'] === 'image_url') {
+                $url = $part['image_url']['url'] ?? ($part['image_url'] ?? null);
+                if (is_string($url) && $url !== '') {
+                    $parts[] = ['type' => 'image_url', 'image_url' => ['url' => $url, 'detail' => 'auto']];
+                }
+            }
+        }
+
+        return $parts !== [] ? $parts : '';
     }
 
     public function extractReceipt(string $fileBase64, string $mimeType, array $options = []): array

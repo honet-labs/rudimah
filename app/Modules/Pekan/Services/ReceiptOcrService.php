@@ -3,6 +3,7 @@
 namespace App\Modules\Pekan\Services;
 
 use App\Core\AI\AiProviderManager;
+use App\Core\AI\Contracts\AiProviderInterface;
 use App\Core\AI\Models\TenantAiSetting;
 use App\Core\AI\Services\PlatformAiService;
 use App\Core\Audit\AuditLogger;
@@ -90,7 +91,7 @@ class ReceiptOcrService
         $savedImages = $uploadService->uploadMultiple([$file], 'receipts');
 
         try {
-            $extractedDraft = $provider->extractReceipt($fileBase64, $preparedMime, [
+            $extractedDraft = $this->extractWithOrientationFallback($provider, $fileBase64, $preparedMime, [
                 'model' => $modelName,
                 'api_endpoint' => $endpoint,
             ]);
@@ -142,6 +143,118 @@ class ReceiptOcrService
         ]);
 
         return $scan;
+    }
+
+    /**
+     * Foto struk yang terbalik, miring, atau tercermin membuat model membalas teks bebas,
+     * bukan JSON. Coba variasi orientasi sebelum menyatakan pemindaian gagal.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    protected function extractWithOrientationFallback(AiProviderInterface $provider, string $fileBase64, string $mimeType, array $options): array
+    {
+        $variants = [[$fileBase64, 'asli']];
+
+        if (extension_loaded('gd') && str_starts_with($mimeType, 'image/')) {
+            foreach ([180, -90, 90] as $degrees) {
+                $rotated = $this->transformImage($fileBase64, $degrees, false);
+                if ($rotated !== null) {
+                    $variants[] = [$rotated, "rotasi {$degrees} derajat"];
+                }
+            }
+            $mirrored = $this->transformImage($fileBase64, 0, true);
+            if ($mirrored !== null) {
+                $variants[] = [$mirrored, 'cermin'];
+            }
+            // Cermin + putar menangani foto yang dibalik lalu diputar (kamera depan).
+            $mirroredRotated = $this->transformImage($fileBase64, 90, true);
+            if ($mirroredRotated !== null) {
+                $variants[] = [$mirroredRotated, 'cermin + rotasi 90'];
+            }
+        }
+
+        $startedAt = microtime(true);
+        $lastError = null;
+
+        foreach ($variants as $index => [$base64, $label]) {
+            // Batasi total waktu agar gateway/worker tidak memutus request di tengah jalan.
+            if ($index > 0 && (microtime(true) - $startedAt) > 150) {
+                break;
+            }
+
+            try {
+                return $provider->extractReceipt($base64, $mimeType, $options);
+            } catch (\Throwable $e) {
+                $lastError = $e;
+                if (!$this->isUnreadableReceiptError($e)) {
+                    throw $e;
+                }
+                Log::warning("[ReceiptOcrService] Pemindaian gagal pada orientasi {$label}: " . $e->getMessage());
+            }
+        }
+
+        if ($lastError !== null) {
+            throw new \RuntimeException(
+                $lastError->getMessage() . ' Coba putar foto 90/180 derajat atau pastikan gambar tidak terbalik/tercermin, lalu pindai ulang.',
+                0,
+                $lastError
+            );
+        }
+
+        throw new \RuntimeException('Struk tidak dapat dibaca. Pastikan seluruh bagian struk terlihat jelas.');
+    }
+
+    /**
+     * Apakah kegagalan berasal dari gambar yang tidak terbaca (bukan kredensial/timeout)?
+     */
+    protected function isUnreadableReceiptError(\Throwable $e): bool
+    {
+        $message = strtolower($e->getMessage());
+
+        foreach (['json kuitansi', 'json yang valid', 'struktur json', 'belum terbaca lengkap', 'nominal struk tidak valid', 'tidak berisi format json'] as $needle) {
+            if (str_contains($message, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Putar/cerminkan gambar base64 memakai GD dan kembalikan JPEG base64.
+     */
+    protected function transformImage(string $fileBase64, int $degrees, bool $mirror): ?string
+    {
+        $binary = base64_decode($fileBase64, true);
+        if ($binary === false || $binary === '') {
+            return null;
+        }
+
+        $image = @imagecreatefromstring($binary);
+        if (!$image) {
+            return null;
+        }
+
+        if ($mirror) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        if ($degrees !== 0) {
+            $rotated = @imagerotate($image, $degrees, 0xFFFFFF);
+            imagedestroy($image);
+            if ($rotated === false) {
+                return null;
+            }
+            $image = $rotated;
+        }
+
+        ob_start();
+        imagejpeg($image, null, 85);
+        $jpeg = ob_get_clean();
+        imagedestroy($image);
+
+        return is_string($jpeg) && $jpeg !== '' ? base64_encode($jpeg) : null;
     }
 
     /**

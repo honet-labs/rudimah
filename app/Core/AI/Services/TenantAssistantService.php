@@ -12,8 +12,10 @@ use App\Modules\Pekan\Models\FinanceTransaction;
 use App\Modules\Pekan\Models\FinanceReminder;
 use App\Modules\Pekan\Models\FinanceCategory;
 use App\Modules\Pekan\Models\FinanceSavings;
+use App\Modules\Pekan\Services\ReceiptOcrService;
 use App\Modules\Pekan\Services\TransactionService;
 use App\Shared\Helpers\MoneyHelper;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -89,8 +91,10 @@ class TenantAssistantService
 
     /**
      * Mengirim pesan ke AI Assistant dan mendapatkan respon dalam isolasi tenant.
+     *
+     * @param array{url: string, mime: string, base64: string}|null $image Lampiran gambar untuk percakapan multimodal.
      */
-    public function sendMessage(AiConversation $conversation, string $userMessageText): AiMessage
+    public function sendMessage(AiConversation $conversation, string $userMessageText, ?array $image = null): AiMessage
     {
         // Lindungi proses eksekusi dari pemutusan koneksi klien (tab ditutup, refresh, atau berpindah tab)
         // agar seluruh operasi database dan AI tetap berjalan tuntas hingga selesai
@@ -114,6 +118,10 @@ class TenantAssistantService
         // Terapkan konfigurasi AI platform runtime sebelum pemrosesan
         PlatformAiService::applyRuntimeConfig();
 
+        if ($image !== null && trim($userMessageText) === '') {
+            $userMessageText = 'Tolong jelaskan isi gambar yang saya lampirkan.';
+        }
+
         // 1. Simpan pesan pengguna
         $userMessage = AiMessage::create([
             'id' => (string) Str::uuid(),
@@ -121,6 +129,7 @@ class TenantAssistantService
             'tenant_id' => $tenantId,
             'role' => 'user',
             'content' => $userMessageText,
+            'metadata' => $image !== null ? ['attachment' => ['url' => $image['url'], 'mime' => $image['mime']]] : null,
         ]);
 
         // Perbarui judul percakapan bila masih default
@@ -205,6 +214,15 @@ class TenantAssistantService
 
         foreach ($pastMessages as $pm) {
             $content = $pm->content;
+
+            // Multimodal hanya untuk pesan terkini agar riwayat tidak mengirim ulang gambar besar.
+            if ($image !== null && $pm->id === $userMessage->id) {
+                $content = [
+                    ['type' => 'text', 'text' => $pm->content],
+                    ['type' => 'image_url', 'image_url' => ['url' => "data:{$image['mime']};base64,{$image['base64']}"]],
+                ];
+            }
+
             if ($pm->role === 'assistant') {
                 // Bersihkan info sistem teknis internal yang mungkin pernah tersimpan di pesan asisten sebelumnya
                 $content = preg_replace('/\[(?:Info Sistem|System Info):\s*(?:Mutasi yang diproses|Processed transactions?).*?\]/is', '', $content);
@@ -1114,5 +1132,91 @@ class TenantAssistantService
 
 
 
+
+
+    /**
+     * Pindai struk dari lampiran chat (pipeline OCR yang sama dengan menu Pindai Struk)
+     * dan simpan draf untuk ditinjau pengguna sebelum dicatat sebagai transaksi.
+     */
+    public function sendReceiptScan(AiConversation $conversation, UploadedFile $file, string $userMessageText = ''): AiMessage
+    {
+        ignore_user_abort(true);
+        @set_time_limit(180);
+
+        $tenantId = TenantContext::id();
+        $userId = auth()->id();
+
+        if ($conversation->tenant_id !== $tenantId) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Percakapan ini berada di luar ruang Anda.');
+        }
+
+        if ($conversation->user_id !== $userId && !auth()->user()?->is_super_admin) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Anda tidak memiliki akses ke percakapan ini.');
+        }
+
+        PlatformAiService::applyRuntimeConfig();
+
+        $scan = app(ReceiptOcrService::class)->processUpload($file);
+        $extracted = is_array($scan->extracted_json) ? $scan->extracted_json : [];
+        $images = is_array($scan->images) ? $scan->images : [];
+        $attachment = $images[0] ?? null;
+
+        $caption = trim($userMessageText) !== ''
+            ? trim($userMessageText)
+            : 'Pindai struk: ' . $file->getClientOriginalName();
+
+        AiMessage::create([
+            'id' => (string) Str::uuid(),
+            'conversation_id' => $conversation->id,
+            'tenant_id' => $tenantId,
+            'role' => 'user',
+            'content' => $caption,
+            'metadata' => $attachment !== null ? ['attachment' => [
+                'url' => $attachment['url'] ?? '',
+                'mime' => $scan->mime_type ?: '',
+            ]] : null,
+        ]);
+
+        if ($conversation->title === 'Percakapan Baru') {
+            $conversation->update(['title' => mb_strimwidth($caption, 0, 40, '...')]);
+        }
+
+        $merchant = (string) ($extracted['merchant_name'] ?? 'Struk');
+        $totalMinor = (int) ($extracted['total_minor'] ?? 0);
+        $date = $extracted['transaction_date'] ?? null;
+        $itemCount = is_array($extracted['items'] ?? null) ? count($extracted['items']) : 0;
+        $slug = TenantContext::get()?->slug;
+
+        $lines = [
+            "Struk berhasil dipindai: {$merchant} — " . MoneyHelper::formatIdr($totalMinor) . '.',
+            'Tanggal transaksi: ' . ($date ?: 'tidak terbaca, isi manual saat konfirmasi') . '.',
+        ];
+        if ($itemCount > 0) {
+            $lines[] = "{$itemCount} item terdeteksi.";
+        }
+        if (!empty($extracted['receipt_number'])) {
+            $lines[] = 'Nomor struk: ' . $extracted['receipt_number'];
+        }
+        $lines[] = 'Periksa rincian lalu simpan lewat tombol konfirmasi. Belum ada transaksi yang dicatat otomatis.';
+
+        return AiMessage::create([
+            'id' => (string) Str::uuid(),
+            'conversation_id' => $conversation->id,
+            'tenant_id' => $tenantId,
+            'role' => 'assistant',
+            'content' => implode("\n", $lines),
+            'metadata' => [
+                'receipt_scan' => [
+                    'id' => $scan->id,
+                    'merchant_name' => $merchant,
+                    'total_minor' => $totalMinor,
+                    'transaction_date' => $date,
+                    'items_count' => $itemCount,
+                    'confirm_url' => $slug ? "/t/{$slug}/apps/pekan/receipt-scan?scan_id={$scan->id}" : null,
+                    'attachment' => $attachment,
+                ],
+            ],
+        ]);
+    }
 
 }

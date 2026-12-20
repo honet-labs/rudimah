@@ -12,7 +12,10 @@ interface AiProviderInterface
     /**
      * Mengirim percakapan multi-turn ke model AI dan mengembalikan respon teks terstruktur.
      *
-     * @param array<int, array{role: string, content: string}> $messages
+     * Konten pesan boleh berupa string (teks biasa) atau array bagian multimodal
+     * (`[['type' => 'text', 'text' => '...'], ['type' => 'image_url', 'image_url' => ['url' => 'data:image/jpeg;base64,...']]]`).
+     *
+     * @param array<int, array{role: string, content: string|array}> $messages
      * @param array<string, mixed> $options
      * @return array{content: string, model: string, tokens_used: int, metadata?: array}
      */

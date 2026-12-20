@@ -73,7 +73,24 @@ class ReceiptScanController
             $accounts = collect();
         }
 
+        // Draf struk yang dikirim dari chat (human-in-the-loop: tetap ditinjau sebelum disimpan).
+        $initialScan = null;
+        $initialScanId = $request->query('scan_id');
+        if (is_string($initialScanId) && $initialScanId !== '') {
+            $scan = FinanceReceiptScan::whereKey($initialScanId)->first();
+            if ($scan && $scan->status === 'pending_review' && is_array($scan->extracted_json)) {
+                $extracted = $scan->extracted_json;
+                $images = is_array($scan->images) ? $scan->images : ($extracted['_receipt_images'] ?? []);
+                $initialScan = [
+                    'id' => $scan->id,
+                    'images' => $images,
+                    'extracted' => $extracted,
+                ];
+            }
+        }
+
         return Inertia::render('Pekan/ReceiptScan/Index', [
+            'initial_scan' => $initialScan,
             'user' => $user ? [
                 'id' => $user->id,
                 'name' => $user->full_name,

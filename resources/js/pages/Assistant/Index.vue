@@ -10,6 +10,7 @@ import RdAlert from '../../design-system/RdAlert.vue';
 import RdInfoTooltip from '../../design-system/RdInfoTooltip.vue';
 import RdChart from '../../design-system/RdChart.vue';
 import { secureFetch } from '../../utils/csrf';
+import { toJpegFile } from '../../utils/image';
 import type { Tenant, AppManifest, User } from '../../types/core';
 
 interface Conversation {
@@ -77,6 +78,44 @@ const isLoadingConversation = ref(false);
 const chatContainer = ref<HTMLElement | null>(null);
 const isHistoryDrawerOpen = ref(false);
 const chatInputRef = ref<HTMLInputElement | null>(null);
+const attachmentInput = ref<HTMLInputElement | null>(null);
+const attachmentFile = ref<File | null>(null);
+const attachmentPreviewUrl = ref('');
+const scanAsReceipt = ref(false);
+const sendError = ref<string | null>(null);
+
+async function onAttachmentPicked(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const picked = input.files?.[0];
+  input.value = '';
+  if (!picked) return;
+
+  sendError.value = null;
+
+  try {
+    // PDF dilewatkan apa adanya; gambar dinormalkan agar HEIC kamera mobile tetap terbaca.
+    attachmentFile.value = picked.type === 'application/pdf'
+      ? picked
+      : await toJpegFile(picked, { maxDimension: 1600, quality: 0.85 });
+  } catch (err: any) {
+    sendError.value = err?.message || 'Berkas gambar tidak dapat dibaca. Gunakan JPG, PNG, atau WEBP.';
+    return;
+  }
+
+  if (attachmentPreviewUrl.value) {
+    URL.revokeObjectURL(attachmentPreviewUrl.value);
+  }
+  attachmentPreviewUrl.value = URL.createObjectURL(attachmentFile.value);
+}
+
+function clearAttachment() {
+  if (attachmentPreviewUrl.value) {
+    URL.revokeObjectURL(attachmentPreviewUrl.value);
+  }
+  attachmentFile.value = null;
+  attachmentPreviewUrl.value = '';
+  scanAsReceipt.value = false;
+}
 
 function insertChatPrompt(promptText: string) {
   inputMessage.value = promptText;
@@ -273,7 +312,10 @@ async function deleteConversation(id: string) {
 
 async function handleSendMessage(promptText?: string) {
   const text = (promptText || inputMessage.value).trim();
-  if (!text || isSending.value) return;
+  const file = promptText ? null : attachmentFile.value;
+  const scan = Boolean(file && scanAsReceipt.value);
+
+  if ((!text && !file) || isSending.value) return;
 
   if (!activeConversationId.value) {
     await startNewConversation();
@@ -282,45 +324,70 @@ async function handleSendMessage(promptText?: string) {
   if (!activeConversationId.value) return;
 
   const currentConvId = activeConversationId.value;
+  const fallbackText = scan ? 'Pindai struk terlampir.' : 'Tolong jelaskan isi gambar yang saya lampirkan.';
 
   // Optimistic User Message
   const tempUserMsg: Message = {
     id: 'temp-' + Date.now(),
     conversation_id: currentConvId,
     role: 'user',
-    content: text,
+    content: text || fallbackText,
+    metadata: file ? { attachment: { url: attachmentPreviewUrl.value, mime: file.type } } : undefined,
     created_at: new Date().toISOString(),
   };
   messages.value.push(tempUserMsg);
   inputMessage.value = '';
   isSending.value = true;
+  sendError.value = null;
   scrollToBottom();
 
+  const endpoint = `/t/${props.tenant.slug}/assistant/conversations/${currentConvId}/messages`;
+
   try {
-    const res = await secureFetch(`/t/${props.tenant.slug}/assistant/conversations/${currentConvId}/messages`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({ message: text }),
-    });
+    let res: Response;
+    if (file) {
+      const body = new FormData();
+      body.append('message', text);
+      body.append('action', scan ? 'scan' : 'chat');
+      body.append('attachment', file);
+      res = await secureFetch(endpoint, { method: 'POST', body });
+    } else {
+      res = await secureFetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ message: text }),
+      });
+    }
 
     if (res.ok) {
       const data = await res.json();
       stopPolling();
       messages.value.push(data.reply);
       isSending.value = false;
+      clearAttachment();
+
       // Perbarui judul pada daftar
       const conv = conversationsList.value.find((c) => c.id === currentConvId);
+      const titleSource = (text || fallbackText).trim();
       if (conv && conv.title === 'Percakapan Baru') {
-        conv.title = text.slice(0, 35) + (text.length > 35 ? '...' : '');
+        conv.title = titleSource.slice(0, 35) + (titleSource.length > 35 ? '...' : '');
       }
-    } else {
-      // Jika terjadi response status selain 200 (misal 504 gateway timeout karena LLM lama),
-      // jangan panik: backend tetap mengeksekusi insert via ignore_user_abort.
-      // Coba polling server untuk mengecek apakah balasan akhirnya berhasil tersimpan.
+    } else if (res.status >= 500) {
+      // 5xx (misal 504 gateway timeout): backend mungkin masih memproses via ignore_user_abort.
       startPollingForReply(currentConvId);
+    } else {
+      let data: any = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+      sendError.value = data.message || `Permintaan tidak dapat diproses (HTTP ${res.status}).`;
+      messages.value = messages.value.filter((m) => m.id !== tempUserMsg.id);
+      isSending.value = false;
     }
   } catch (err) {
     // Jika koneksi terputus saat request berlangsung (pengguna berpindah tab atau reload),
@@ -671,6 +738,74 @@ onUnmounted(() => {
                 {{ getDisplayContent(msg) || (getChartOption(msg) ? 'Berikut grafik visualisasi data transaksi keuangan untuk Anda:' : msg.content) }}
               </div>
 
+              <!-- Lampiran gambar dari pengguna -->
+              <div v-if="msg.metadata?.attachment?.url" class="mt-2 max-w-[240px] w-full">
+                <a
+                  v-if="String(msg.metadata.attachment.mime || '').startsWith('image/')"
+                  :href="msg.metadata.attachment.url"
+                  target="_blank"
+                  rel="noopener"
+                  class="block border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900"
+                >
+                  <img :src="msg.metadata.attachment.url" alt="Lampiran gambar" class="w-full h-auto" />
+                </a>
+                <a
+                  v-else
+                  :href="msg.metadata.attachment.url"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                >
+                  Buka lampiran
+                </a>
+              </div>
+
+              <!-- Draf struk hasil pemindaian dari chat -->
+              <div
+                v-if="msg.metadata?.receipt_scan"
+                class="mt-2.5 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 w-full text-xs shadow-sm"
+              >
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <div class="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
+                    <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Draf Struk Terbaca</span>
+                  </div>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                    Menunggu Konfirmasi
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Merchant</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">{{ msg.metadata.receipt_scan.merchant_name }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Total</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">Rp {{ Number(msg.metadata.receipt_scan.total_minor || 0).toLocaleString('id-ID') }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Tanggal</span>
+                    <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.transaction_date || 'Perlu diperiksa' }}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Jumlah Item</span>
+                    <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.items_count || 0 }}</span>
+                  </div>
+                </div>
+                <a
+                  v-if="msg.metadata.receipt_scan.confirm_url"
+                  :href="msg.metadata.receipt_scan.confirm_url"
+                  class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline font-medium text-[11px]"
+                >
+                  <span>Buka dan Konfirmasi Struk</span>
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+
               <!-- Kartu Visualisasi Grafik Apache ECharts (Jika Ada) -->
               <div
                 v-if="getChartOption(msg)"
@@ -953,29 +1088,82 @@ onUnmounted(() => {
 
           <!-- Input Bar (Pinned at Bottom) -->
           <div class="p-3 md:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
-            <form
-              class="max-w-4xl mx-auto flex flex-col sm:flex-row gap-2 sm:items-center"
-              @submit.prevent="handleSendMessage()"
-            >
-              <input
-                ref="chatInputRef"
-                v-model="inputMessage"
-                type="text"
-                placeholder="Tanyakan keuangan ruang Anda..."
-                class="w-full sm:flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600"
-                :disabled="isSending"
-              />
-              <RdButton
-                type="submit"
-                variant="primary"
-                size="md"
-                :loading="isSending"
-                :disabled="!inputMessage.trim() || isSending"
-                class="w-full sm:w-auto shrink-0"
+            <div class="max-w-4xl mx-auto space-y-2">
+              <RdAlert v-if="sendError" variant="error">
+                {{ sendError }}
+              </RdAlert>
+
+              <!-- Pratinjau lampiran terpilih -->
+              <div
+                v-if="attachmentFile"
+                class="flex items-center gap-3 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
               >
-                Kirim
-              </RdButton>
-            </form>
+                <img
+                  v-if="attachmentPreviewUrl && attachmentFile.type.startsWith('image/')"
+                  :src="attachmentPreviewUrl"
+                  alt="Pratinjau lampiran"
+                  class="w-14 h-14 object-cover rounded border border-slate-200 dark:border-slate-800"
+                />
+                <div class="min-w-0 flex-1 text-xs">
+                  <p class="font-medium text-slate-800 dark:text-slate-200 truncate">
+                    {{ attachmentFile.name || 'Lampiran' }}
+                  </p>
+                  <label class="mt-1 inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+                    <input v-model="scanAsReceipt" type="checkbox" class="rounded border-slate-300" />
+                    <span>Pindai sebagai struk</span>
+                  </label>
+                </div>
+                <RdButton type="button" variant="outline" size="sm" @click="clearAttachment">
+                  Hapus
+                </RdButton>
+              </div>
+
+              <form
+                class="flex flex-col sm:flex-row gap-2 sm:items-center"
+                @submit.prevent="handleSendMessage()"
+              >
+                <input
+                  ref="attachmentInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+                  class="hidden"
+                  @change="onAttachmentPicked"
+                />
+                <RdButton
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  :disabled="isSending"
+                  class="w-full sm:w-auto shrink-0"
+                  @click="attachmentInput?.click()"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                    </svg>
+                    <span>Lampiran</span>
+                  </span>
+                </RdButton>
+                <input
+                  ref="chatInputRef"
+                  v-model="inputMessage"
+                  type="text"
+                  placeholder="Tanyakan keuangan ruang Anda..."
+                  class="w-full sm:flex-1 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                  :disabled="isSending"
+                />
+                <RdButton
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  :loading="isSending"
+                  :disabled="(!inputMessage.trim() && !attachmentFile) || isSending"
+                  class="w-full sm:w-auto shrink-0"
+                >
+                  Kirim
+                </RdButton>
+              </form>
+            </div>
           </div>
         </section>
       </div>

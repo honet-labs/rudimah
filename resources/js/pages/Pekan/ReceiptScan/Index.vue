@@ -38,6 +38,12 @@ interface AiEngineInfo {
   is_custom: boolean;
 }
 
+interface InitialScan {
+  id: string;
+  extracted: Record<string, any>;
+  images?: AttachmentImage[];
+}
+
 const props = defineProps<{
   user?: User;
   tenant: Tenant;
@@ -46,6 +52,7 @@ const props = defineProps<{
   categories?: CategoryOption[];
   accounts?: AccountOption[];
   ai_engine?: AiEngineInfo;
+  initial_scan?: InitialScan | null;
 }>();
 
 const isProcessing = ref(false);
@@ -93,6 +100,48 @@ const extraction = ref<ReceiptExtraction>({
   items: [],
 });
 
+function applyExtraction(ext: any) {
+  extraction.value = {
+    description: ext.description || ext.merchant_name || 'Belanja',
+    merchant_name: ext.merchant_name || 'Toko Belanja',
+    receipt_number: ext.receipt_number || '',
+    transaction_date: ext.transaction_date || '',
+    transaction_date_raw: ext.transaction_date_raw || '',
+    currency: 'Rp',
+    subtotal_minor: Number(ext.subtotal_minor) || 0,
+    tax_minor: Number(ext.tax_minor) || 0,
+    service_charge_minor: Number(ext.service_charge_minor) || 0,
+    discount_minor: Number(ext.discount_minor) || 0,
+    total_minor: Number(ext.total_minor) || 0,
+    items: Array.isArray(ext.items) ? ext.items.map((it: any) => ({
+      item_name: it.item_name || 'Item',
+      quantity: Number(it.quantity) || 1,
+      price_minor: Number(it.price_minor) || 0,
+      discount_minor: Number(it.discount_minor) || 0,
+      total_minor: Number(it.total_minor) || 0,
+    })) : [],
+  };
+
+  if (extraction.value.items.length === 0) {
+    extraction.value.items.push({
+      item_name: 'Belanja Umum',
+      quantity: 1,
+      price_minor: extraction.value.total_minor,
+      discount_minor: 0,
+      total_minor: extraction.value.total_minor,
+    });
+  }
+
+  // Keep the printed total. Item totals can already include promotions or rounding.
+  hasResult.value = true;
+}
+
+if (props.initial_scan) {
+  scanId.value = props.initial_scan.id;
+  scannedImages.value = props.initial_scan.images || [];
+  applyExtraction(props.initial_scan.extracted || {});
+}
+
 async function handleFileSelected(file: File) {
   if (isProcessing.value || isSaving.value) return;
   isProcessing.value = true;
@@ -138,40 +187,7 @@ async function handleFileSelected(file: File) {
     if (res.ok && data.success) {
       scanId.value = data.scan_id;
       scannedImages.value = Array.isArray(data.images) ? data.images : (data.extracted?._receipt_images || []);
-      const ext = data.extracted || {};
-      extraction.value = {
-        description: ext.description || ext.merchant_name || 'Belanja',
-        merchant_name: ext.merchant_name || 'Toko Belanja',
-        receipt_number: ext.receipt_number || '',
-        transaction_date: ext.transaction_date || '',
-        transaction_date_raw: ext.transaction_date_raw || '',
-        currency: 'Rp',
-        subtotal_minor: Number(ext.subtotal_minor) || 0,
-        tax_minor: Number(ext.tax_minor) || 0,
-        service_charge_minor: Number(ext.service_charge_minor) || 0,
-        discount_minor: Number(ext.discount_minor) || 0,
-        total_minor: Number(ext.total_minor) || 0,
-        items: Array.isArray(ext.items) ? ext.items.map((it: any) => ({
-          item_name: it.item_name || 'Item',
-          quantity: Number(it.quantity) || 1,
-          price_minor: Number(it.price_minor) || 0,
-          discount_minor: Number(it.discount_minor) || 0,
-          total_minor: Number(it.total_minor) || 0,
-        })) : [],
-      };
-
-      if (extraction.value.items.length === 0) {
-        extraction.value.items.push({
-          item_name: 'Belanja Umum',
-          quantity: 1,
-          price_minor: extraction.value.total_minor,
-          discount_minor: 0,
-          total_minor: extraction.value.total_minor,
-        });
-      }
-
-      // Keep the printed total. Item totals can already include promotions or rounding.
-      hasResult.value = true;
+      applyExtraction(data.extracted || {});
     } else {
       const explicitError =
         data.message ||

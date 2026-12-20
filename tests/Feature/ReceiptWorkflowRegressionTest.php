@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Core\AI\Models\AiConversation;
+use App\Core\AI\Models\AiMessage;
 use App\Core\AI\Services\TenantFinancialContextBuilder;
 use App\Core\Identity\Models\User;
 use App\Core\Tenancy\Models\Tenant;
@@ -194,4 +196,132 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertSame('2026-11-03', $service->resolveTransactionDate('ubah nominal jadi 45000', '2026-11-19', \Carbon\Carbon::parse('2026-11-03')));
         $this->assertSame('2026-11-03', $service->resolveTransactionDate('ubah nominal jadi 45000', null, '2026-11-03'));
     }
+
+    public function test_rotated_receipt_is_retried_with_orientation_variants(): void
+    {
+        Http::fake(['*' => Http::sequence()
+            ->push(['choices' => [['message' => ['content' => 'Maaf, saya tidak bisa membaca struk ini.']]]], 200)
+            ->push(['choices' => [['message' => ['content' => 'Gambar terlalu buram.']]]], 200)
+            ->push(['choices' => [['message' => ['content' => json_encode([
+                'merchant_name' => 'Toko Terbalik', 'transaction_date_raw' => '03/11/26',
+                'subtotal_minor' => 48500, 'discount_minor' => 3500, 'total_minor' => 45000,
+            ])]]]], 200)]);
+
+        $this->post('/t/uji/apps/pekan/receipt-scan/upload', [
+            'receipt_file' => UploadedFile::fake()->image('miring.jpg', 400, 600),
+        ], ['Accept' => 'application/json'])->assertSuccessful()
+            ->assertJsonPath('extracted.merchant_name', 'Toko Terbalik')
+            ->assertJsonPath('extracted.total_minor', 45000);
+
+        // Percobaan asli + rotasi 180 + rotasi 90 sebelum berhasil.
+        Http::assertSentCount(3);
+    }
+
+    public function test_mirrored_and_rotated_photo_is_retried_with_mirrored_variant(): void
+    {
+        $failBody = ['choices' => [['message' => ['content' => 'Struk tidak terbaca, coba foto ulang.']]]];
+        $okBody = ['choices' => [['message' => ['content' => json_encode([
+            'merchant_name' => 'Toko Cermin', 'transaction_date_raw' => '03/11/26',
+            'subtotal_minor' => 48500, 'discount_minor' => 3500, 'total_minor' => 45000,
+        ])]]]];
+
+        Http::fake(['*' => Http::sequence()
+            ->push($failBody, 200)
+            ->push($failBody, 200)
+            ->push($failBody, 200)
+            ->push($failBody, 200)
+            ->push($failBody, 200)
+            ->push($okBody, 200)]);
+
+        $this->post('/t/uji/apps/pekan/receipt-scan/upload', [
+            'receipt_file' => UploadedFile::fake()->image('cermin.jpg', 400, 600),
+        ], ['Accept' => 'application/json'])->assertSuccessful()
+            ->assertJsonPath('extracted.merchant_name', 'Toko Cermin');
+
+        // asli, 180, -90, 90, cermin, cermin + 90
+        Http::assertSentCount(6);
+    }
+
+    public function test_vision_unsupported_error_is_not_retried_with_rotations(): void
+    {
+        Http::fake(['*' => Http::response(['error' => ['message' => 'model does not support image input']], 400)]);
+
+        $this->post('/t/uji/apps/pekan/receipt-scan/upload', [
+            'receipt_file' => UploadedFile::fake()->image('struk.jpg', 400, 600),
+        ], ['Accept' => 'application/json'])->assertUnprocessable();
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_9router_ocr_tolerates_prose_around_json_and_trailing_comma(): void
+    {
+        $content = "Berikut hasil ekstraksi struk:\n```json\n"
+            . '{"merchant_name":"Toko Koma","transaction_date_raw":"03/11/26","subtotal_minor":48500,"discount_minor":3500,"total_minor":45000,}'
+            . "\n```\nSemoga membantu.";
+
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => $content], 'finish_reason' => 'stop']]], 200)]);
+
+        $provider = new \App\Core\AI\Providers\NineRouterProvider('test-key', 'gpt-4o-mini', 'https://router.example.test/v1');
+        $result = $provider->extractReceipt(base64_encode('fixture'), 'image/jpeg');
+
+        $this->assertSame('Toko Koma', $result['merchant_name']);
+        $this->assertSame(45000, $result['total_minor']);
+        $this->assertSame('2026-11-03', $result['transaction_date']);
+    }
+
+    public function test_chat_attachment_is_sent_to_model_as_multimodal_image(): void
+    {
+        $conversation = $this->conversation();
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => 'Gambar berisi struk belanja.']]]], 200)]);
+
+        $this->post("/t/uji/assistant/conversations/{$conversation->id}/messages", [
+            'message' => 'Apa isi gambar ini?',
+            'action' => 'chat',
+            'attachment' => UploadedFile::fake()->image('struk.jpg', 300, 400),
+        ], ['Accept' => 'application/json'])->assertSuccessful()
+            ->assertJsonPath('reply.content', 'Gambar berisi struk belanja.');
+
+        $messages = Http::recorded()[0][0]->data()['messages'];
+        $imagePart = $messages[count($messages) - 1]['content'][1] ?? [];
+        $this->assertSame('image_url', $imagePart['type'] ?? null);
+        $this->assertStringStartsWith('data:image/jpeg;base64,', $imagePart['image_url']['url'] ?? '');
+
+        TenantContext::set($this->tenant);
+        $this->assertNotNull(AiMessage::where('conversation_id', $conversation->id)->where('role', 'user')->first()?->metadata['attachment']['url'] ?? null);
+    }
+
+    public function test_chat_receipt_scan_creates_pending_draft_with_confirm_link(): void
+    {
+        $conversation = $this->conversation();
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode([
+            'merchant_name' => 'Toko Chat', 'transaction_date_raw' => '03/11/26',
+            'subtotal_minor' => 48500, 'discount_minor' => 3500, 'total_minor' => 45000,
+        ])]]]], 200)]);
+
+        $response = $this->post("/t/uji/assistant/conversations/{$conversation->id}/messages", [
+            'message' => '',
+            'action' => 'scan',
+            'attachment' => UploadedFile::fake()->image('struk-chat.jpg', 300, 400),
+        ], ['Accept' => 'application/json'])->assertSuccessful();
+
+        TenantContext::set($this->tenant);
+        $scan = FinanceReceiptScan::firstOrFail();
+        $this->assertSame('pending_review', $scan->status);
+        $response->assertJsonPath('reply.metadata.receipt_scan.id', $scan->id)
+            ->assertJsonPath('reply.metadata.receipt_scan.confirm_url', "/t/uji/apps/pekan/receipt-scan?scan_id={$scan->id}");
+        $this->assertSame(0, FinanceTransaction::count());
+    }
+
+    private function conversation(): AiConversation
+    {
+        return AiConversation::create([
+            'id' => (string) Str::uuid(),
+            'tenant_id' => $this->tenant->id,
+            'user_id' => auth()->id(),
+            'title' => 'Percakapan Baru',
+            'provider' => 'openai',
+            'model' => 'gpt-4o-mini',
+        ]);
+    }
+
 }

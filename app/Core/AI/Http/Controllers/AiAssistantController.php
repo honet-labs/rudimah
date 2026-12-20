@@ -7,6 +7,7 @@ use App\Core\AI\Models\AiMessage;
 use App\Core\AI\Models\TenantAiSetting;
 use App\Core\AI\Services\PlatformAiService;
 use App\Core\AI\Services\TenantAssistantService;
+use App\Modules\Pekan\Services\AttachmentUploadService;
 use App\Core\Applications\AppRegistry;
 use App\Core\Audit\AuditLogger;
 use App\Core\Tenancy\Models\TenantMembership;
@@ -200,7 +201,9 @@ class AiAssistantController
         }
 
         $validated = $request->validate([
-            'message' => 'required|string|max:4000',
+            'message' => 'nullable|string|max:4000|required_without:attachment',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            'action' => 'nullable|string|in:chat,scan',
         ]);
 
         $tenantId = TenantContext::id();
@@ -218,8 +221,38 @@ class AiAssistantController
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
+        $attachment = $request->file('attachment');
+        if ($attachment && !$attachment->isValid()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Lampiran gagal diunggah atau terputus. Periksa ukuran berkas (maksimal 10MB) lalu coba lagi.',
+            ], 422);
+        }
+
+        $messageText = trim((string) ($validated['message'] ?? ''));
+
         try {
-            $assistantMessage = $this->assistantService->sendMessage($conversation, $validated['message']);
+            if ($attachment !== null && ($validated['action'] ?? 'chat') === 'scan') {
+                // Pindai struk memakai pipeline OCR yang sama dengan menu Pindai Struk.
+                $assistantMessage = $this->assistantService->sendReceiptScan($conversation, $attachment, $messageText);
+            } elseif ($attachment !== null) {
+                $mime = $attachment->getMimeType() ?: 'image/jpeg';
+                if (!str_starts_with($mime, 'image/')) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Lampiran PDF hanya didukung untuk pemindaian struk. Pilih opsi "Pindai sebagai struk".',
+                    ], 422);
+                }
+
+                $uploaded = (new AttachmentUploadService())->uploadMultiple([$attachment], 'attachments')[0] ?? null;
+                $assistantMessage = $this->assistantService->sendMessage($conversation, $messageText, [
+                    'url' => $uploaded['url'] ?? '',
+                    'mime' => $mime,
+                    'base64' => base64_encode($attachment->getContent()),
+                ]);
+            } else {
+                $assistantMessage = $this->assistantService->sendMessage($conversation, $messageText);
+            }
 
             return response()->json([
                 'success' => true,

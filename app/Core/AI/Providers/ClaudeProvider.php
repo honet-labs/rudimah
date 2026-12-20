@@ -44,13 +44,40 @@ class ClaudeProvider implements AiProviderInterface
 
         foreach ($messages as $msg) {
             if ($msg['role'] === 'system') {
-                $systemPrompt .= ($systemPrompt ? "\n\n" : '') . $msg['content'];
-            } else {
-                $formattedMessages[] = [
-                    'role' => $msg['role'] === 'user' ? 'user' : 'assistant',
-                    'content' => $msg['content'],
-                ];
+                $systemPrompt .= ($systemPrompt ? "\n\n" : '') . self::flattenText($msg['content']);
+                continue;
             }
+
+            $content = $msg['content'];
+            if (is_array($content)) {
+                $blocks = [];
+                foreach ($content as $part) {
+                    if (!is_array($part)) {
+                        continue;
+                    }
+                    if (($part['type'] ?? '') === 'text') {
+                        $blocks[] = ['type' => 'text', 'text' => (string) ($part['text'] ?? '')];
+                    } elseif (($part['type'] ?? '') === 'image_url') {
+                        $dataUrl = $part['image_url']['url'] ?? ($part['image_url'] ?? '');
+                        if (is_string($dataUrl) && preg_match('#^data:([^;]+);base64,(.+)$#s', $dataUrl, $m)) {
+                            $blocks[] = [
+                                'type' => 'image',
+                                'source' => [
+                                    'type' => 'base64',
+                                    'media_type' => $m[1],
+                                    'data' => $m[2],
+                                ],
+                            ];
+                        }
+                    }
+                }
+                $content = $blocks !== [] ? $blocks : '';
+            }
+
+            $formattedMessages[] = [
+                'role' => $msg['role'] === 'user' ? 'user' : 'assistant',
+                'content' => $content,
+            ];
         }
 
         if (empty($formattedMessages)) {
@@ -117,6 +144,22 @@ class ClaudeProvider implements AiProviderInterface
         ]);
 
         throw new \RuntimeException("Permintaan ke Anthropic Claude gagal (HTTP {$status}): {$errBody}");
+    }
+
+    protected static function flattenText(mixed $content): string
+    {
+        if (!is_array($content)) {
+            return (string) $content;
+        }
+
+        $parts = [];
+        foreach ($content as $part) {
+            if (is_array($part) && ($part['type'] ?? '') === 'text') {
+                $parts[] = (string) ($part['text'] ?? '');
+            }
+        }
+
+        return implode("\n", $parts);
     }
 
     public function extractReceipt(string $fileBase64, string $mimeType, array $options = []): array
