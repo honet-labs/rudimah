@@ -277,6 +277,9 @@ class ReminderController
         $reminderId = $request->route('id') ?: $id;
         $reminder = FinanceReminder::findOrFail($reminderId);
 
+        // Inertia mengirim X-Requested-With, tetapi wajib dibalas redirect Inertia, bukan JSON.
+        $wantsJson = !$request->header('X-Inertia') && ($request->wantsJson() || $request->ajax());
+
         $validated = $request->validate([
             'payment_mode' => 'nullable|in:manual,existing',
             'transaction_id' => 'nullable|required_if:payment_mode,existing|string',
@@ -298,7 +301,7 @@ class ReminderController
                     ? 'Transaksi ini sudah ditautkan ke pembayaran tagihan lain.'
                     : 'Transaksi yang dipilih tidak ditemukan di ruang ini.';
 
-                if ($request->wantsJson() || $request->ajax()) {
+                if ($wantsJson) {
                     return response()->json(['success' => false, 'message' => $message, 'errors' => ['transaction_id' => [$message]]], 422);
                 }
 
@@ -437,7 +440,7 @@ class ReminderController
             return [$payment, $transaction];
         });
 
-        if ($request->wantsJson() || $request->ajax()) {
+        if ($wantsJson) {
             return response()->json([
                 'success' => true,
                 'message' => 'Pembayaran tagihan berhasil dicatat dan otomatis masuk ke daftar transaksi.',

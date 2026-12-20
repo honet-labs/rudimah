@@ -115,6 +115,22 @@ class ReminderPaymentFromTransactionTest extends TestCase
         $this->assertSame('paid', $reminder->fresh()->status);
     }
 
+    public function test_inertia_payment_request_gets_a_redirect_not_plain_json(): void
+    {
+        $reminder = $this->reminder(45000);
+
+        $response = $this->actingAs($this->user)
+            ->withHeaders(['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest'])
+            ->post("/t/uji/apps/pekan/reminders/{$reminder->id}/pay", [
+                'payment_mode' => 'manual',
+                'payment_date' => '2026-12-20',
+                'amount_minor' => 45000,
+            ]);
+
+        $response->assertStatus(302);
+        $this->assertStringContainsString('/apps/pekan/reminders', (string) $response->headers->get('Location'));
+    }
+
     private function reminder(int $amountMinor): FinanceReminder
     {
         return FinanceReminder::create([
