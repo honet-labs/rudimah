@@ -57,7 +57,7 @@ function selectTenant(tenant: Tenant) {
         <span class="w-2 h-2 rounded-full bg-teal-600 shrink-0" aria-hidden="true"></span>
         <span :class="['truncate', fullWidth ? 'max-w-[190px]' : 'max-w-24 sm:max-w-36']">{{ currentTenant.name || 'Ruang' }}</span>
       </div>
-      <svg class="h-3 w-3 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg class="h-3 w-3 text-slate-500 dark:text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="dropup ? 'M5 15l7-7 7 7' : 'M19 9l-7 7-7-7'" />
       </svg>
     </button>
@@ -88,7 +88,7 @@ function selectTenant(tenant: Tenant) {
           @click="selectTenant(t)"
         >
           <span class="truncate">{{ t.name }}</span>
-          <span v-if="t.role" class="text-[10px] text-slate-400 uppercase ml-2">{{ t.role }}</span>
+          <span v-if="t.role" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase ml-2">{{ t.role }}</span>
         </button>
       </div>
       <div class="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">

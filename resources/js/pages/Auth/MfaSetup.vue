@@ -97,10 +97,10 @@ function removeMethod(id: string) {
 
     <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-lg">
       <div class="bg-white dark:bg-slate-900 py-8 px-6 shadow-sm border border-slate-200 dark:border-slate-800 rounded-lg sm:px-10">
-        <div v-if="status" class="mb-4 p-3 bg-teal-50 text-teal-900 text-xs rounded-md border border-teal-300">
+        <div v-if="status" class="mb-4 p-3 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 text-xs rounded-md border border-teal-300 dark:border-teal-800">
           {{ status }}
         </div>
-        <div v-if="error || form.errors.code" class="mb-4 p-3 bg-red-50 text-red-800 text-xs rounded-md border border-red-300">
+        <div v-if="error || form.errors.code" class="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-xs rounded-md border border-red-300 dark:border-red-800">
           {{ error || form.errors.code }}
         </div>
 
@@ -122,7 +122,7 @@ function removeMethod(id: string) {
                 {{ copied ? 'Tersalin' : 'Salin' }}
               </RdButton>
             </div>
-            <p class="mt-2 text-[11px] text-slate-400 break-all">
+            <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 break-all">
               URI: {{ otpauthUri }}
             </p>
           </li>
@@ -170,7 +170,7 @@ function removeMethod(id: string) {
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
             Kode pemulihan tersisa: {{ recoveryCodesRemaining ?? 0 }}. Penghapusan metode wajib dikonfirmasi kode TOTP atau kode pemulihan.
           </p>
-          <div v-if="deleteError" class="mt-2 p-2 text-xs rounded-md border border-red-300 bg-red-50 text-red-800">
+          <div v-if="deleteError" class="mt-2 p-2 text-xs rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200">
             {{ deleteError }}
           </div>
           <RdInput

@@ -23,7 +23,7 @@ defineProps<{
         <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">
           Modul Dalam Tahap Penyusunan
         </h3>
-        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
           Aplikasi ini telah terdaftar secara resmi di dalam arsitektur multi-tenant RUDIMAH dan siap menerima spesifikasi fungsional lanjutan.
         </p>
       </div>

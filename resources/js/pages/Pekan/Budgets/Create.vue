@@ -131,7 +131,7 @@ function submit() {
                 max="100"
                 required
               />
-              <span class="text-[11px] text-slate-400 mt-0.5 block">Kirim alert saat belanja mencapai % ini</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">Kirim alert saat belanja mencapai % ini</span>
             </div>
           </div>
 
@@ -145,7 +145,7 @@ function submit() {
                 type="date"
                 required
               />
-              <span class="text-[11px] text-slate-400 mt-0.5 block">Anggaran aktif berulang setiap periode sejak tanggal ini</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">Anggaran aktif berulang setiap periode sejak tanggal ini</span>
               <p v-if="form.errors.start_date" class="text-xs text-red-600 mt-1">{{ form.errors.start_date }}</p>
             </div>
 
@@ -157,7 +157,7 @@ function submit() {
                 v-model="form.end_date"
                 type="date"
               />
-              <span class="text-[11px] text-slate-400 mt-0.5 block">Kosongkan jika anggaran berulang tanpa batas akhir</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">Kosongkan jika anggaran berulang tanpa batas akhir</span>
               <p v-if="form.errors.end_date" class="text-xs text-red-600 mt-1">{{ form.errors.end_date }}</p>
             </div>
           </div>

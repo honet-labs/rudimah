@@ -175,7 +175,7 @@ function formatFileSize(bytes?: number): string {
       <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
         {{ label }}
       </label>
-      <span class="text-[11px] text-slate-500 font-mono">
+      <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
         {{ totalCount }}/{{ maxFiles }} Foto
       </span>
     </div>
@@ -208,7 +208,7 @@ function formatFileSize(bytes?: number): string {
         @change="onChange"
       />
       <div class="flex flex-col items-center justify-center py-1">
-        <svg class="w-7 h-7 text-slate-400 mb-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-7 h-7 text-slate-500 dark:text-slate-400 mb-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <p class="text-xs font-medium text-slate-700 dark:text-slate-200">
@@ -250,7 +250,7 @@ function formatFileSize(bytes?: number): string {
           <span class="truncate pr-1" :title="img.name">{{ img.name }}</span>
           <button
             type="button"
-            class="text-slate-400 hover:text-red-600 p-0.5 rounded transition-colors"
+            class="text-slate-500 dark:text-slate-400 hover:text-red-600 p-0.5 rounded transition-colors"
             title="Hapus foto ini"
             @click.stop="removeExistingImage(idx)"
           >
@@ -289,7 +289,7 @@ function formatFileSize(bytes?: number): string {
           </span>
           <button
             type="button"
-            class="text-slate-400 hover:text-red-600 p-0.5 rounded transition-colors"
+            class="text-slate-500 dark:text-slate-400 hover:text-red-600 p-0.5 rounded transition-colors"
             title="Hapus foto ini"
             @click.stop="removeNewFile(idx)"
           >
@@ -314,7 +314,7 @@ function formatFileSize(bytes?: number): string {
           </span>
           <button
             type="button"
-            class="text-slate-400 hover:text-white p-1 rounded transition-colors"
+            class="text-slate-500 dark:text-slate-400 hover:text-white p-1 rounded transition-colors"
             @click="closePreview"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

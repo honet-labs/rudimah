@@ -23,7 +23,7 @@ withDefaults(
     <div class="min-w-0">
       <nav v-if="breadcrumbs.length > 0" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
         <template v-for="(item, idx) in breadcrumbs" :key="idx">
-          <span v-if="idx > 0" class="text-slate-400 dark:text-slate-600" aria-hidden="true">/</span>
+          <span v-if="idx > 0" class="text-slate-500 dark:text-slate-400" aria-hidden="true">/</span>
           <a
             v-if="item.href"
             :href="item.href"

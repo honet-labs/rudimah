@@ -543,7 +543,7 @@ onUnmounted(() => {
           <!-- Mobile toggle riwayat percakapan -->
           <button
             type="button"
-            class="lg:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+            class="lg:hidden p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
             @click="isHistoryDrawerOpen = !isHistoryDrawerOpen"
             title="Buka Riwayat Percakapan"
           >
@@ -627,12 +627,12 @@ onUnmounted(() => {
               : 'hidden lg:flex'
           ]"
         >
-          <div class="p-3 border-b border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center justify-between shrink-0">
+          <div class="p-3 border-b border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between shrink-0">
             <span>Riwayat Percakapan</span>
             <button
               v-if="isHistoryDrawerOpen"
               type="button"
-              class="lg:hidden text-slate-400 hover:text-slate-600 p-1"
+              class="lg:hidden text-slate-500 dark:text-slate-400 hover:text-slate-600 p-1"
               @click="isHistoryDrawerOpen = false"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -643,7 +643,7 @@ onUnmounted(() => {
           <div class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1">
             <div
               v-if="conversationsList.length === 0"
-              class="p-4 text-center text-xs text-slate-400"
+              class="p-4 text-center text-xs text-slate-500 dark:text-slate-400"
             >
               Belum ada percakapan aktif. Klik tombol "+ Baru" untuk memulai.
             </div>
@@ -662,7 +662,7 @@ onUnmounted(() => {
               <span class="truncate flex-1 pr-2">{{ conv.title }}</span>
               <button
                 type="button"
-                class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-600 p-0.5 text-[11px]"
+                class="opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-red-600 p-0.5 text-[11px]"
                 title="Hapus percakapan"
                 @click.stop="deleteConversation(conv.id)"
               >
@@ -671,7 +671,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="p-2.5 px-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 shrink-0">
+          <div class="p-2.5 px-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
             Terisolasi ketat pada ruang {{ tenant.name }}
           </div>
         </aside>
@@ -681,7 +681,7 @@ onUnmounted(() => {
           <!-- Banner Keamanan Tenant (Compact & Responsive) -->
           <div class="py-2 px-3 sm:px-4 bg-slate-100/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 shrink-0">
             <span><span class="font-semibold text-slate-800 dark:text-slate-200">Proteksi Keamanan Aktif:</span> konteks dibatasi pada ruang ini.</span>
-            <span class="hidden lg:inline text-[10px] text-slate-400">Fail-Closed Context</span>
+            <span class="hidden lg:inline text-[10px] text-slate-500 dark:text-slate-400">Fail-Closed Context</span>
           </div>
 
           <!-- Message List -->
@@ -697,7 +697,7 @@ onUnmounted(() => {
               <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Selamat Datang di Asisten Finansial Ruang {{ tenant.name }}
               </div>
-              <p class="text-xs text-slate-500 max-w-md mx-auto">
+              <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                 Ajukan pertanyaan seputar pembukuan, transaksi, alokasi anggaran, target tabungan, atau jadwal tagihan jatuh tempo.
               </p>
 
@@ -724,7 +724,7 @@ onUnmounted(() => {
                 msg.role === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'
               ]"
             >
-              <div class="text-[11px] font-medium text-slate-400 mb-1 px-1">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
                 {{ msg.role === 'user' ? 'Anda' : 'Asisten RUDIMAH' }}
               </div>
               <div
@@ -778,19 +778,19 @@ onUnmounted(() => {
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-[11px]">
                   <div>
-                    <span class="block text-[10px] text-slate-500">Merchant</span>
+                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Merchant</span>
                     <span class="font-semibold text-slate-800 dark:text-slate-200">{{ msg.metadata.receipt_scan.merchant_name }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500">Total</span>
+                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Total</span>
                     <span class="font-semibold text-slate-800 dark:text-slate-200">Rp {{ Number(msg.metadata.receipt_scan.total_minor || 0).toLocaleString('id-ID') }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500">Tanggal</span>
+                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Tanggal</span>
                     <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.transaction_date || 'Perlu diperiksa' }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500">Jumlah Item</span>
+                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Jumlah Item</span>
                     <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.items_count || 0 }}</span>
                   </div>
                 </div>
@@ -893,8 +893,8 @@ onUnmounted(() => {
                         {{ tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran' }}
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ tx.description }}</span>
-                      <span v-if="tx.merchant_name && !tx.description.toLowerCase().includes(tx.merchant_name.toLowerCase())" class="text-[10px] text-slate-500 font-normal shrink-0">({{ tx.merchant_name }})</span>
-                      <span v-if="tx.date" class="text-[10px] text-slate-400 shrink-0 font-mono">({{ tx.date }})</span>
+                      <span v-if="tx.merchant_name && !tx.description.toLowerCase().includes(tx.merchant_name.toLowerCase())" class="text-[10px] text-slate-500 dark:text-slate-400 font-normal shrink-0">({{ tx.merchant_name }})</span>
+                      <span v-if="tx.date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">({{ tx.date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       Rp {{ Number(tx.amount_minor || 0).toLocaleString('id-ID') }}
@@ -974,7 +974,7 @@ onUnmounted(() => {
                         }}
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ rem.title }}</span>
-                      <span v-if="rem.due_date" class="text-[10px] text-slate-400 shrink-0 font-mono">(Jatuh Tempo: {{ rem.due_date }})</span>
+                      <span v-if="rem.due_date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Jatuh Tempo: {{ rem.due_date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       Rp {{ Number(rem.amount_minor || 0).toLocaleString('id-ID') }}
@@ -1057,8 +1057,8 @@ onUnmounted(() => {
                         Target Baru
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ sav.name }}</span>
-                      <span v-if="sav.progress_percent !== undefined" class="text-[10px] text-slate-500 font-mono">({{ sav.progress_percent }}%)</span>
-                      <span v-if="sav.target_date" class="text-[10px] text-slate-400 shrink-0 font-mono">(Target: {{ sav.target_date }})</span>
+                      <span v-if="sav.progress_percent !== undefined" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({{ sav.progress_percent }}%)</span>
+                      <span v-if="sav.target_date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Target: {{ sav.target_date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       {{
@@ -1077,10 +1077,10 @@ onUnmounted(() => {
               v-if="isSending"
               class="mr-auto items-start flex flex-col"
             >
-              <div class="text-[11px] font-medium text-slate-400 mb-1 px-1">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
                 Asisten RUDIMAH sedang berpikir...
               </div>
-              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 italic">
+              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 italic">
                 Memproses konteks data ruang dan menghasilkan respon terisolasi...
               </div>
             </div>

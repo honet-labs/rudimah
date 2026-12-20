@@ -50,10 +50,10 @@ void props;
 
     <div class="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
       <div class="bg-white dark:bg-slate-900 py-8 px-6 shadow-sm border border-slate-200 dark:border-slate-800 rounded-lg sm:px-8">
-        <div v-if="status" class="mb-4 p-3 bg-teal-50 text-teal-900 text-xs rounded-md border border-teal-300">
+        <div v-if="status" class="mb-4 p-3 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 text-xs rounded-md border border-teal-300 dark:border-teal-800">
           {{ status }}
         </div>
-        <div v-if="error || form.errors.error" class="mb-4 p-3 bg-red-50 text-red-800 text-xs rounded-md border border-red-300">
+        <div v-if="error || form.errors.error" class="mb-4 p-3 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-xs rounded-md border border-red-300 dark:border-red-800">
           {{ error || form.errors.error }}
         </div>
 
@@ -63,7 +63,7 @@ void props;
           Buka tautan pada email tersebut untuk mengaktifkan akses ruang kerja.
         </p>
 
-        <p v-if="!mailConfigured" class="mt-4 p-3 bg-amber-50 text-amber-900 text-xs rounded-md border border-amber-300">
+        <p v-if="!mailConfigured" class="mt-4 p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs rounded-md border border-amber-300 dark:border-amber-800">
           Kanal pengiriman email belum dikonfigurasi pada platform. Hubungi administrator untuk mengaktifkan SMTP, atau minta admin memverifikasi akun Anda secara manual.
         </p>
 

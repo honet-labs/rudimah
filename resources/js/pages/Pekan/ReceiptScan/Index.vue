@@ -363,7 +363,7 @@ const categoryOptions = computed(() => {
       <!-- Area Unggah Berkas Struk Asli -->
       <RdCard title="Unggah Foto atau Berkas Kuitansi">
         <RdFileUpload :disabled="isProcessing || isSaving" @file-selected="handleFileSelected" />
-        <div v-if="isProcessing" class="mt-4 p-4 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-800 rounded-md">
+        <div v-if="isProcessing" class="mt-4 p-4 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 rounded-md">
           <div class="flex items-center justify-center gap-2">
             <svg class="animate-spin h-4 w-4 text-teal-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -409,7 +409,7 @@ const categoryOptions = computed(() => {
                 </svg>
                 <span>Berkas foto struk berhasil disimpan dan akan dilampirkan ke transaksi ini.</span>
               </div>
-              <p class="text-slate-500">
+              <p class="text-slate-500 dark:text-slate-400">
                 Klik pada foto struk untuk memperbesar tampilan dan mencocokkan rincian item atau nominal dengan fisik struk.
               </p>
             </div>
@@ -520,13 +520,13 @@ const categoryOptions = computed(() => {
                   />
                 </div>
                 <div class="sm:col-span-2 text-right">
-                  <span class="block text-[11px] text-slate-500 mb-1">Subtotal</span>
+                  <span class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
                   <span class="font-mono font-medium"><RdMoney :amount-minor="it.total_minor" /></span>
                 </div>
                 <div class="sm:col-span-1 flex justify-end">
                   <button
                     type="button"
-                    class="p-1.5 text-slate-400 hover:text-red-600 rounded transition-colors"
+                    class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-red-600 rounded transition-colors"
                     title="Hapus baris ini"
                     @click="removeItemRow(idx)"
                   >
@@ -542,11 +542,11 @@ const categoryOptions = computed(() => {
           <!-- Ringkasan Angka & Kalkulasi -->
           <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
             <div class="flex justify-between items-center">
-              <span class="text-slate-500">Subtotal Barang:</span>
+              <span class="text-slate-500 dark:text-slate-400">Subtotal Barang:</span>
               <div class="w-36"><RdInput v-model.number="extraction.subtotal_minor" type="number" label="Subtotal (Rp)" min="0" @update:model-value="recalculateGrandTotal" /></div>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-slate-500">Pajak (PPN):</span>
+              <span class="text-slate-500 dark:text-slate-400">Pajak (PPN):</span>
               <div class="w-36">
                 <RdInput
                   id="ocr_tax"
@@ -558,7 +558,7 @@ const categoryOptions = computed(() => {
               </div>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-slate-500">Biaya Layanan:</span>
+              <span class="text-slate-500 dark:text-slate-400">Biaya Layanan:</span>
               <div class="w-36">
                 <RdInput
                   id="ocr_service"
@@ -570,7 +570,7 @@ const categoryOptions = computed(() => {
               </div>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-slate-500">Potongan Harga (Diskon):</span>
+              <span class="text-slate-500 dark:text-slate-400">Potongan Harga (Diskon):</span>
               <div class="w-36">
                 <RdInput
                   id="ocr_discount"
@@ -600,7 +600,7 @@ const categoryOptions = computed(() => {
             type="button"
             variant="primary"
             :loading="isSaving"
-            :disabled="isSaving || !extraction.transaction_date"
+            :disabled="isSaving || !extraction.transaction_date || extraction.total_minor <= 0"
             @click="saveConfirmedTransaction"
           >
             Simpan Sebagai Transaksi Final
@@ -623,7 +623,7 @@ const categoryOptions = computed(() => {
             class="max-h-[70vh] w-auto max-w-full object-contain mx-auto rounded"
           />
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Foto Asli Kuitansi / Struk Belanja</span>
           <a
             :href="previewImage.url"

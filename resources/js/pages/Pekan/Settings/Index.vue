@@ -573,11 +573,11 @@ function deleteAccount() {
           <div class="flex items-center justify-between p-3 border rounded-md">
             <div>
               <span class="font-semibold text-slate-800 dark:text-slate-100">Status Layanan Bot</span>
-              <p class="text-slate-500">Koneksi gateway resmi Meta Cloud API</p>
+              <p class="text-slate-500 dark:text-slate-400">Koneksi gateway resmi Meta Cloud API</p>
             </div>
             <RdBadge variant="neutral">Tersedia</RdBadge>
           </div>
-          <p class="text-slate-500">
+          <p class="text-slate-500 dark:text-slate-400">
             Hubungkan nomor WhatsApp untuk mencatat pengeluaran harian cukup dengan mengirim pesan teks atau foto kuitansi ke bot.
           </p>
           <div class="pt-2">
@@ -658,7 +658,7 @@ function deleteAccount() {
         <p>
           Apakah Anda yakin ingin menghapus kategori <strong>{{ deletingCategory?.name }}</strong>?
         </p>
-        <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500">
+        <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
           <strong>Perlindungan Integritas Kas:</strong> Jika kategori ini telah tercatat pada transaksi sebelumnya, sistem akan otomatis mengubah statusnya menjadi <em>Nonaktif</em> agar riwayat laporan keuangan tetap valid.
         </div>
       </div>
@@ -757,7 +757,7 @@ function deleteAccount() {
         <p>
           Apakah Anda yakin ingin menghapus metode pembayaran <strong>{{ deletingAccount?.name }}</strong>?
         </p>
-        <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500">
+        <div class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
           <strong>Perlindungan Rekonsiliasi:</strong> Jika metode pembayaran ini telah digunakan pada transaksi terdahulu, sistem akan otomatis mengubah statusnya menjadi <em>Nonaktif</em> agar rekonsiliasi dan laporan mutasi kas Anda tetap utuh.
         </div>
       </div>

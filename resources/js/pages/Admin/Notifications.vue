@@ -164,7 +164,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Email (SMTP)</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-mono truncate">
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.mail?.host || 'Belum diisi' }}
           </p>
         </div>
@@ -178,7 +178,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">WhatsApp (WAHA)</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-mono truncate">
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.whatsapp?.waha_api_url || 'Belum diisi' }}
           </p>
         </div>
@@ -192,7 +192,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Telegram Bot</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 font-mono truncate">
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.telegram?.bot_username ? '@' + notificationSettings.telegram.bot_username : 'Token belum diisi' }}
           </p>
         </div>
@@ -464,7 +464,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
 
         <!-- Aksi Simpan Global -->
         <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p class="text-xs text-slate-500 text-center sm:text-left">
+          <p class="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
             Pengaturan ini berlaku instan ke seluruh ruang tanpa perlu merestart server.
           </p>
           <RdButton
@@ -496,7 +496,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           hint="Pastikan kotak masuk email ini aktif dan dapat menerima pesan"
           required
         />
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Email uji coba akan dikirim menggunakan konfigurasi SMTP yang saat ini tersimpan di sistem.
         </p>
       </div>
@@ -540,7 +540,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           placeholder="Contoh: 08123456789 atau 120363024829102938@g.us"
           hint="Dapat diisi nomor HP pribadi (08xxx) atau Group ID WhatsApp (@g.us). Kosongkan jika hanya ingin cek server sesi WAHA."
         />
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Jika nomor atau ID grup diisi, sistem akan mengirimkan satu pesan teks uji coba via sesi WAHA terpilih.
         </p>
       </div>
@@ -584,7 +584,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           placeholder="Contoh: -1001234567890 atau @nama_kanal"
           hint="Masukkan Chat ID grup Telegram tempat bot berada. Kosongkan jika hanya ingin verifikasi token bot via getMe."
         />
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Jika Chat ID diisi, bot akan mengirimkan pesan tes ke grup tersebut. Pastikan bot sudah diundang ke dalam grup.
         </p>
       </div>

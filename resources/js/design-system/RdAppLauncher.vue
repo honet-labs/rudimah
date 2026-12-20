@@ -85,7 +85,7 @@ function getAppHref(app: AppManifest): string {
               ? 'bg-slate-50 dark:bg-slate-800/80 text-teal-700 dark:text-teal-400 font-medium border-teal-500/30 ring-1 ring-teal-500/20'
               : app.enabled
                 ? 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'
-                : 'border-transparent opacity-50 cursor-not-allowed text-slate-400'
+                : 'border-transparent opacity-50 cursor-not-allowed text-slate-500 dark:text-slate-400'
           ]"
         >
           <div
@@ -109,7 +109,7 @@ function getAppHref(app: AppManifest): string {
               </span>
               <span
                 v-else-if="!app.enabled"
-                class="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 font-normal border border-slate-200 dark:border-slate-700"
+                class="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-normal border border-slate-200 dark:border-slate-700"
               >
                 Segera
               </span>

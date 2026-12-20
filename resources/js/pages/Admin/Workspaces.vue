@@ -94,27 +94,27 @@ const tenantColumns = [
     <!-- Ringkasan Cepat -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
       <RdCard padding>
-        <span class="text-xs text-slate-500 font-medium truncate block">Total Ruang</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Ruang</span>
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.tenantsList?.length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Terdaftar di platform</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Terdaftar di platform</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-xs text-slate-500 font-medium truncate block">Ruang Aktif</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Ruang Aktif</span>
         <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
           {{ props.tenantsList?.filter(t => t.status === 'active').length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Dapat diakses anggota</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dapat diakses anggota</p>
       </RdCard>
 
       <RdCard padding class="col-span-2 sm:col-span-1">
-        <span class="text-xs text-slate-500 font-medium truncate block">Total Akumulasi Anggota</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Akumulasi Anggota</span>
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.tenantsList?.reduce((acc, t) => acc + (t.members_count || 0), 0) || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Membership terhubung</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Membership terhubung</p>
       </RdCard>
     </div>
 
@@ -156,7 +156,7 @@ const tenantColumns = [
           <span class="font-semibold whitespace-nowrap">{{ value }}</span>
         </template>
         <template #created_at="{ value }">
-          <span class="text-xs text-slate-500 whitespace-nowrap">{{ value || '-' }}</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ value || '-' }}</span>
         </template>
         <template #status="{ value }">
           <RdBadge :variant="value === 'active' ? 'success' : 'neutral'" class="whitespace-nowrap">

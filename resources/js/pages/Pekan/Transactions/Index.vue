@@ -260,7 +260,7 @@ const columns = [
                 </svg>
               </button>
             </div>
-            <span v-else class="text-xs text-slate-400 block truncate max-w-[170px]">
+            <span v-else class="text-xs text-slate-500 dark:text-slate-400 block truncate max-w-[170px]">
               -
             </span>
           </template>
@@ -269,7 +269,7 @@ const columns = [
             <span v-if="item.items && item.items.length > 0" class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
               {{ formatQuantity(item.items.reduce((acc: number, it: any) => acc + (Number(it.quantity) || 1), 0)) }}
             </span>
-            <span v-else class="text-xs text-slate-400 font-mono">1</span>
+            <span v-else class="text-xs text-slate-500 dark:text-slate-400 font-mono">1</span>
           </template>
 
           <template #amount_minor="{ item }">
@@ -296,7 +296,7 @@ const columns = [
                 <span>Lihat{{ item.images.length > 1 ? ` (${item.images.length})` : '' }}</span>
               </button>
             </div>
-            <span v-else class="text-xs text-slate-400">-</span>
+            <span v-else class="text-xs text-slate-500 dark:text-slate-400">-</span>
           </template>
 
           <template #actions="{ item }">
@@ -352,18 +352,18 @@ const columns = [
                 >
                   #{{ item.id && item.id.length > 8 ? item.id.substring(0, 8) : item.id }}
                 </code>
-                <span class="text-xs text-slate-500 font-medium">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   <RdDateTime :value="item.transaction_date" format="date" />
                 </span>
                 <span class="text-slate-300 dark:text-slate-700">·</span>
-                <span class="text-xs text-slate-500 font-medium">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   {{ item.account?.name || item.payment_method || 'Kas Utama' }}
                 </span>
               </div>
               <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
                 {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : (item.merchant_name || '-') }}
               </h4>
-              <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-xs text-slate-500 font-medium">
+              <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 {{ item.merchant_name }}
               </div>
             </div>
@@ -391,7 +391,7 @@ const columns = [
               class="flex justify-between items-center text-xs"
             >
               <span class="text-slate-700 dark:text-slate-300 truncate max-w-[200px]" :title="it.item_name">
-                {{ it.item_name }} <span class="text-slate-400">×{{ formatQuantity(it.quantity) }}</span>
+                {{ it.item_name }} <span class="text-slate-500 dark:text-slate-400">×{{ formatQuantity(it.quantity) }}</span>
               </span>
               <span class="font-medium text-slate-800 dark:text-slate-200">
                 <RdMoney :amount-minor="it.total_minor || ((it.price_minor || 0) * (Number(it.quantity) || 1))" />
@@ -426,11 +426,11 @@ const columns = [
                 </svg>
                 <span>Lihat Struk ({{ item.images.length }})</span>
               </button>
-              <span v-else class="text-[11px] text-slate-400">Tanpa lampiran</span>
+              <span v-else class="text-[11px] text-slate-500 dark:text-slate-400">Tanpa lampiran</span>
             </div>
 
             <div class="text-right">
-              <span class="block text-[10px] text-slate-400 font-semibold uppercase">Total Mutasi</span>
+              <span class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Mutasi</span>
               <span :class="item.type === 'income' ? 'text-teal-800 dark:text-teal-300 font-bold text-base' : 'text-slate-900 dark:text-slate-100 font-bold text-base'">
                 <RdMoney :amount-minor="item.amount_minor" :show-sign="item.type === 'income'" />
               </span>
@@ -552,7 +552,7 @@ const columns = [
             <img :src="subImg.url" :alt="subImg.name || `Gambar ${sIdx + 1}`" class="w-full h-full object-cover" />
           </button>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Bukti Foto Struk</span>
           <a
             :href="previewImage.url"
@@ -579,25 +579,25 @@ const columns = [
         <!-- Header Ringkasan Transaksi -->
         <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Nama Transaksi</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.description">
               {{ selectedTransactionForItems.description || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Nama Merchant</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.merchant_name">
               {{ selectedTransactionForItems.merchant_name || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Tanggal Transaksi</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 block mt-0.5">
               <RdDateTime :value="selectedTransactionForItems.transaction_date" format="date" />
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Total Nilai</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
             <span class="font-bold text-teal-800 dark:text-teal-300 block mt-0.5">
               <RdMoney :amount-minor="selectedTransactionForItems.amount_minor" />
             </span>
@@ -623,10 +623,10 @@ const columns = [
                 :key="idx"
                 class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
               >
-                <td class="py-2 px-3 text-center text-slate-400 font-mono">{{ idx + 1 }}</td>
+                <td class="py-2 px-3 text-center text-slate-500 dark:text-slate-400 font-mono">{{ idx + 1 }}</td>
                 <td class="py-2 px-3 font-medium text-slate-800 dark:text-slate-200">
                   {{ it.item_name }}
-                  <span v-if="it.notes" class="block text-[11px] text-slate-400 font-normal">{{ it.notes }}</span>
+                  <span v-if="it.notes" class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">{{ it.notes }}</span>
                 </td>
                 <td class="py-2 px-3 text-center font-mono font-medium text-slate-700 dark:text-slate-300">
                   {{ formatQuantity(it.quantity) }}
@@ -634,9 +634,9 @@ const columns = [
                 <td class="py-2 px-3 text-right font-mono text-slate-700 dark:text-slate-300">
                   <RdMoney :amount-minor="it.price_minor || 0" />
                 </td>
-                <td class="py-2 px-3 text-right font-mono text-slate-500">
+                <td class="py-2 px-3 text-right font-mono text-slate-500 dark:text-slate-400">
                   <RdMoney v-if="it.discount_minor" :amount-minor="it.discount_minor" />
-                  <span v-else class="text-slate-400">-</span>
+                  <span v-else class="text-slate-500 dark:text-slate-400">-</span>
                 </td>
                 <td class="py-2 px-3 text-right font-mono font-semibold text-slate-800 dark:text-slate-100">
                   <RdMoney :amount-minor="it.total_minor || ((it.price_minor || 0) * (Number(it.quantity) || 1))" />

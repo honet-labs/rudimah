@@ -76,25 +76,25 @@ const itemColumns = [
         <RdCard title="Informasi Faktur & Pembayaran">
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-xs">
             <div>
-              <dt class="text-slate-500 font-medium">Nama Transaksi</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-semibold mt-0.5">
                 {{ transaction.description || '-' }}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Nama Toko / Merchant</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Nama Toko / Merchant</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-medium mt-0.5">
                 {{ transaction.merchant_name || 'Tidak dicantumkan' }}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Tanggal Transaksi</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-semibold mt-0.5">
                 <RdDateTime :value="transaction.transaction_date" format="date" />
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Jenis Mutasi</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Jenis Mutasi</dt>
               <dd class="mt-0.5">
                 <RdBadge :variant="transaction.type === 'income' ? 'success' : (transaction.type === 'savings' ? 'info' : 'neutral')">
                   {{ transaction.type === 'income' ? 'Pemasukan' : (transaction.type === 'savings' ? 'Tabungan' : 'Pengeluaran') }}
@@ -102,19 +102,19 @@ const itemColumns = [
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Kategori</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Kategori</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-medium mt-0.5">
                 {{ transaction.category_name || 'Tanpa Kategori' }}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Metode Pembayaran</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Metode Pembayaran</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-semibold mt-0.5">
                 {{ transaction.account?.name || transaction.payment_method || 'Kas Utama' }}
               </dd>
             </div>
             <div>
-              <dt class="text-slate-500 font-medium">Nomor Kuitansi</dt>
+              <dt class="text-slate-500 dark:text-slate-400 font-medium">Nomor Kuitansi</dt>
               <dd class="text-slate-800 dark:text-slate-100 font-medium mt-0.5">
                 {{ transaction.receipt_number || 'Tidak dicantumkan' }}
               </dd>
@@ -170,7 +170,7 @@ const itemColumns = [
                 </div>
               </div>
             </div>
-            <p class="text-[11px] text-slate-500">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
               Klik pada gambar untuk memperbesar pratinjau bukti foto struk transaksi.
             </p>
           </div>
@@ -182,18 +182,18 @@ const itemColumns = [
         <RdCard title="Ringkasan Nominal">
           <div class="space-y-2 text-xs">
             <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-              <span class="text-slate-500">Subtotal</span>
+              <span class="text-slate-500 dark:text-slate-400">Subtotal</span>
               <span class="font-medium"><RdMoney :amount-minor="transaction.subtotal_minor || transaction.amount_minor" /></span>
             </div>
             <div v-if="transaction.tax_minor" class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-              <span class="text-slate-500">Pajak</span>
+              <span class="text-slate-500 dark:text-slate-400">Pajak</span>
               <span class="font-medium"><RdMoney :amount-minor="transaction.tax_minor" /></span>
             </div>
             <div v-if="transaction.service_charge_minor" class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-              <span class="text-slate-500">Biaya Layanan</span>
+              <span class="text-slate-500 dark:text-slate-400">Biaya Layanan</span>
               <span class="font-medium"><RdMoney :amount-minor="transaction.service_charge_minor" /></span>
             </div>
-            <div v-if="transaction.receipt_discount_minor" class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800 text-teal-800">
+            <div v-if="transaction.receipt_discount_minor" class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800 text-teal-800 dark:text-teal-300">
               <span>Diskon Struk</span>
               <span class="font-medium">- <RdMoney :amount-minor="transaction.receipt_discount_minor" /></span>
             </div>
@@ -210,7 +210,7 @@ const itemColumns = [
           <p class="text-xs text-slate-600 dark:text-slate-300 mb-2">
             {{ transaction.notes || 'Tidak ada catatan tambahan untuk transaksi ini.' }}
           </p>
-          <div class="text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
             Dicatat pada: <RdDateTime :value="transaction.created_at" format="datetime" />
           </div>
         </RdCard>
@@ -241,7 +241,7 @@ const itemColumns = [
             class="max-h-[70vh] w-auto max-w-full object-contain mx-auto rounded"
           />
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Lampiran Bukti Kuitansi</span>
           <a
             :href="previewImage.url"

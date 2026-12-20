@@ -90,7 +90,7 @@ function submit() {
                 type="text"
                 inputmode="decimal"
               />
-              <span class="text-[11px] text-slate-400 mt-0.5 block">Isi 0 jika tabungan dimulai dari awal</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 block">Isi 0 jika tabungan dimulai dari awal</span>
             </div>
           </div>
 

@@ -93,7 +93,7 @@ const props = defineProps<{
             </p>
           </div>
 
-          <div class="pt-3 text-[11px] text-slate-400 font-mono border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="pt-3 text-[11px] text-slate-500 dark:text-slate-400 font-mono border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
             <span class="truncate">Key: {{ app.key }}</span>
             <a
               :href="tenant?.slug ? `/t/${tenant.slug}/apps/${app.slug || app.key}` : `/apps/${app.slug || app.key}`"

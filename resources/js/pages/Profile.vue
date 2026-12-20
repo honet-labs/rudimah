@@ -305,7 +305,7 @@ function disconnectSession(sessionId: string) {
               </div>
             </div>
 
-            <div v-else class="p-4 rounded-md border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
+            <div v-else class="p-4 rounded-md border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
               Belum ada nomor WhatsApp atau akun Telegram yang terhubung dengan akun Anda.
             </div>
           </div>
@@ -388,7 +388,7 @@ function disconnectSession(sessionId: string) {
               <p class="font-semibold text-slate-800 dark:text-slate-100">
                 Aplikasi Autentikator (TOTP)
               </p>
-              <p class="text-slate-500">
+              <p class="text-slate-500 dark:text-slate-400">
                 Google Authenticator, Aegis, atau 1Password
               </p>
             </div>
@@ -402,7 +402,7 @@ function disconnectSession(sessionId: string) {
               <p class="font-semibold text-slate-800 dark:text-slate-100">
                 Kode Pemulihan Sekali-Pakai
               </p>
-              <p class="text-slate-500">
+              <p class="text-slate-500 dark:text-slate-400">
                 Jalan keluar mandiri bila aplikasi autentikator hilang
               </p>
             </div>
@@ -446,7 +446,7 @@ function disconnectSession(sessionId: string) {
         max-width="sm"
       >
         <div class="space-y-3">
-          <div v-if="recoveryError || recoveryForm.errors.code" class="p-3 rounded-md border border-red-300 bg-red-50 text-xs text-red-800">
+          <div v-if="recoveryError || recoveryForm.errors.code" class="p-3 rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-xs text-red-800 dark:text-red-200">
             {{ recoveryError || recoveryForm.errors.code }}
           </div>
           <RdInput

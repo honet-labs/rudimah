@@ -49,19 +49,19 @@ const columns = [
         <RdCard title="Ringkasan Performa Arus Kas">
           <div class="grid grid-cols-3 gap-4 text-xs mb-6">
             <div class="p-3 border rounded-md">
-              <span class="text-slate-500">Total Arus Masuk</span>
+              <span class="text-slate-500 dark:text-slate-400">Total Arus Masuk</span>
               <div class="text-base font-bold text-teal-800 dark:text-teal-300 mt-1">
                 <RdMoney :amount-minor="15500000" />
               </div>
             </div>
             <div class="p-3 border rounded-md">
-              <span class="text-slate-500">Total Arus Keluar</span>
+              <span class="text-slate-500 dark:text-slate-400">Total Arus Keluar</span>
               <div class="text-base font-bold text-slate-800 dark:text-slate-200 mt-1">
                 <RdMoney :amount-minor="8250000" />
               </div>
             </div>
             <div class="p-3 border rounded-md">
-              <span class="text-slate-500">Surplus Kas</span>
+              <span class="text-slate-500 dark:text-slate-400">Surplus Kas</span>
               <div class="text-base font-bold text-teal-800 dark:text-teal-300 mt-1">
                 <RdMoney :amount-minor="7250000" />
               </div>

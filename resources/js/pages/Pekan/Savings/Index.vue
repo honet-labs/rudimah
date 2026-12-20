@@ -86,7 +86,7 @@ function openPreview(url: string, title: string) {
               <img :src="img.url" :alt="img.name || 'Foto impian'" class="w-full h-full object-cover" />
             </button>
           </div>
-          <span class="text-[10px] text-slate-400">
+          <span class="text-[10px] text-slate-500 dark:text-slate-400">
             {{ s.images.length }} foto impian / berkas terlampir
           </span>
         </div>
@@ -100,21 +100,21 @@ function openPreview(url: string, title: string) {
 
         <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 mb-4">
           <div class="flex justify-between">
-            <span class="text-slate-500">Terkumpul:</span>
+            <span class="text-slate-500 dark:text-slate-400">Terkumpul:</span>
             <span class="font-semibold"><RdMoney :amount-minor="s.current_amount_minor" /></span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Target Total:</span>
+            <span class="text-slate-500 dark:text-slate-400">Target Total:</span>
             <span class="font-semibold"><RdMoney :amount-minor="s.target_amount_minor" /></span>
           </div>
-          <div v-if="s.target_date" class="flex justify-between text-[11px] text-slate-400">
+          <div v-if="s.target_date" class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Target Waktu:</span>
             <span><RdDateTime :value="s.target_date" format="date" /></span>
           </div>
         </div>
 
         <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between">
-          <span class="text-[11px] text-slate-400 uppercase font-medium">Status: Aktif</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-medium">Status: Aktif</span>
           <a
             :href="`/t/${tenant.slug}/apps/pekan/savings/${s.id}/edit`"
             title="Ubah Pos Tabungan"
@@ -157,7 +157,7 @@ function openPreview(url: string, title: string) {
             class="max-h-[65vh] w-auto max-w-full object-contain mx-auto rounded"
           />
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Pratinjau Foto Impian</span>
           <a
             :href="previewImage.url"

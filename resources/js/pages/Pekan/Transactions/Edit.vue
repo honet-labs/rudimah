@@ -331,7 +331,7 @@ function handleSubmit() {
                 </div>
               </div>
 
-              <div class="flex justify-end text-xs text-slate-500 font-medium">
+              <div class="flex justify-end text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Subtotal Baris: <span class="font-bold text-slate-800 dark:text-slate-100 ml-1"><RdMoney :amount-minor="item.total_minor" /></span>
               </div>
             </div>
@@ -369,12 +369,12 @@ function handleSubmit() {
             <RdInput v-model.number="serviceMinor" type="number" label="Biaya layanan (Rp)" min="0" />
             <RdInput v-model.number="discountMinor" type="number" label="Diskon struk (Rp)" min="0" />
             <div class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-800 pb-3">
-              <span class="text-slate-500">Jumlah Baris:</span>
+              <span class="text-slate-500 dark:text-slate-400">Jumlah Baris:</span>
               <span class="font-bold">{{ items.length }} item</span>
             </div>
 
             <div class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-800 pb-3">
-              <span class="text-slate-500">Total Mutasi:</span>
+              <span class="text-slate-500 dark:text-slate-400">Total Mutasi:</span>
               <span class="text-base font-extrabold text-teal-800 dark:text-teal-400">
                 <RdMoney :amount-minor="grandTotalMinor" />
               </span>

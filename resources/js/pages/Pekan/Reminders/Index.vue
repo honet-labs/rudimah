@@ -306,7 +306,7 @@ function statusLabel(status?: string): string {
                     class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
                     title="Klik untuk melihat bukti tagihan"
                   >
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     <span>Berkas {{ idx + 1 }}</span>
@@ -453,20 +453,20 @@ function statusLabel(status?: string): string {
 
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div>
-              <span class="text-slate-400 text-xs block">Jatuh Tempo</span>
+              <span class="text-slate-500 dark:text-slate-400 text-xs block">Jatuh Tempo</span>
               <span class="font-medium text-slate-700 dark:text-slate-300">
                 <RdDateTime :value="rem.due_date" format="date" />
               </span>
             </div>
             <div class="text-center">
-              <span class="text-slate-400 text-xs block">Tenor</span>
+              <span class="text-slate-500 dark:text-slate-400 text-xs block">Tenor</span>
               <span v-if="rem.total_tenor" class="font-semibold text-slate-700 dark:text-slate-300 font-mono">
                 {{ rem.current_tenor || 1 }} / {{ rem.total_tenor }}
               </span>
-              <span v-else class="text-slate-500 font-medium">Rutin</span>
+              <span v-else class="text-slate-500 dark:text-slate-400 font-medium">Rutin</span>
             </div>
             <div class="text-right">
-              <span class="text-slate-400 text-xs block">Nominal</span>
+              <span class="text-slate-500 dark:text-slate-400 text-xs block">Nominal</span>
               <span class="text-xs font-bold text-slate-900 dark:text-slate-100">
                 <RdMoney :amount-minor="rem.amount_minor" />
               </span>
@@ -562,7 +562,7 @@ function statusLabel(status?: string): string {
             :error="payForm.errors.transaction_id"
             @update:model-value="onPayTransactionSelected"
           />
-          <p class="text-[11px] text-slate-500 mt-1">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
             Pilih bila tagihan ini sudah Anda catat di daftar Transaksi. Nominal, tanggal, akun, dan kategori mengikuti transaksi tersebut.
           </p>
         </div>
@@ -597,7 +597,7 @@ function statusLabel(status?: string): string {
               :disabled="payForm.payment_mode === 'existing'"
               required
             />
-            <div class="flex items-center justify-between text-xs text-slate-500 mt-1">
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1">
               <span>Terbilang: <RdMoney :amount-minor="toMinorUnit(payForm.amount_minor)" /></span>
               <span
                 v-if="selectedReminder && toMinorUnit(payForm.amount_minor) !== selectedReminder.amount_minor"
@@ -714,11 +714,11 @@ function statusLabel(status?: string): string {
         <!-- Ringkasan Singkat -->
         <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg flex items-center justify-between text-xs">
           <div>
-            <span class="text-slate-400 block">Nama Tagihan:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Nama Tagihan:</span>
             <span class="font-semibold text-slate-800 dark:text-slate-200">{{ historyReminder?.title }}</span>
           </div>
           <div class="text-right">
-            <span class="text-slate-400 block">Total Riwayat:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Total Riwayat:</span>
             <span class="font-semibold text-slate-800 dark:text-slate-200">
               {{ historyReminder?.payments?.length || 0 }} Kali Pembayaran
             </span>
@@ -756,7 +756,7 @@ function statusLabel(status?: string): string {
                   <span v-if="payment.tenor_number" class="font-mono text-slate-600 dark:text-slate-300">
                     Ke-{{ payment.tenor_number }}
                   </span>
-                  <span v-else class="text-slate-400">-</span>
+                  <span v-else class="text-slate-500 dark:text-slate-400">-</span>
                 </td>
                 <td class="px-3 py-2.5 max-w-[200px] truncate" :title="payment.notes || '-'">
                   {{ payment.notes || '-' }}
@@ -775,7 +775,7 @@ function statusLabel(status?: string): string {
                     </svg>
                     <span>Lihat{{ payment.images.length > 1 ? ` (${payment.images.length})` : '' }}</span>
                   </button>
-                  <span v-else class="text-slate-400 text-xs">-</span>
+                  <span v-else class="text-slate-500 dark:text-slate-400 text-xs">-</span>
                 </td>
               </tr>
             </tbody>
@@ -786,7 +786,7 @@ function statusLabel(status?: string): string {
           <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">
             Belum ada riwayat pembayaran yang tercatat untuk tagihan ini.
           </p>
-          <p class="text-xs text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             Gunakan tombol "Bayar Tagihan Ini" untuk mencatat pembayaran dan menyimpan bukti transfer.
           </p>
         </div>
@@ -812,48 +812,48 @@ function statusLabel(status?: string): string {
       <div v-if="detailReminder" class="space-y-4">
         <div class="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg text-xs">
           <div>
-            <span class="text-slate-400 block">ID Tagihan:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">ID Tagihan:</span>
             <code class="font-mono text-xs text-slate-700 dark:text-slate-300 select-all font-semibold">#{{ detailReminder.id }}</code>
           </div>
           <div>
-            <span class="text-slate-400 block">Status Tagihan:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Status Tagihan:</span>
             <RdBadge :variant="statusVariant(detailReminder.status)" class="mt-0.5">
               {{ statusLabel(detailReminder.status) }}
             </RdBadge>
           </div>
           <div class="col-span-2">
-            <span class="text-slate-400 block">Nama Tagihan:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Nama Tagihan:</span>
             <span class="font-semibold text-slate-800 dark:text-slate-200">{{ detailReminder.title }}</span>
           </div>
           <div>
-            <span class="text-slate-400 block">Kategori:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Kategori:</span>
             <RdBadge variant="neutral" class="mt-0.5">
               {{ detailReminder.category_name || detailReminder.category?.name || 'Tanpa Kategori' }}
             </RdBadge>
           </div>
           <div>
-            <span class="text-slate-400 block">Tanggal Jatuh Tempo:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Tanggal Jatuh Tempo:</span>
             <span class="font-medium text-slate-800 dark:text-slate-200 block mt-0.5">
               <RdDateTime :value="detailReminder.due_date" format="date" />
             </span>
           </div>
           <div>
-            <span class="text-slate-400 block">Siklus Perulangan:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Siklus Perulangan:</span>
             <span class="font-medium text-slate-800 dark:text-slate-200 block mt-0.5">
               {{ repeatLabel(detailReminder.repeat_interval) }}
             </span>
           </div>
           <div>
-            <span class="text-slate-400 block">Tenor:</span>
+            <span class="text-slate-500 dark:text-slate-400 block">Tenor:</span>
             <span v-if="detailReminder.total_tenor" class="font-mono font-medium text-slate-800 dark:text-slate-200 block mt-0.5">
               {{ detailReminder.current_tenor || 1 }} dari {{ detailReminder.total_tenor }}
             </span>
-            <span v-else class="text-slate-500 font-medium block mt-0.5">
+            <span v-else class="text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
               Rutin / Bukan Cicilan
             </span>
           </div>
           <div class="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
-            <span class="text-slate-500 font-medium">Nominal Tagihan Pokok:</span>
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Nominal Tagihan Pokok:</span>
             <span class="text-base font-bold text-slate-900 dark:text-slate-100">
               <RdMoney :amount-minor="detailReminder.amount_minor" />
             </span>
@@ -862,7 +862,7 @@ function statusLabel(status?: string): string {
 
         <!-- Deskripsi / Catatan Tambahan -->
         <div class="text-xs">
-          <span class="text-slate-400 font-medium block mb-1">Catatan Tambahan:</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium block mb-1">Catatan Tambahan:</span>
           <p class="text-slate-700 dark:text-slate-300 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded">
             {{ detailReminder.description || 'Tidak ada catatan tambahan.' }}
           </p>
@@ -870,7 +870,7 @@ function statusLabel(status?: string): string {
 
         <!-- Lampiran Berkas Tagihan Asli -->
         <div class="text-xs">
-          <span class="text-slate-400 font-medium block mb-1.5">Berkas Lampiran Tagihan:</span>
+          <span class="text-slate-500 dark:text-slate-400 font-medium block mb-1.5">Berkas Lampiran Tagihan:</span>
           <div
             v-if="detailReminder.images && detailReminder.images.length > 0"
             class="flex items-center gap-2 flex-wrap"
@@ -886,7 +886,7 @@ function statusLabel(status?: string): string {
               <img :src="img.url" :alt="img.name || 'Bukti tagihan'" class="w-full h-full object-cover" />
             </button>
           </div>
-          <p v-else class="text-slate-400 italic">
+          <p v-else class="text-slate-500 dark:text-slate-400 italic">
             Tidak ada berkas lampiran yang diunggah untuk tagihan ini.
           </p>
         </div>
@@ -943,7 +943,7 @@ function statusLabel(status?: string): string {
             <img :src="subImg.url" :alt="subImg.name || `Gambar ${sIdx + 1}`" class="w-full h-full object-cover" />
           </button>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Pratinjau Berkas Lampiran</span>
           <a
             :href="previewImage.url"

@@ -146,36 +146,36 @@ const activeAiDetail = computed(() => {
     <!-- Kartu Metrik Sistem & Kesehatan Platform -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate block">Total Ruang</span>
+        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Ruang</span>
         <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5 sm:mt-1">
           {{ systemStats?.totalTenants ?? 1 }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 truncate">Tenant terisolasi aktif</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Tenant terisolasi aktif</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate block">Total Pengguna</span>
+        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Pengguna</span>
         <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5 sm:mt-1">
           {{ systemStats?.totalUsers ?? 1 }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 truncate">Akun identitas global</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Akun identitas global</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate block">Basis Data</span>
+        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Basis Data</span>
         <div class="text-xs sm:text-base font-semibold text-slate-900 dark:text-white mt-1 truncate">
           {{ systemStats?.dbEngine || 'MariaDB 11' }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 truncate">Dual Database</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Dual Database</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate block">Antrean & Cache</span>
+        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Antrean & Cache</span>
         <div class="mt-1 flex items-center gap-1.5 sm:gap-2">
           <RdBadge variant="success">Redis Aktif</RdBadge>
-          <span class="text-[11px] sm:text-xs text-slate-500 hidden sm:inline">v7.2</span>
+          <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">v7.2</span>
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 sm:mt-1 truncate">Horizon & Queues</p>
+        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Horizon & Queues</p>
       </RdCard>
     </div>
 
@@ -185,7 +185,7 @@ const activeAiDetail = computed(() => {
       <RdCard padding class="flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kecerdasan Buatan</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kecerdasan Buatan</span>
             <RdBadge :variant="aiSettings?.is_enabled ? 'success' : 'neutral'">
               {{ aiSettings?.is_enabled ? 'AI Aktif' : 'Nonaktif' }}
             </RdBadge>
@@ -193,7 +193,7 @@ const activeAiDetail = computed(() => {
           <h4 class="text-base font-bold text-slate-900 dark:text-white">
             Penyedia AI: {{ activeAiDetail?.name || aiSettings?.active_provider?.toUpperCase() || 'Belum Diatur' }}
           </h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Model aktif: <code class="font-mono text-teal-600 dark:text-teal-400 font-medium">{{ activeAiDetail?.model || '-' }}</code>. Digunakan serentak untuk Chat Asisten Keuangan dan Pindai Struk OCR di seluruh ruang.
           </p>
         </div>
@@ -210,8 +210,8 @@ const activeAiDetail = computed(() => {
       <RdCard padding class="flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kanal Pengiriman</span>
-            <span class="text-xs text-slate-500">Platform-wide</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kanal Pengiriman</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Platform-wide</span>
           </div>
           <h4 class="text-base font-bold text-slate-900 dark:text-white">
             Kanal Notifikasi, OTP & Push Grup
@@ -241,7 +241,7 @@ const activeAiDetail = computed(() => {
       <RdCard padding class="flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Multi-Tenancy</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Multi-Tenancy</span>
             <RdBadge variant="info">
               {{ systemStats?.totalTenants ?? 1 }} Ruang
             </RdBadge>
@@ -249,7 +249,7 @@ const activeAiDetail = computed(() => {
           <h4 class="text-base font-bold text-slate-900 dark:text-white">
             Direktori Seluruh Ruang
           </h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Kelola seluruh tenant keluarga dan usaha, pantau anggota, dan akses instan ke seluruh ruang terdaftar.
           </p>
         </div>
@@ -266,7 +266,7 @@ const activeAiDetail = computed(() => {
       <RdCard padding class="flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Identitas & Akses</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Identitas & Akses</span>
             <RdBadge variant="info">
               {{ systemStats?.totalUsers ?? 1 }} Akun
             </RdBadge>
@@ -274,7 +274,7 @@ const activeAiDetail = computed(() => {
           <h4 class="text-base font-bold text-slate-900 dark:text-white">
             Direktori Pengguna & Keamanan MFA
           </h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Pantau status kepatuhan Multi-Factor Authentication (Passkey & TOTP), hak akses Super Administrator, dan membership pengguna.
           </p>
         </div>
@@ -314,7 +314,7 @@ const activeAiDetail = computed(() => {
             <span class="font-semibold whitespace-nowrap">{{ value }}</span>
           </template>
           <template #created_at="{ value }">
-            <span class="text-xs text-slate-500 whitespace-nowrap">{{ value || '-' }}</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ value || '-' }}</span>
           </template>
           <template #status="{ value }">
             <RdBadge :variant="value === 'active' ? 'success' : 'neutral'" class="whitespace-nowrap">

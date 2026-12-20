@@ -134,9 +134,9 @@ function submit() {
           </div>
         </form>
 
-        <div class="mt-6 text-center text-xs text-slate-500">
+        <div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
           Sudah memiliki akun?
-          <a href="/login" class="font-medium text-teal-700 hover:underline">
+          <a href="/login" class="font-medium text-teal-700 dark:text-teal-400 hover:underline">
             Masuk ke akun
           </a>
         </div>

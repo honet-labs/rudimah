@@ -344,7 +344,7 @@ function isCurrentRoute(targetPath: string): boolean {
                 'transition-colors shrink-0 flex items-center justify-center',
                 isCurrentRoute(item.path)
                   ? 'text-teal-700 dark:text-teal-400'
-                  : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                  : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
               ]"
             >
               <RdNavIcon :icon="item.icon" />
@@ -378,7 +378,7 @@ function isCurrentRoute(targetPath: string): boolean {
             </span>
             <button
               type="button"
-              class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              class="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               @click="isMobileNavOpen = false"
               aria-label="Tutup menu navigasi"
             >
@@ -413,7 +413,7 @@ function isCurrentRoute(targetPath: string): boolean {
                   'transition-colors shrink-0 flex items-center justify-center',
                   isCurrentRoute(item.path)
                     ? 'text-teal-700 dark:text-teal-400'
-                    : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                    : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
                 ]"
               >
                 <RdNavIcon :icon="item.icon" />
@@ -440,7 +440,7 @@ function isCurrentRoute(targetPath: string): boolean {
               <div v-else class="space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <span>Ruang</span>
-                  <span class="text-[10px] text-slate-400">{{ tenantRole }}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ tenantRole }}</span>
                 </div>
                 <RdTenantSwitcher
                   :current-tenant="currentTenant"

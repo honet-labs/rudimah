@@ -132,9 +132,9 @@ function submit() {
           </div>
         </form>
 
-        <div class="mt-6 text-center text-xs text-slate-500">
+        <div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
           Belum memiliki akun?
-          <a href="/register" class="font-medium text-teal-700 hover:underline">
+          <a href="/register" class="font-medium text-teal-700 dark:text-teal-400 hover:underline">
             Daftar akun baru
           </a>
         </div>

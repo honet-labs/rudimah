@@ -446,11 +446,11 @@ async function detectModels(provider: ProviderCode) {
               Aktifkan
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 font-mono truncate mb-2">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate mb-2">
             {{ prov.model || '-' }}
           </p>
           <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
-            <span class="text-[10px] text-slate-400">Status Kunci:</span>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">Status Kunci:</span>
             <RdBadge :variant="prov.is_configured ? 'success' : 'neutral'" class="text-[10px]">
               {{ prov.is_configured ? 'Tersedia' : 'Belum Ada' }}
             </RdBadge>
@@ -495,7 +495,7 @@ async function detectModels(provider: ProviderCode) {
                   Sinkron Otomatis
                 </RdBadge>
               </div>
-              <p class="text-[11px] text-slate-500 leading-relaxed">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 Fitur <strong>Chat Asisten</strong> dan <strong>Pindai Struk (OCR)</strong> otomatis menggunakan penyedia dan model yang sama:
                 <span class="font-mono font-medium text-teal-700 dark:text-teal-400">
                   {{ aiForm[aiForm.active_provider]?.model || 'Mengikuti Model Penyedia' }}
@@ -539,7 +539,7 @@ async function detectModels(provider: ProviderCode) {
                   {{ aiForm.active_provider === tab.code ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
                 </RdBadge>
               </div>
-              <p class="text-xs text-slate-500">{{ tab.description }}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ tab.description }}</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -634,7 +634,7 @@ async function detectModels(provider: ProviderCode) {
 
         <!-- Aksi Simpan AI Platform -->
         <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p class="text-xs text-slate-500 text-center sm:text-left">
+          <p class="text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
             Konfigurasi ini berlaku instan ke seluruh modul PEKAN dan asisten AI tanpa perlu restart kontainer.
           </p>
           <RdButton
@@ -689,7 +689,7 @@ async function detectModels(provider: ProviderCode) {
           </RdAlert>
         </div>
 
-        <p v-if="!aiTestResult || aiTestResult.loading" class="text-xs text-slate-500">
+        <p v-if="!aiTestResult || aiTestResult.loading" class="text-xs text-slate-500 dark:text-slate-400">
           Sistem akan mengirimkan permintaan verifikasi ke endpoint AI di atas untuk memastikan otentikasi kunci API dan keterjangkauan layanan berfungsi dengan baik.
         </p>
       </div>

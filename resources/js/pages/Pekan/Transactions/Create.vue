@@ -261,7 +261,7 @@ function handleSubmit() {
               />
             </div>
             <div class="sm:col-span-2">
-              <span class="block text-[11px] font-semibold text-slate-500 mb-1">Subtotal</span>
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
               <div class="p-2 border border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-800 font-mono font-medium text-right">
                 <RdMoney :amount-minor="it.total_minor" />
               </div>
@@ -269,7 +269,7 @@ function handleSubmit() {
             <div class="sm:col-span-1 text-center">
               <button
                 type="button"
-                class="p-2 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+                class="p-2 text-slate-500 dark:text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                 :disabled="items.length <= 1"
                 @click="removeItem(idx)"
                 aria-label="Hapus baris"

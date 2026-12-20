@@ -217,7 +217,7 @@ const transactionColumns = [
               >
                 #{{ b.id && b.id.length > 8 ? b.id.substring(0, 8) : b.id }}
               </code>
-              <span class="text-xs text-slate-500">
+              <span class="text-xs text-slate-500 dark:text-slate-400">
                 {{ b.category_name || 'Umum' }}
               </span>
             </div>
@@ -258,7 +258,7 @@ const transactionColumns = [
             class="text-left group cursor-pointer focus:outline-none"
             title="Klik untuk melihat rincian transaksi"
           >
-            <span class="block text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 text-[11px] transition-colors flex items-center gap-1">
+            <span class="block text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 text-[11px] transition-colors flex items-center gap-1">
               <span>Realisasi</span>
               <svg class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -269,7 +269,7 @@ const transactionColumns = [
             </span>
           </button>
           <div class="text-right">
-            <span class="block text-slate-400 text-[11px]">Batas Plafon</span>
+            <span class="block text-slate-500 dark:text-slate-400 text-[11px]">Batas Plafon</span>
             <span class="font-semibold"><RdMoney :amount-minor="b.amount_limit_minor" /></span>
           </div>
         </div>
@@ -287,16 +287,16 @@ const transactionColumns = [
               </svg>
               <span>Lihat Rincian Transaksi</span>
             </div>
-            <svg class="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3 h-3 text-slate-500 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </button>
         </div>
 
-        <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-400">
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <span>Periode: {{ b.period_label || (b.period === 'monthly' ? 'Bulanan' : 'Mingguan') }}</span>
           <div class="flex items-center gap-1.5">
-            <span v-if="b.is_past" class="text-[11px] text-slate-400 font-medium mr-1">
+            <span v-if="b.is_past" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mr-1">
               Periode Selesai
             </span>
             <span v-else-if="b.progress_percent >= b.alert_threshold_pct" class="font-medium text-amber-800 dark:text-amber-400 mr-1">
@@ -362,25 +362,25 @@ const transactionColumns = [
         <div class="p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
-              <span class="block text-slate-400 text-[11px] mb-0.5">Kategori Anggaran</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Kategori Anggaran</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block">
                 {{ selectedBudgetForTransactions.category_name || 'Semua Kategori' }}
               </span>
             </div>
             <div>
-              <span class="block text-slate-400 text-[11px] mb-0.5">Periode Evaluasi</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Periode Evaluasi</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block">
                 {{ selectedBudgetForTransactions.period_label || 'Bulanan' }}
               </span>
             </div>
             <div>
-              <span class="block text-slate-400 text-[11px] mb-0.5">Batas Plafon</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Batas Plafon</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 block">
                 <RdMoney :amount-minor="selectedBudgetForTransactions.amount_limit_minor" />
               </span>
             </div>
             <div>
-              <span class="block text-slate-400 text-[11px] mb-0.5">Total Realisasi</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Total Realisasi</span>
               <span class="font-bold text-teal-800 dark:text-teal-300 block">
                 <RdMoney :amount-minor="selectedBudgetForTransactions.spent_amount_minor" />
               </span>
@@ -390,13 +390,13 @@ const transactionColumns = [
           <!-- Progress Bar & Sisa Plafon -->
           <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
             <div class="flex items-center gap-2">
-              <span class="text-slate-500">Penggunaan:</span>
+              <span class="text-slate-500 dark:text-slate-400">Penggunaan:</span>
               <RdBadge :variant="selectedBudgetForTransactions.progress_percent >= 100 ? 'danger' : (selectedBudgetForTransactions.progress_percent >= 80 ? 'warning' : 'neutral')">
                 {{ Math.round(selectedBudgetForTransactions.progress_percent) }}%
               </RdBadge>
             </div>
             <div class="text-slate-600 dark:text-slate-300 text-xs">
-              <span class="text-slate-400">Sisa Plafon: </span>
+              <span class="text-slate-500 dark:text-slate-400">Sisa Plafon: </span>
               <span
                 class="font-semibold"
                 :class="selectedBudgetForTransactions.spent_amount_minor > selectedBudgetForTransactions.amount_limit_minor ? 'text-red-700 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'"
@@ -446,7 +446,7 @@ const transactionColumns = [
                 <span class="font-semibold text-slate-800 dark:text-slate-100 text-xs block truncate" :title="item.description || '-'">
                   {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : '-' }}
                 </span>
-                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 truncate" :title="item.merchant_name">
+                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 dark:text-slate-400 truncate" :title="item.merchant_name">
                   {{ item.merchant_name }}
                 </div>
                 <div v-if="item.items && item.items.length > 0" class="text-[11px] text-teal-700 dark:text-teal-400 font-medium">
@@ -502,7 +502,7 @@ const transactionColumns = [
                   <span>{{ item.images.length }}</span>
                 </button>
               </div>
-              <span v-else class="text-xs text-slate-400">-</span>
+              <span v-else class="text-xs text-slate-500 dark:text-slate-400">-</span>
             </template>
 
             <!-- Kolom 7: Aksi Detail -->
@@ -553,7 +553,7 @@ const transactionColumns = [
             >
               <!-- Baris 1: Tanggal, Metode, Nominal -->
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap text-xs text-slate-500">
+                <div class="flex items-center gap-1.5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
                   <RdDateTime :value="item.transaction_date" format="date" />
                   <span>·</span>
                   <span class="font-medium text-slate-700 dark:text-slate-300">
@@ -572,7 +572,7 @@ const transactionColumns = [
                 <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
                   {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : (item.merchant_name || 'Pengeluaran') }}
                 </h4>
-                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 mt-0.5">
+                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {{ item.merchant_name }}
                 </div>
               </div>
@@ -610,7 +610,7 @@ const transactionColumns = [
                     </svg>
                     <span>Struk ({{ item.images.length }})</span>
                   </button>
-                  <span v-else class="text-[11px] text-slate-400">Tanpa lampiran</span>
+                  <span v-else class="text-[11px] text-slate-500 dark:text-slate-400">Tanpa lampiran</span>
                 </div>
 
                 <a
@@ -631,7 +631,7 @@ const transactionColumns = [
 
       <template #footer>
         <div class="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs text-slate-500">
+          <div class="text-xs text-slate-500 dark:text-slate-400">
             <span v-if="filteredBudgetTransactions.length > 0">
               Total: <span class="font-semibold text-slate-800 dark:text-slate-200">{{ filteredBudgetTransactions.length }} transaksi</span> (<RdMoney :amount-minor="totalFilteredSpentMinor" />)
             </span>
@@ -664,25 +664,25 @@ const transactionColumns = [
         <!-- Header Ringkasan Transaksi -->
         <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Nama Transaksi</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.description">
               {{ selectedTransactionForItems.description || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Nama Merchant</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.merchant_name">
               {{ selectedTransactionForItems.merchant_name || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Tanggal Transaksi</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 block mt-0.5">
               <RdDateTime :value="selectedTransactionForItems.transaction_date" format="date" />
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 font-medium">Total Nilai</span>
+            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
             <span class="font-bold text-teal-800 dark:text-teal-300 block mt-0.5">
               <RdMoney :amount-minor="selectedTransactionForItems.amount_minor" />
             </span>
@@ -706,7 +706,7 @@ const transactionColumns = [
                 <td class="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">{{ it.item_name }}</td>
                 <td class="px-3 py-2.5 text-center font-mono">{{ formatQuantity(it.quantity) }}</td>
                 <td class="px-3 py-2.5 text-right"><RdMoney :amount-minor="it.price_minor || 0" /></td>
-                <td class="px-3 py-2.5 text-right text-slate-500"><RdMoney :amount-minor="it.discount_minor || 0" /></td>
+                <td class="px-3 py-2.5 text-right text-slate-500 dark:text-slate-400"><RdMoney :amount-minor="it.discount_minor || 0" /></td>
                 <td class="px-3 py-2.5 text-right font-bold text-slate-900 dark:text-slate-100">
                   <RdMoney :amount-minor="it.total_minor || ((it.price_minor || 0) * (Number(it.quantity) || 1))" />
                 </td>
@@ -747,7 +747,7 @@ const transactionColumns = [
             <img :src="subImg.url" :alt="subImg.name || `Gambar ${sIdx + 1}`" class="w-full h-full object-cover" />
           </button>
         </div>
-        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
           <span>Bukti Foto Struk</span>
           <a
             :href="previewImage.url"

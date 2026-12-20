@@ -41,7 +41,7 @@ onMounted(() => {
     <span>{{ message }}</span>
     <button
       type="button"
-      class="text-slate-400 hover:text-white p-0.5 transition-colors"
+      class="text-slate-500 dark:text-slate-400 hover:text-white p-0.5 transition-colors"
       @click="dismiss"
       aria-label="Tutup pemberitahuan"
     >

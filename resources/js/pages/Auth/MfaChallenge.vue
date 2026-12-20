@@ -69,7 +69,7 @@ function submit() {
         <form @submit.prevent="submit" class="space-y-4">
           <input type="hidden" name="_token" :value="csrfToken" />
 
-          <div v-if="error || form.errors.code" class="p-3 bg-red-50 text-red-800 text-xs rounded-md border border-red-300">
+          <div v-if="error || form.errors.code" class="p-3 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 text-xs rounded-md border border-red-300 dark:border-red-800">
             {{ error || form.errors.code }}
           </div>
 
@@ -97,7 +97,7 @@ function submit() {
           </div>
         </form>
 
-        <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4 text-center text-xs text-slate-500">
+        <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4 text-center text-xs text-slate-500 dark:text-slate-400">
           Kehilangan akses autentikator dan kode pemulihan? Operator server dapat mereset lewat <span class="font-mono">php artisan admin:reset-password --reset-mfa</span>.
         </div>
       </div>

@@ -141,10 +141,13 @@ const server = http.createServer(async (request, response) => {
     assert.equal(await page.locator('#ocr_date').inputValue(), '');
     assert.equal(await page.getByRole('button', { name: 'Simpan Sebagai Transaksi Final' }).isDisabled(), true);
     await page.locator('#ocr_date').fill('2026-11-03');
+    // Total tercetak adalah sumber kebenaran: selisih breakdown hanya peringatan, tidak memblokir simpan.
+    assert.equal(await page.getByRole('button', { name: 'Simpan Sebagai Transaksi Final' }).isEnabled(), true);
+    await page.getByLabel('Total tercetak (Rp)').fill('0');
     assert.equal(await page.getByRole('button', { name: 'Simpan Sebagai Transaksi Final' }).isDisabled(), true);
     await page.getByLabel('Total tercetak (Rp)').fill('45000');
     assert.equal(await page.getByRole('button', { name: 'Simpan Sebagai Transaksi Final' }).isEnabled(), true);
-    console.log('PASS unreadable date and inconsistent total block saving until corrected');
+    console.log('PASS unreadable date blocks saving; printed total mismatch only warns');
 
     await page.goto(base + '/t/uji/apps/pekan/transactions/transaction-a/edit');
     assert.match(await page.getByText('Total Mutasi:').locator('..').innerText(), /45\.000/);

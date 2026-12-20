@@ -111,30 +111,30 @@ const userColumns = [
     <!-- Ringkasan Cepat -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
       <RdCard padding>
-        <span class="text-xs text-slate-500 font-medium truncate block">Total Pengguna</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Pengguna</span>
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.usersList?.length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Akun identitas global</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Akun identitas global</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-xs text-slate-500 font-medium truncate block">Super Administrator</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Super Administrator</span>
         <div class="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1">
           {{ props.usersList?.filter(u => u.is_super_admin).length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Akses root platform</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Akses root platform</p>
       </RdCard>
 
       <RdCard padding class="col-span-2 sm:col-span-1">
-        <span class="text-xs text-slate-500 font-medium truncate block">Kepatuhan MFA</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Kepatuhan MFA</span>
         <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
           {{ props.usersList?.filter(u => u.has_mfa).length || 0 }}
-          <span class="text-xs font-normal text-slate-500">
+          <span class="text-xs font-normal text-slate-500 dark:text-slate-400">
             / {{ props.usersList?.length || 0 }} akun
           </span>
         </div>
-        <p class="text-[11px] text-slate-500 mt-1">Dilindungi Passkey / TOTP</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dilindungi Passkey / TOTP</p>
       </RdCard>
     </div>
 
@@ -191,7 +191,7 @@ const userColumns = [
           <span class="text-xs font-medium whitespace-nowrap">{{ value }} Ruang</span>
         </template>
         <template #created_at="{ value }">
-          <span class="text-xs text-slate-500 whitespace-nowrap">{{ value || '-' }}</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ value || '-' }}</span>
         </template>
         <template #empty>
           <div class="text-center py-8 text-slate-500 dark:text-slate-400 text-sm">

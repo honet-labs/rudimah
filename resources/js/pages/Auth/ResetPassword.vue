@@ -129,8 +129,8 @@ function submit() {
           </div>
         </form>
 
-        <div class="mt-6 text-center text-xs text-slate-500">
-          <a href="/login" class="font-medium text-teal-700 hover:underline">
+        <div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+          <a href="/login" class="font-medium text-teal-700 dark:text-teal-400 hover:underline">
             Kembali ke halaman login
           </a>
         </div>

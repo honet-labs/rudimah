@@ -78,7 +78,7 @@ function logout() {
           <span class="w-6 h-6 rounded bg-teal-800 text-white flex items-center justify-center text-xs font-black">R</span>
           <span class="text-sm font-extrabold tracking-wide uppercase">RUDIMAH</span>
         </a>
-        <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline-block">/ Ruang</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline-block">/ Ruang</span>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
@@ -99,7 +99,7 @@ function logout() {
             <span class="text-xs font-medium hidden sm:inline-block max-w-28 truncate">
               {{ userName }}
             </span>
-            <svg class="w-3.5 h-3.5 text-slate-400 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
@@ -254,7 +254,7 @@ function logout() {
                   </h4>
                   <span
                     v-if="!app.enabled"
-                    class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700"
+                    class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
                   >
                     Segera Hadir
                   </span>
