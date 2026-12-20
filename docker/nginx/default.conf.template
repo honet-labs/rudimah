@@ -3,8 +3,13 @@ upstream php_backend {
     keepalive 32;
 }
 
-# HTTP tetap melayani aplikasi selama sertifikat Let's Encrypt belum terbit
-# (penanda /etc/nginx/tls/letsencrypt dibuat deploy hook certbot), lalu dialihkan ke HTTPS.
+# Port HTTPS publik untuk redirect. Kosong bila 443 agar URL tetap kanonis.
+map "${HTTPS_PUBLIC_PORT}" $https_port_suffix {
+    default ":${HTTPS_PUBLIC_PORT}";
+    "443"   "";
+}
+
+# HTTP hanya untuk health check dan tantangan ACME; sisanya dialihkan ke HTTPS.
 server {
     listen 80;
     server_name _;
@@ -26,12 +31,10 @@ server {
         return 200 "OK\n";
     }
 
-    if (-f /etc/nginx/tls/letsencrypt) {
-        return 301 https://$host:${HTTPS_PUBLIC_PORT}$request_uri;
+    # 308 mempertahankan metode dan body (POST/PUT) saat pengalihan.
+    location / {
+        return 308 https://$host$https_port_suffix$request_uri;
     }
-
-    include /etc/nginx/security.conf;
-    include /etc/nginx/rudimah-app.conf;
 }
 
 server {
