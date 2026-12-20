@@ -260,8 +260,8 @@ const totalsMatch = computed(() => toMinorUnit(extraction.value.total_minor) ===
 
 async function saveConfirmedTransaction() {
   if (isSaving.value || isProcessing.value) return;
-  if (!scanId.value || !extraction.value.transaction_date || !totalsMatch.value || extraction.value.total_minor <= 0) {
-    errorMessage.value = 'Periksa tanggal dan cocokkan subtotal, diskon, pajak, serta total akhir dengan struk sebelum menyimpan.';
+  if (!scanId.value || !extraction.value.transaction_date || extraction.value.total_minor <= 0) {
+    errorMessage.value = 'Periksa tanggal transaksi dan pastikan total akhir struk terisi sebelum menyimpan.';
     return;
   }
   if (!extraction.value.merchant_name) {
@@ -586,7 +586,7 @@ const categoryOptions = computed(() => {
               <div class="w-36"><RdInput v-model.number="extraction.total_minor" type="number" label="Total tercetak (Rp)" min="1" /></div>
             </div>
             <RdAlert v-if="!totalsMatch" variant="warning" title="Angka struk belum cocok">
-              Total tercetak berbeda dari subtotal + pajak + biaya layanan − diskon. Periksa angka di atas; total tidak diubah otomatis saat hasil scan dimuat.
+              Total tercetak berbeda dari subtotal + pajak + biaya layanan − diskon (pembulatan atau potongan khusus struk). Anda tetap bisa menyimpan; total tercetak yang dipakai.
             </RdAlert>
           </div>
         </RdCard>
@@ -600,7 +600,7 @@ const categoryOptions = computed(() => {
             type="button"
             variant="primary"
             :loading="isSaving"
-            :disabled="isSaving || !totalsMatch || !extraction.transaction_date"
+            :disabled="isSaving || !extraction.transaction_date"
             @click="saveConfirmedTransaction"
           >
             Simpan Sebagai Transaksi Final

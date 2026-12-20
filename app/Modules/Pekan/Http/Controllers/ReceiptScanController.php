@@ -199,9 +199,8 @@ class ReceiptScanController
         $taxMinor = (int) ($validated['tax_minor'] ?? 0);
         $discountMinor = (int) ($validated['discount_minor'] ?? 0);
         $serviceChargeMinor = (int) ($validated['service_charge_minor'] ?? 0);
-        if ($totalMinor !== $subtotalMinor + $taxMinor + $serviceChargeMinor - $discountMinor) {
-            throw ValidationException::withMessages(['total_minor' => 'Total tidak cocok dengan subtotal, pajak, biaya layanan, dan diskon. Periksa kembali angka pada struk.']);
-        }
+        // Total tercetak di struk adalah sumber kebenaran: pembulatan/potongan khusus sering
+        // membuat subtotal + pajak + layanan - diskon berbeda. Jangan blokir penyimpanan.
 
         $description = !empty($validated['description'])
             ? trim($validated['description'])

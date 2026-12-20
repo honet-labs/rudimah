@@ -87,11 +87,20 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertSame(1, DB::connection('pekan')->table('finance_transactions')->count());
     }
 
-    public function test_inconsistent_total_invalid_date_and_other_tenant_scan_are_rejected(): void
+    public function test_printed_total_that_differs_from_breakdown_is_saved_as_is(): void
     {
         $scan = $this->scan();
+
         $this->postJson('/t/uji/apps/pekan/receipt-scan/confirm', array_replace($this->payload($scan->id), ['total_minor' => 48500]))
-            ->assertUnprocessable()->assertJsonValidationErrors('total_minor');
+            ->assertSuccessful();
+
+        TenantContext::set($this->tenant);
+        $this->assertSame(48500, (int) FinanceTransaction::firstOrFail()->amount_minor);
+    }
+
+    public function test_invalid_date_and_other_tenant_scan_are_rejected(): void
+    {
+        $scan = $this->scan();
         $this->postJson('/t/uji/apps/pekan/receipt-scan/confirm', array_replace($this->payload($scan->id), ['transaction_date' => '2026-02-31']))
             ->assertUnprocessable()->assertJsonValidationErrors('transaction_date');
         TenantContext::set($this->tenant);
