@@ -324,7 +324,7 @@ class TenantAssistantService
         $userMessageTrimmed = trim($userMessageText);
         $isCorrectionIntent = (bool) preg_match('/\b(salah|rubah|ubah|ralat|koreksi|ganti|edit|revisi|bukan\b.*?\btapi|ko\s+tanggal|kok\s+tanggal|masih\s+tanggal)\b/i', $userMessageTrimmed);
         $isDeleteIntent = (bool) preg_match('/\b(hapus|batalkan|delete)\s+(transaksi|mutasi|catatan)\b/i', $userMessageTrimmed);
-        $isExplicitCreate = (bool) preg_match('/\b(catat|catet|nyatet|tambah|masuk(?:in|kan)?|simpan|input|buatkan|tadi\s+(?:makan|beli|minum|jajan|belanja)|beli|makan|bayar)\b/i', $userMessageTrimmed);
+        $isExplicitCreate = (bool) preg_match('/\b(catat|catet|nyatet|tambah|masuk(?:in|kan)?|simpan|input|buatkan\s+(?:transaksi|mutasi|catatan|pengeluaran|pemasukan)|tadi\s+(?:makan|beli|minum|jajan|belanja)|beli|makan|bayar)\b/i', $userMessageTrimmed);
 
         // Peran viewer bersifat baca-saja di seluruh kanal (termasuk chat WhatsApp/Telegram).
         $viewerBlocked = TenantContext::get()?->role === 'viewer' && !auth()->user()?->is_super_admin;

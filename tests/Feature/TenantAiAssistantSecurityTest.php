@@ -286,6 +286,25 @@ class TenantAiAssistantSecurityTest extends TestCase
         $userMsg3 = 'Saya mau lihat pengeluaran beli bulan ini';
         [$actions3] = $method->invoke($assistantService, $aiReply, $userMsg3);
         $this->assertSame([], $actions3);
+
+        // Permintaan rincian per rentang tanggal tidak boleh mengeksekusi blok aksi buatan model.
+        $userMsg4 = 'Saya minta data rincian transaksi dari tanggal 1 Desember 2026 sampai tanggal 5 Desember 2026';
+        $aiReply4 = "Berikut rincian transaksi periode tersebut.\n```json:transaction_action\n"
+            . json_encode([['action' => 'create', 'type' => 'expense', 'description' => 'Rincian',
+                'amount_minor' => 45000, 'date' => '2026-12-01']]) . "\n```";
+        [$actions4] = $method->invoke($assistantService, $aiReply4, $userMsg4);
+        $this->assertSame([], $actions4);
+
+        // Permintaan grafik juga bukan perintah pencatatan meski model menyertakan aksi.
+        $userMsg5 = 'Tolong buatkan grafik pengeluaran tanggal 1 sampai 5 Desember';
+        [$actions5] = $method->invoke($assistantService, $aiReply4, $userMsg5);
+        $this->assertSame([], $actions5);
+
+        // Ngobrol biasa (salam/pertanyaan umum) tidak boleh dieksekusi sebagai transaksi.
+        $userMsg6 = 'Halo, tolong bantu saya melihat data pengeluaran bulan ini';
+        [$actions6, $cleaned6] = $method->invoke($assistantService, $aiReply4, $userMsg6);
+        $this->assertSame([], $actions6);
+        $this->assertStringNotContainsString('transaction_action', $cleaned6);
     }
 
     public function test_generate_short_transaction_summary_produces_concise_titles(): void

@@ -22,6 +22,11 @@ trait HandlesTransactions
             str_contains($userMessageText, '?')
             || (bool) preg_match('/^\s*(berapa|apa|apakah|kapan|mana|dimana|di\s+mana|siapa|bagaimana|gimana|kenapa|mengapa|bisakah|boleh|tanya|mau\s+tanya|saya\s+(?:mau|ingin)\s+(?:tanya|tahu|lihat|cek)|tolong\s+(?:tampilkan|cek|jelaskan|info)|info|cek|lihat|tampilkan|daftar|ringkas|total|hitung|tunjukkan|pengeluaran|pemasukan|rekap|laporan)\b/i', $userMessageText)
             || (bool) preg_match('/\b(berapa|bagaimana|gimana|kenapa|mengapa|apakah)\b/i', $userMessageText)
+            // Permintaan laporan/rincian/riwayat bukan perintah mencatat mutasi baru.
+            || (bool) preg_match('/\b(rincian|detail|rinci|riwayat|rekap|laporan|periode|rentang|grafik|chart|diagram|visualisasi)\b/i', $userMessageText)
+            || (bool) preg_match('/\bdata\s+(?:transaksi|mutasi|keuangan|pengeluaran|pemasukan|belanja)\b/i', $userMessageText)
+            || (bool) preg_match('/\b(?:minta|mohon|tolong|mau|ingin|bisa(?:kah)?)\s+(?:lihat|tampilkan|berikan|kirim|cek|data|rincian|daftar|riwayat|rekap|laporan)\b/i', $userMessageText)
+            || (bool) preg_match('/\b(?:dari|sejak)\s+(?:tanggal\s+)?\d{1,2}\b.*?\b(?:sampai|hingga)\b/i', $userMessageText)
         );
 
         $isNegatedOrQuestion = (bool) preg_match('/\b(belum|jangan|tidak|bukan|kok|kenapa|mengapa)\s+(?:pernah\s+)?(?:di)?(?:catat|catet|simpan|masuk|input|perbarui|update)\b/i', $userMessageText)
@@ -40,9 +45,20 @@ trait HandlesTransactions
 
         if ($isInformationalQuery || $isNegatedOrQuestion || $isReminderScheduleIntent || $isSavingsIntent) {
             // Bersihkan blok kode JSON action jika model AI keliru menyertakannya saat menjawab pertanyaan informasi atau penjadwalan tagihan/tabungan
-            $cleaned = preg_replace('/```(?:json:transaction_action|transaction_action)\s*[\s\S]*?```/is', '', $replyContent);
-            $cleaned = preg_replace('/\[(?:Info Sistem|System Info):\s*(?:Mutasi yang diproses|Processed transactions?).*?\]/is', '', $cleaned);
-            return [[], trim($cleaned ?: $replyContent)];
+            return [[], $this->stripTransactionActionBlocks($replyContent)];
+        }
+
+        // Gerbang tulis deterministik: jangan pernah mengubah database hanya karena model AI
+        // menyertakan blok aksi. Harus ada permintaan tulis dari pengguna.
+        $hasWriteIntent = $hasExplicitRecordVerb
+            || (bool) preg_match('/\b(hapus|batalkan|delete|ubah|rubah|ralat|koreksi|ganti|edit|revisi)\b/i', $userMessageText)
+            || (
+                (bool) preg_match('/\b(beli|makan|minum|jajan|belanja|bayar|transfer|gaji|honor|upah|bensin|parkir|pulsa|listrik|obat|kopi|sarapan)\b/i', $userMessageText)
+                && (bool) preg_match('/\d/', $userMessageText)
+            );
+
+        if (!$hasWriteIntent) {
+            return [[], $this->stripTransactionActionBlocks($replyContent)];
         }
 
         // 1. Ekstraksi Primer: Blok ```json:transaction_action ... ``` atau ```transaction_action ... ``` atau ```json ... ```
@@ -386,6 +402,19 @@ trait HandlesTransactions
 
         $cleaned = preg_replace('/\[(?:Info Sistem|System Info):\s*(?:Mutasi yang diproses|Processed transactions?).*?\]/is', '', $replyContent);
         return [[], trim($cleaned)];
+    }
+
+    /**
+     * Buang blok aksi transaksi dan penanda sistem dari teks balasan agar tidak tampil mentah.
+     */
+    protected function stripTransactionActionBlocks(string $replyContent): string
+    {
+        $cleaned = preg_replace('/```(?:json:transaction_action|transaction_action|json)?\s*[\s\S]*?"(?:action|amount_minor)"[\s\S]*?```/is', '', $replyContent);
+        $cleaned = preg_replace('/\[(?:Info Sistem|System Info):\s*(?:Mutasi yang diproses|Processed transactions?).*?\]/is', '', $cleaned);
+        $cleaned = preg_replace('/ID:\s*`?[a-f0-9\-]{8,36}`?\s*(?:\(contoh\s+ID\s+baru\))?\.?/i', '', $cleaned);
+        $cleaned = preg_replace('/->\s*`?skipped:[^`\n]+`?\.?/i', '', $cleaned);
+
+        return trim($cleaned ?: $replyContent);
     }
 
     /**
