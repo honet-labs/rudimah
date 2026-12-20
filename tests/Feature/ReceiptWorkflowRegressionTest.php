@@ -321,6 +321,29 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertSame(0, FinanceTransaction::count());
     }
 
+    public function test_chat_transaction_recorded_from_image_message_keeps_the_attachment(): void
+    {
+        $conversation = $this->conversation();
+        $aiReply = "Siap, transaksi dicatat.\n```transaction_action\n"
+            . json_encode(['action' => 'create', 'type' => 'expense', 'amount_minor' => 45000,
+                'description' => 'Belanja Toko Chat', 'merchant_name' => 'Toko Chat', 'date' => '2026-11-03'])
+            . "\n```";
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => $aiReply]]]], 200)]);
+
+        $this->post("/t/uji/assistant/conversations/{$conversation->id}/messages", [
+            'message' => 'Catat pengeluaran dari foto ini 45000',
+            'action' => 'chat',
+            'attachment' => UploadedFile::fake()->image('bukti.jpg', 300, 400),
+        ], ['Accept' => 'application/json'])->assertSuccessful();
+
+        TenantContext::set($this->tenant);
+        $tx = FinanceTransaction::firstOrFail();
+
+        $this->assertSame(45000, (int) $tx->amount_minor);
+        $this->assertNotEmpty($tx->images);
+        $this->assertStringContainsString('/files/attachments/', $tx->images[0]['url']);
+    }
+
     private function conversation(): AiConversation
     {
         return AiConversation::create([

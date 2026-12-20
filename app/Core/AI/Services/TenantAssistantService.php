@@ -132,6 +132,16 @@ class TenantAssistantService
             'metadata' => $image !== null ? ['attachment' => ['url' => $image['url'], 'mime' => $image['mime']]] : null,
         ]);
 
+        // Lampiran pesan ini ikut dilampirkan bila model mencatat transaksi dari pesan yang sama.
+        $messageAttachmentImages = ($image !== null && !empty($image['url']))
+            ? [[
+                'name' => basename((string) $image['url']),
+                'url' => $image['url'],
+                'size' => 0,
+                'created_at' => now()->toIso8601String(),
+            ]]
+            : null;
+
         // Perbarui judul percakapan bila masih default
         if ($conversation->title === 'Percakapan Baru') {
             $conversation->update([
@@ -587,7 +597,7 @@ class TenantAssistantService
                         'category' => $action['category'] ?? null,
                         'transaction_date' => $resolvedTxDate,
                         'notes' => $fullDetailedNotes ?: 'Dicatat secara otomatis melalui Asisten AI',
-                    ], $items);
+                    ], $items, $messageAttachmentImages);
 
                     $formattedDate = $tx->transaction_date ? \Carbon\Carbon::parse($tx->transaction_date)->format('Y-m-d') : now()->toDateString();
 

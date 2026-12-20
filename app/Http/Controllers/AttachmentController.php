@@ -19,6 +19,12 @@ class AttachmentController
         abort_unless($tenantId, 403);
 
         $path = storage_path("app/private/tenants/{$tenantId}/uploads/{$folder}/{$filename}");
+
+        // Berkas lama dapat tersimpan di public/uploads/{folder}; tetap disajikan lewat rute privat.
+        if (!is_file($path)) {
+            $path = public_path("uploads/{$folder}/{$filename}");
+        }
+
         abort_unless(is_file($path), 404);
 
         return response()->file($path, [

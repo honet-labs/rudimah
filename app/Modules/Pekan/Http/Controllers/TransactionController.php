@@ -20,6 +20,38 @@ class TransactionController
         protected TransactionService $transactionService
     ) {}
 
+    /**
+     * Lampiran transaksi lama bisa masih tersimpan dengan URL publik /uploads/...; arahkan ke rute privat.
+     */
+    private function resolveAttachmentUrl(?string $url): ?string
+    {
+        if (!$url || !preg_match('#^/uploads/([^/]+)/([^/]+)$#', $url, $m)) {
+            return $url;
+        }
+
+        $tenant = TenantContext::get();
+        $isAllowedFolder = in_array($m[1], ['transactions', 'reminders', 'savings', 'receipts', 'attachments'], true);
+        $path = storage_path("app/private/tenants/{$tenant?->id}/uploads/{$m[1]}/{$m[2]}");
+
+        return ($tenant && $isAllowedFolder && is_file($path))
+            ? "/t/{$tenant->slug}/files/{$m[1]}/{$m[2]}"
+            : $url;
+    }
+
+    private function resolveImages($images): ?array
+    {
+        if (!is_array($images)) {
+            return $images;
+        }
+
+        return array_map(function ($img) {
+            if (is_array($img) && isset($img['url'])) {
+                $img['url'] = $this->resolveAttachmentUrl($img['url']);
+            }
+            return $img;
+        }, $images);
+    }
+
     public function index(Request $request): Response
     {
         $tenant = TenantContext::get();
@@ -43,6 +75,10 @@ class TransactionController
         }
 
         $transactions = $query->paginate(20)->withQueryString();
+        $transactions->getCollection()->transform(function (FinanceTransaction $tx) {
+            $tx->images = $this->resolveImages($tx->images);
+            return $tx;
+        });
 
         return Inertia::render('Pekan/Transactions/Index', [
             'user' => $user ? [
@@ -144,6 +180,7 @@ class TransactionController
         $resolvedId = $id ?: $request->route('id') ?: $tenantSlug;
         $transaction = FinanceTransaction::with(['category', 'items', 'attachments', 'account'])
             ->findOrFail($resolvedId);
+        $transaction->images = $this->resolveImages($transaction->images);
 
         $tenants = $user ? $user->getActiveTenants() : [];
 

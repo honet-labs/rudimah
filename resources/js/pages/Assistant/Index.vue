@@ -796,14 +796,14 @@ onUnmounted(() => {
                 </div>
                 <a
                   v-if="msg.metadata.receipt_scan.confirm_url"
-                  :href="msg.metadata.receipt_scan.confirm_url"
-                  class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline font-medium text-[11px]"
-                >
-                  <span>Buka dan Konfirmasi Struk</span>
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </a>
+                    :href="msg.metadata.receipt_scan.confirm_url"
+                    class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline font-medium text-[11px]"
+                  >
+                    <span>Buka dan Konfirmasi Struk</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
               </div>
 
               <!-- Kartu Visualisasi Grafik Apache ECharts (Jika Ada) -->
