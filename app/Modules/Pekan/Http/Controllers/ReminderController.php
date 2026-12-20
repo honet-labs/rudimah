@@ -8,6 +8,7 @@ use App\Modules\Pekan\Models\FinanceAccount;
 use App\Modules\Pekan\Models\FinanceCategory;
 use App\Modules\Pekan\Models\FinanceReminder;
 use App\Modules\Pekan\Models\FinanceReminderPayment;
+use App\Modules\Pekan\Models\FinanceTransaction;
 use App\Modules\Pekan\Services\AttachmentUploadService;
 use App\Modules\Pekan\Services\TransactionService;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +52,27 @@ class ReminderController
 
         $tenants = $user ? $user->getActiveTenants() : [];
 
+        // Transaksi pengeluaran yang belum ditautkan ke pembayaran tagihan mana pun.
+        $claimedIds = FinanceReminderPayment::whereNotNull('transaction_id')->pluck('transaction_id');
+        $transactions = FinanceTransaction::with(['category', 'account'])
+            ->where('type', 'expense')
+            ->whereNotIn('id', $claimedIds)
+            ->orderByDesc('transaction_date')
+            ->orderByDesc('created_at')
+            ->limit(200)
+            ->get()
+            ->map(fn (FinanceTransaction $tx) => [
+                'id' => $tx->id,
+                'transaction_date' => optional($tx->transaction_date)->toDateString(),
+                'merchant_name' => $tx->merchant_name,
+                'description' => $tx->description,
+                'amount_minor' => (int) $tx->amount_minor,
+                'category_id' => $tx->category_id,
+                'account_id' => $tx->account_id,
+                'category_name' => $tx->category?->name,
+                'account_name' => $tx->account?->name,
+            ])->values();
+
         return Inertia::render('Pekan/Reminders/Index', [
             'user' => $user ? [
                 'id' => $user->id,
@@ -64,6 +86,7 @@ class ReminderController
             'reminders' => $reminders,
             'categories' => $categories,
             'accounts' => $accounts,
+            'transactions' => $transactions,
         ]);
     }
 
@@ -255,6 +278,8 @@ class ReminderController
         $reminder = FinanceReminder::findOrFail($reminderId);
 
         $validated = $request->validate([
+            'payment_mode' => 'nullable|in:manual,existing',
+            'transaction_id' => 'nullable|required_if:payment_mode,existing|string',
             'payment_date' => 'required|date',
             'amount_minor' => 'required|integer|min:1',
             'account_id' => 'nullable|string',
@@ -264,68 +289,99 @@ class ReminderController
             'images.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
         ]);
 
+        $existingTx = null;
+        if (($validated['payment_mode'] ?? 'manual') === 'existing') {
+            $existingTx = FinanceTransaction::find($validated['transaction_id']);
+            $alreadyLinked = $existingTx && FinanceReminderPayment::where('transaction_id', $existingTx->id)->exists();
+            if (!$existingTx || $alreadyLinked) {
+                $message = $alreadyLinked
+                    ? 'Transaksi ini sudah ditautkan ke pembayaran tagihan lain.'
+                    : 'Transaksi yang dipilih tidak ditemukan di ruang ini.';
+
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json(['success' => false, 'message' => $message, 'errors' => ['transaction_id' => [$message]]], 422);
+                }
+
+                return back()->withErrors(['transaction_id' => $message])->withInput();
+            }
+        }
+
         $uploadedImages = [];
         if ($request->hasFile('images')) {
             $uploadedImages = $this->uploadService->uploadMultiple($request->file('images'), 'reminders');
         }
 
-        [$payment, $transaction] = DB::connection('pekan')->transaction(function () use ($reminder, $validated, $uploadedImages, $tenantId) {
-            // Resolusi Akun Kas Sumber Dana
-            $accountId = $validated['account_id'] ?? null;
-            $account = $accountId ? FinanceAccount::find($accountId) : FinanceAccount::first();
-            if (!$account) {
-                $account = FinanceAccount::create([
-                    'id' => (string) Str::uuid(),
-                    'tenant_id' => $tenantId,
-                    'name' => 'Kas Utama',
-                    'account_type' => 'cash',
-                    'currency' => 'IDR',
-                    'opening_balance_minor' => 0,
-                    'current_balance_minor' => 0,
-                    'is_active' => true,
-                    'created_by' => auth()->id(),
-                ]);
-            }
-
+        [$payment, $transaction] = DB::connection('pekan')->transaction(function () use ($reminder, $validated, $uploadedImages, $tenantId, $existingTx) {
             // Resolusi Kategori Pengeluaran
             $categoryId = $validated['category_id'] ?? $reminder->category_id;
+            $paymentAmount = (int) $validated['amount_minor'];
+            $paymentDate = $validated['payment_date'];
 
-            // 1. Buat transaksi pengeluaran otomatis di buku kas
-            $txDescription = 'Pembayaran Tagihan: ' . $reminder->title;
-            if (!empty($reminder->total_tenor)) {
-                $txDescription .= ' (Tenor ' . ($reminder->current_tenor ?: 1) . '/' . $reminder->total_tenor . ')';
-            }
+            if ($existingTx !== null) {
+                // 1a. Pakai transaksi yang sudah tercatat: tidak ada entri kas baru.
+                $transaction = $existingTx;
+                $paymentDate = optional($existingTx->transaction_date)->toDateString() ?: $paymentDate;
+                $paymentAmount = (int) $existingTx->amount_minor;
+                if (empty($reminder->category_id) && !empty($existingTx->category_id)) {
+                    $reminder->category_id = $existingTx->category_id;
+                }
+                $paymentImages = $uploadedImages !== [] ? $uploadedImages : (is_array($existingTx->images) ? $existingTx->images : []);
+            } else {
+                // Resolusi Akun Kas Sumber Dana
+                $accountId = $validated['account_id'] ?? null;
+                $account = $accountId ? FinanceAccount::find($accountId) : FinanceAccount::first();
+                if (!$account) {
+                    $account = FinanceAccount::create([
+                        'id' => (string) Str::uuid(),
+                        'tenant_id' => $tenantId,
+                        'name' => 'Kas Utama',
+                        'account_type' => 'cash',
+                        'currency' => 'IDR',
+                        'opening_balance_minor' => 0,
+                        'current_balance_minor' => 0,
+                        'is_active' => true,
+                        'created_by' => auth()->id(),
+                    ]);
+                }
 
-            $txData = [
-                'type' => 'expense',
-                'amount_minor' => (int) $validated['amount_minor'],
-                'transaction_date' => $validated['payment_date'],
-                'category_id' => $categoryId,
-                'account_id' => $account->id,
-                'payment_method' => $account->name,
-                'merchant_name' => $reminder->title,
-                'description' => $txDescription,
-                'notes' => $validated['notes'] ?? ('Pembayaran tagihan ' . $reminder->title),
-                'images' => $uploadedImages,
-            ];
+                // 1b. Buat transaksi pengeluaran otomatis di buku kas
+                $txDescription = 'Pembayaran Tagihan: ' . $reminder->title;
+                if (!empty($reminder->total_tenor)) {
+                    $txDescription .= ' (Tenor ' . ($reminder->current_tenor ?: 1) . '/' . $reminder->total_tenor . ')';
+                }
 
-            // Buat baris rincian item transaksi agar tampil komprehensif di mutasi transaksi
-            $txItems = [
-                [
-                    'item_name' => $reminder->title,
-                    'quantity' => 1,
-                    'price_minor' => (int) $validated['amount_minor'],
-                    'discount_minor' => 0,
-                    'total_minor' => (int) $validated['amount_minor'],
-                    'notes' => $validated['notes'] ?? null,
-                ]
-            ];
+                $txData = [
+                    'type' => 'expense',
+                    'amount_minor' => $paymentAmount,
+                    'transaction_date' => $paymentDate,
+                    'category_id' => $categoryId,
+                    'account_id' => $account->id,
+                    'payment_method' => $account->name,
+                    'merchant_name' => $reminder->title,
+                    'description' => $txDescription,
+                    'notes' => $validated['notes'] ?? ('Pembayaran tagihan ' . $reminder->title),
+                    'images' => $uploadedImages,
+                ];
 
-            $transaction = $this->transactionService->createTransaction($txData, $txItems, $uploadedImages);
+                // Buat baris rincian item transaksi agar tampil komprehensif di mutasi transaksi
+                $txItems = [
+                    [
+                        'item_name' => $reminder->title,
+                        'quantity' => 1,
+                        'price_minor' => $paymentAmount,
+                        'discount_minor' => 0,
+                        'total_minor' => $paymentAmount,
+                        'notes' => $validated['notes'] ?? null,
+                    ]
+                ];
 
-            // Jika tagihan semula belum punya kategori namun saat bayar dipilih kategori, simpan ke tagihan
-            if (empty($reminder->category_id) && !empty($categoryId)) {
-                $reminder->category_id = $categoryId;
+                $transaction = $this->transactionService->createTransaction($txData, $txItems, $uploadedImages);
+                $paymentImages = $uploadedImages;
+
+                // Jika tagihan semula belum punya kategori namun saat bayar dipilih kategori, simpan ke tagihan
+                if (empty($reminder->category_id) && !empty($categoryId)) {
+                    $reminder->category_id = $categoryId;
+                }
             }
 
             // 2. Catat riwayat pembayaran tagihan dengan foreign key ke transaksi
@@ -334,12 +390,12 @@ class ReminderController
                 'tenant_id' => $tenantId,
                 'reminder_id' => $reminder->id,
                 'transaction_id' => $transaction->id,
-                'amount_minor' => (int) $validated['amount_minor'],
+                'amount_minor' => $paymentAmount,
                 'currency' => 'IDR',
-                'payment_date' => $validated['payment_date'],
+                'payment_date' => $paymentDate,
                 'tenor_number' => $reminder->current_tenor,
                 'notes' => $validated['notes'] ?? null,
-                'images' => $uploadedImages,
+                'images' => $paymentImages,
                 'created_by' => auth()->id(),
             ]);
 

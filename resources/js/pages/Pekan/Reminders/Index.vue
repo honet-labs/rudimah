@@ -29,11 +29,23 @@ const props = withDefaults(
     reminders?: FinanceReminder[];
     categories?: FinanceCategory[];
     accounts?: Array<{ id: string; name: string; account_type: string }>;
+    transactions?: Array<{
+      id: string;
+      transaction_date?: string | null;
+      merchant_name?: string | null;
+      description?: string | null;
+      amount_minor: number;
+      category_id?: string | null;
+      account_id?: string | null;
+      category_name?: string | null;
+      account_name?: string | null;
+    }>;
   }>(),
   {
     reminders: () => [],
     categories: () => [],
     accounts: () => [],
+    transactions: () => [],
     tenants: () => [],
     apps: () => [],
   }
@@ -127,6 +139,8 @@ const payModalOpen = ref(false);
 const selectedReminder = ref<FinanceReminder | null>(null);
 
 const payForm = useForm({
+  payment_mode: 'manual' as 'manual' | 'existing',
+  transaction_id: '',
   payment_date: new Date().toISOString().substring(0, 10),
   amount_minor: 0,
   account_id: '',
@@ -135,8 +149,31 @@ const payForm = useForm({
   images: [] as File[],
 });
 
+const transactionOptions = computed(() => [
+  { label: '-- Catat transaksi baru (manual) --', value: '' },
+  ...(props.transactions || []).map(tx => ({
+    label: `${tx.transaction_date || 'tanpa tanggal'} · ${tx.merchant_name || tx.description || 'Transaksi'} · Rp ${Number(tx.amount_minor || 0).toLocaleString('id-ID')}`,
+    value: tx.id,
+  })),
+]);
+
+function onPayTransactionSelected() {
+  payForm.payment_mode = payForm.transaction_id ? 'existing' : 'manual';
+  if (!payForm.transaction_id) return;
+
+  const tx = (props.transactions || []).find(t => t.id === payForm.transaction_id);
+  if (!tx) return;
+
+  payForm.amount_minor = tx.amount_minor;
+  payForm.payment_date = tx.transaction_date || payForm.payment_date;
+  payForm.account_id = tx.account_id || payForm.account_id;
+  payForm.category_id = tx.category_id || payForm.category_id;
+}
+
 function openPayModal(reminder: FinanceReminder) {
   selectedReminder.value = reminder;
+  payForm.payment_mode = 'manual';
+  payForm.transaction_id = '';
   payForm.payment_date = new Date().toISOString().substring(0, 10);
   payForm.amount_minor = reminder.amount_minor;
   payForm.account_id = props.accounts?.[0]?.id || '';
@@ -516,6 +553,20 @@ function statusLabel(status?: string): string {
       max-width="lg"
     >
       <form @submit.prevent="submitPayment" class="space-y-4">
+        <!-- Pilih transaksi yang sudah ada (opsional) -->
+        <div>
+          <RdSelect
+            v-model="payForm.transaction_id"
+            label="Gunakan Transaksi yang Sudah Ada"
+            :options="transactionOptions"
+            :error="payForm.errors.transaction_id"
+            @update:model-value="onPayTransactionSelected"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Pilih bila tagihan ini sudah Anda catat di daftar Transaksi. Nominal, tanggal, akun, dan kategori mengikuti transaksi tersebut.
+          </p>
+        </div>
+
         <!-- Baris 1: Tanggal Bayar & Nominal -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <!-- Tanggal Bayar -->
@@ -526,6 +577,7 @@ function statusLabel(status?: string): string {
             <RdInput
               v-model="payForm.payment_date"
               type="date"
+              :disabled="payForm.payment_mode === 'existing'"
               required
             />
             <p v-if="payForm.errors.payment_date" class="text-xs text-red-600 mt-1">
@@ -542,6 +594,7 @@ function statusLabel(status?: string): string {
               v-model="payForm.amount_minor"
               type="text"
               inputmode="decimal"
+              :disabled="payForm.payment_mode === 'existing'"
               required
             />
             <div class="flex items-center justify-between text-xs text-slate-500 mt-1">
@@ -566,6 +619,7 @@ function statusLabel(status?: string): string {
               v-model="payForm.account_id"
               label="Rekening / Akun Kas Pembayaran"
               :options="accountOptions"
+              :disabled="payForm.payment_mode === 'existing'"
               required
               :error="payForm.errors.account_id"
             />
@@ -575,6 +629,7 @@ function statusLabel(status?: string): string {
               v-model="payForm.category_id"
               label="Kategori Pengeluaran"
               :options="categoryOptions"
+              :disabled="payForm.payment_mode === 'existing'"
               :error="payForm.errors.category_id"
             />
           </div>
@@ -586,15 +641,20 @@ function statusLabel(status?: string): string {
             <svg class="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>Otomatis Tercatat ke Buku Kas & Mutasi Transaksi</span>
+            <span>{{ payForm.payment_mode === 'existing' ? 'Ditautkan ke Transaksi yang Dipilih' : 'Otomatis Tercatat ke Buku Kas & Mutasi Transaksi' }}</span>
           </div>
           <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-            Pembayaran tagihan ini akan langsung dibukukan secara otomatis ke daftar <strong>Transaksi</strong> dan menyesuaikan saldo rekening kas yang dipilih.
+            <template v-if="payForm.payment_mode === 'existing'">
+              Pembayaran tagihan ini akan menautkan transaksi yang dipilih sebagai bukti pelunasan. Tidak ada transaksi baru yang dibuat dan saldo kas tidak berubah lagi.
+            </template>
+            <template v-else>
+              Pembayaran tagihan ini akan langsung dibukukan secara otomatis ke daftar <strong>Transaksi</strong> dan menyesuaikan saldo rekening kas yang dipilih.
+            </template>
           </p>
         </div>
 
         <!-- Lampirkan Berkas Bukti Bayar -->
-        <div>
+        <div v-if="payForm.payment_mode !== 'existing'">
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Lampirkan Berkas Bukti Pembayaran / Struk Transfer
           </label>
@@ -609,7 +669,7 @@ function statusLabel(status?: string): string {
         </div>
 
         <!-- Keterangan -->
-        <div>
+        <div v-if="payForm.payment_mode !== 'existing'">
           <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Keterangan / Catatan Pembayaran
           </label>
