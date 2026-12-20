@@ -13,6 +13,7 @@ import RdMoney from '../../../design-system/RdMoney.vue';
 import RdDateTime from '../../../design-system/RdDateTime.vue';
 import RdAlert from '../../../design-system/RdAlert.vue';
 import RdModal from '../../../design-system/RdModal.vue';
+import RdTextarea from '../../../design-system/RdTextarea.vue';
 import { secureFetch } from '../../../utils/csrf';
 import { toJpegFile } from '../../../utils/image';
 import { toMinorUnit, toQuantity } from '../../../utils/format';
@@ -97,6 +98,7 @@ const extraction = ref<ReceiptExtraction>({
   service_charge_minor: 0,
   discount_minor: 0,
   total_minor: 0,
+  notes: '',
   items: [],
 });
 
@@ -113,6 +115,7 @@ function applyExtraction(ext: any) {
     service_charge_minor: Number(ext.service_charge_minor) || 0,
     discount_minor: Number(ext.discount_minor) || 0,
     total_minor: Number(ext.total_minor) || 0,
+    notes: ext.notes || '',
     items: Array.isArray(ext.items) ? ext.items.map((it: any) => ({
       item_name: it.item_name || 'Item',
       quantity: Number(it.quantity) || 1,
@@ -292,6 +295,7 @@ async function saveConfirmedTransaction() {
         service_charge_minor: toMinorUnit(extraction.value.service_charge_minor),
         discount_minor: toMinorUnit(extraction.value.discount_minor),
         total_minor: toMinorUnit(extraction.value.total_minor),
+        notes: extraction.value.notes?.trim() || undefined,
         items: extraction.value.items.map((it: any) => ({
           ...it,
           quantity: toQuantity(it.quantity),
@@ -465,6 +469,16 @@ const categoryOptions = computed(() => {
                 required
               />
             </div>
+          </div>
+
+          <div class="mb-4">
+            <RdTextarea
+              id="ocr_notes"
+              v-model="extraction.notes"
+              label="Catatan Tambahan"
+              placeholder="Contoh: Voucher promo, uang kembalian, atau keterangan lain..."
+              :rows="2"
+            />
           </div>
 
           <p v-if="extraction.transaction_date" class="text-xs mb-4">

@@ -98,6 +98,16 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $this->assertSame(48500, (int) FinanceTransaction::firstOrFail()->amount_minor);
     }
 
+    public function test_manual_note_from_review_is_saved_on_the_transaction(): void
+    {
+        $scan = $this->scan();
+        $this->postJson('/t/uji/apps/pekan/receipt-scan/confirm', array_replace($this->payload($scan->id), ['notes' => 'Bayar pakai voucher 10rb']))
+            ->assertSuccessful();
+
+        TenantContext::set($this->tenant);
+        $this->assertSame('Bayar pakai voucher 10rb', FinanceTransaction::firstOrFail()->notes);
+    }
+
     public function test_invalid_date_and_other_tenant_scan_are_rejected(): void
     {
         $scan = $this->scan();

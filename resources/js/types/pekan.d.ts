@@ -121,6 +121,7 @@ export interface ReceiptExtraction {
   service_charge_minor: number;
   discount_minor: number;
   total_minor: number;
+  notes?: string;
   items: {
     item_name: string;
     quantity: number;
