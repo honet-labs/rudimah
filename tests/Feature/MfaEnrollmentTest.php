@@ -107,7 +107,8 @@ class MfaEnrollmentTest extends TestCase
 
         $this->actingAs($user)
             ->post('/mfa/setup', ['code' => $this->currentCode($secret)])
-            ->assertRedirect('/workspaces');
+            ->assertRedirect('/profile')
+            ->assertSessionHas('mfa_verified', true);
 
         $method = MfaMethod::where('user_id', $user->id)->firstOrFail();
         $this->assertSame('totp', $method->method_type);

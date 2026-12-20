@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onUnmounted } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import RdButton from '../../design-system/RdButton.vue';
 import RdInput from '../../design-system/RdInput.vue';
@@ -16,11 +16,21 @@ const props = defineProps<{
   secret: string;
   otpauthUri: string;
   methods?: MfaMethodItem[];
+  recoveryCodes?: string[];
+  recoveryCodesRemaining?: number;
   status?: string | null;
   error?: string | null;
 }>();
 
 const copied = ref(false);
+const copiedRecovery = ref(false);
+const deleteCode = ref('');
+const deleteError = ref('');
+const shownRecoveryCodes = ref<string[]>(props.recoveryCodes || []);
+
+onUnmounted(() => {
+  shownRecoveryCodes.value = [];
+});
 
 const form = useForm({
   code: '',
@@ -41,8 +51,29 @@ function submit() {
   });
 }
 
+async function copyRecoveryCodes() {
+  try {
+    await navigator.clipboard.writeText(shownRecoveryCodes.value.join('\n'));
+    copiedRecovery.value = true;
+  } catch {
+    copiedRecovery.value = false;
+  }
+}
+
 function removeMethod(id: string) {
-  router.delete(`/mfa/methods/${id}`, { preserveScroll: true });
+  if (!deleteCode.value.trim()) {
+    deleteError.value = 'Masukkan kode TOTP atau kode pemulihan untuk konfirmasi penghapusan.';
+    return;
+  }
+
+  deleteError.value = '';
+  router.delete(`/mfa/methods/${id}`, {
+    data: { code: deleteCode.value.trim() },
+    preserveScroll: true,
+    onError: () => {
+      deleteError.value = 'Kode konfirmasi tidak valid. Metode MFA tidak dihapus.';
+    },
+  });
 }
 </script>
 
@@ -115,9 +146,42 @@ function removeMethod(id: string) {
           </li>
         </ol>
 
+        <div v-if="shownRecoveryCodes.length" class="mt-6 rounded-md border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                Kode Pemulihan (ditampilkan sekali)
+              </p>
+              <p class="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                Setiap kode hanya berlaku satu kali. Simpan di tempat aman; kode tidak dapat ditampilkan ulang.
+              </p>
+            </div>
+            <RdButton type="button" variant="outline" size="sm" @click="copyRecoveryCodes">
+              {{ copiedRecovery ? 'Tersalin' : 'Salin Semua' }}
+            </RdButton>
+          </div>
+          <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1 font-mono text-xs text-amber-950 dark:text-amber-100">
+            <li v-for="code in shownRecoveryCodes" :key="code">{{ code }}</li>
+          </ul>
+        </div>
+
         <div v-if="methods && methods.length" class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4">
-          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Metode aktif</p>
-          <ul class="space-y-2 text-xs">
+          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Metode aktif</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Kode pemulihan tersisa: {{ recoveryCodesRemaining ?? 0 }}. Penghapusan metode wajib dikonfirmasi kode TOTP atau kode pemulihan.
+          </p>
+          <div v-if="deleteError" class="mt-2 p-2 text-xs rounded-md border border-red-300 bg-red-50 text-red-800">
+            {{ deleteError }}
+          </div>
+          <RdInput
+            id="delete-code"
+            v-model="deleteCode"
+            label="Kode konfirmasi"
+            placeholder="123456 atau ABCDE-12345"
+            hint="Dipakai sekali untuk setiap aksi hapus metode."
+            class="mt-2"
+          />
+          <ul class="mt-2 space-y-2 text-xs">
             <li
               v-for="method in methods"
               :key="method.id"

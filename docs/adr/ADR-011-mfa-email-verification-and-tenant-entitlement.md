@@ -23,4 +23,5 @@ Positif:
 
 Negatif:
 * Administrator lama tanpa TOTP akan dipaksa mendaftar pada login berikutnya; siapkan authenticator atau jalankan `admin:reset-password --reset-mfa`.
+* Tambahan (2026-12-20): enrollment digerbangi email terverifikasi, penggantian/penghapusan metode wajib step-up kode TOTP atau kode pemulihan, dan setiap enrollment menerbitkan 10 kode pemulihan sekali-pakai (`platform.mfa_recovery_codes`).
 * Registrasi tanpa SMTP berjalan dalam mode auto-verifikasi; aktifkan `MAIL_*` bila verifikasi wajib ditegakkan.

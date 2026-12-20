@@ -61,6 +61,8 @@ class ProfileController
                 'email' => $user->email,
                 'has_mfa' => (bool) $user->mfaMethods()->where('is_verified', true)->exists(),
             ],
+            'recoveryCodes' => (array) $request->session()->pull('recovery_codes', []),
+            'recoveryCodesRemaining' => $user->mfaRecoveryCodes()->whereNull('used_at')->count(),
             'tenant' => $tenant,
             'userTenants' => $userTenants,
             'chatSessions' => $chatSessions,

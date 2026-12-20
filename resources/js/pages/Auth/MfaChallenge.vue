@@ -60,7 +60,7 @@ function submit() {
         Verifikasi Multi-Faktor (MFA)
       </h2>
       <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-        Masukkan kode 6 digit dari aplikasi autentikator atau perangkat keamanan Anda
+        Masukkan kode 6 digit dari aplikasi autentikator, atau kode pemulihan sekali-pakai
       </p>
     </div>
 
@@ -77,8 +77,9 @@ function submit() {
             id="code"
             name="code"
             v-model="form.code"
-            label="Kode Autentikasi (6 Digit)"
-            placeholder="Contoh: 123456"
+            label="Kode Autentikasi atau Kode Pemulihan"
+            placeholder="123456 atau ABCDE-12345"
+            hint="Kode pemulihan hanya dapat dipakai satu kali dan hangus setelah digunakan."
             :error="form.errors.code"
             required
             class="text-center font-mono tracking-widest text-lg"
@@ -97,7 +98,7 @@ function submit() {
         </form>
 
         <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4 text-center text-xs text-slate-500">
-          Kehilangan akses autentikator? Hubungi administrator platform untuk mereset faktor MFA akun Anda.
+          Kehilangan akses autentikator dan kode pemulihan? Operator server dapat mereset lewat <span class="font-mono">php artisan admin:reset-password --reset-mfa</span>.
         </div>
       </div>
     </div>

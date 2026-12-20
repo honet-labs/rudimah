@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/mfa/verify', [MfaController::class, 'verify'])->middleware('throttle:login')->name('mfa.verify');
     Route::get('/mfa/setup', [MfaController::class, 'showSetup'])->name('mfa.setup');
     Route::post('/mfa/setup', [MfaController::class, 'confirmSetup'])->middleware('throttle:login')->name('mfa.setup.confirm');
+    Route::post('/mfa/recovery-codes', [MfaController::class, 'regenerateRecoveryCodes'])->middleware('throttle:login')->name('mfa.recovery-codes.regenerate');
     Route::delete('/mfa/methods/{id}', [MfaController::class, 'destroyMethod'])->name('mfa.methods.destroy');
 });
 

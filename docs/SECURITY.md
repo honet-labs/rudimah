@@ -59,6 +59,9 @@ Aset: kredensial, sessions, MFA seeds, tenant membership, receipt images, transa
   - WAHA: set header `X-Webhook-Secret` pada konfigurasi webhook (`webhooks[].customHeaders`), atau kirim secret yang sama pada query `?secret=` bila versi WAHA belum mendukung custom header.
   - Telegram: header `X-Telegram-Bot-Api-Secret-Token` diisi lewat parameter `secret_token` saat `setWebhook`.
 - MFA: peran `owner`/`admin` wajib mendaftarkan TOTP (`/mfa/setup`) sebelum mengakses ruang kerja; middleware `EnsureMfaVerified` menegakkan kebijakan ini.
+- Enrollment MFA hanya setelah email terverifikasi. Penggantian/penghapusan metode yang sudah aktif wajib melewati tantangan MFA (anti-bypass) dan konfirmasi kode TOTP atau kode pemulihan.
+- Kode pemulihan: 10 kode 10 karakter (5-5), disimpan sebagai hash bcrypt di `platform.mfa_recovery_codes`, hanya ditampilkan sekali, sekali-pakai, dan seluruh kode lama hangus saat pembuatan ulang. Menghapus metode MFA terakhir ikut menghapus seluruh kode pemulihan.
+- Rescue flow operator: `php artisan admin:reset-password --reset-mfa` menghapus seluruh faktor MFA akun (jalur terakhir bila autentikator dan kode pemulihan hilang).
 - Verifikasi email: registrasi baru wajib memverifikasi alamat email lewat tautan bertanda tangan (60 menit, route `verification.verify`) sebelum mengakses ruang kerja. Akun lama di-backfill sebagai terverifikasi agar tidak terkunci. Bila kanal email belum dikonfigurasi, registrasi menandai akun terverifikasi otomatis dan mencatat peringatan di log.
 - Kata sandi minimal 10 karakter dan wajib memuat huruf serta angka (`Illuminate\Validation\Rules\Password`).
 - Tidak ada DDL runtime di jalur aplikasi; seluruh perubahan skema lewat migrasi.

@@ -129,6 +129,60 @@ class MfaManager
     }
 
     /**
+     * Verifikasi kode pemulihan sekali-pakai; kode yang cocok langsung ditandai terpakai.
+     */
+    public function useRecoveryCode(User $user, string $providedCode): bool
+    {
+        $normalized = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', trim($providedCode)) ?? '');
+        if (strlen($normalized) !== 10) {
+            return false;
+        }
+
+        $codes = $user->mfaRecoveryCodes()->whereNull('used_at')->get();
+
+        foreach ($codes as $record) {
+            // Kode disimpan 10 karakter alfanumerik tanpa pemisah; hash memakai format yang sama.
+            if (Hash::check($normalized, $record->code_hash)) {
+                $record->update(['used_at' => now()]);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Buat ulang 10 kode pemulihan; kode lama otomatis tidak berlaku.
+     *
+     * @return array<int, string>
+     */
+    public function generateRecoveryCodes(User $user, int $count = 10): array
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $plainCodes = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            $raw = '';
+            for ($j = 0; $j < 10; $j++) {
+                $raw .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $plainCodes[] = substr($raw, 0, 5) . '-' . substr($raw, 5);
+        }
+
+        $user->mfaRecoveryCodes()->delete();
+
+        foreach ($plainCodes as $plain) {
+            $user->mfaRecoveryCodes()->create([
+                'id' => (string) Str::uuid(),
+                'code_hash' => Hash::make(str_replace('-', '', $plain)),
+            ]);
+        }
+
+        return $plainCodes;
+    }
+
+    /**
      * Verifikasi kode TOTP berbasis standar RFC 6238 dengan toleransi pergeseran waktu (drift).
      */
     public function verifyTotpCode(string $secret, string $code, int $window = 1): bool

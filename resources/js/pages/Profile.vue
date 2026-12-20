@@ -10,6 +10,7 @@ import RdSelect from '../design-system/RdSelect.vue';
 import RdBadge from '../design-system/RdBadge.vue';
 import RdThemeToggle from '../design-system/RdThemeToggle.vue';
 import RdAlert from '../design-system/RdAlert.vue';
+import RdModal from '../design-system/RdModal.vue';
 import type { User, Tenant } from '../types/core';
 
 interface TenantOption {
@@ -47,6 +48,8 @@ const props = withDefaults(
       telegram_username?: string;
       whatsapp_enabled?: boolean;
     };
+    recoveryCodes?: string[];
+    recoveryCodesRemaining?: number;
     status?: string;
     error?: string;
   }>(),
@@ -55,6 +58,8 @@ const props = withDefaults(
     chatSessions: () => [],
     activePairing: null,
     botInfo: () => ({}),
+    recoveryCodes: () => [],
+    recoveryCodesRemaining: 0,
   }
 );
 
@@ -102,6 +107,43 @@ function submitPairing() {
   pairingForm.post('/profile/chat-pairings', {
     preserveScroll: true,
   });
+}
+
+const showRecoveryModal = ref(false);
+const recoveryForm = useForm({ code: '' });
+const recoveryCopied = ref(false);
+const recoveryError = ref('');
+
+function openRecoveryModal() {
+  recoveryForm.reset();
+  recoveryForm.clearErrors();
+  recoveryError.value = '';
+  showRecoveryModal.value = true;
+}
+
+function submitRecoveryRegenerate() {
+  if (!recoveryForm.code.trim()) {
+    recoveryError.value = 'Masukkan kode TOTP 6 digit untuk membuat ulang kode pemulihan.';
+    return;
+  }
+
+  recoveryError.value = '';
+  recoveryForm.post('/mfa/recovery-codes', {
+    preserveScroll: true,
+    onSuccess: () => {
+      showRecoveryModal.value = false;
+      recoveryForm.reset();
+    },
+  });
+}
+
+async function copyRecoveryCodes() {
+  try {
+    await navigator.clipboard.writeText(props.recoveryCodes.join('\n'));
+    recoveryCopied.value = true;
+  } catch {
+    recoveryCopied.value = false;
+  }
 }
 
 const deletingSessionId = ref<string | null>(null);
@@ -358,27 +400,75 @@ function disconnectSession(sessionId: string) {
           <div class="p-3 border rounded-md flex items-center justify-between">
             <div>
               <p class="font-semibold text-slate-800 dark:text-slate-100">
-                Kunci Akses (Passkey / WebAuthn)
+                Kode Pemulihan Sekali-Pakai
               </p>
               <p class="text-slate-500">
-                Biometrik sidik jari atau kunci keamanan fisik
+                Jalan keluar mandiri bila aplikasi autentikator hilang
               </p>
             </div>
-            <RdBadge variant="neutral">
-              Tersedia
+            <RdBadge :variant="recoveryCodesRemaining > 0 ? 'success' : 'neutral'">
+              {{ recoveryCodesRemaining > 0 ? `${recoveryCodesRemaining} tersisa` : 'Belum Ada' }}
             </RdBadge>
           </div>
 
-          <div class="pt-2 flex gap-2">
-            <RdButton variant="outline" size="sm">
-              Atur Ulang Kredensial MFA
+          <div v-if="recoveryCodes.length" class="p-3 rounded-md border border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="font-semibold text-amber-900 dark:text-amber-200">Kode pemulihan baru (ditampilkan sekali)</p>
+                <p class="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                  Simpan sekarang. Setelah halaman ini ditutup, kode tidak dapat ditampilkan ulang.
+                </p>
+              </div>
+              <RdButton variant="outline" size="sm" @click="copyRecoveryCodes">
+                {{ recoveryCopied ? 'Tersalin' : 'Salin Semua' }}
+              </RdButton>
+            </div>
+            <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1 font-mono text-amber-950 dark:text-amber-100">
+              <li v-for="code in recoveryCodes" :key="code">{{ code }}</li>
+            </ul>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2">
+            <RdButton variant="outline" size="sm" @click="router.visit('/mfa/setup')">
+              {{ user.has_mfa ? 'Kelola Kredensial MFA' : 'Aktifkan MFA' }}
             </RdButton>
-            <RdButton variant="outline" size="sm">
-              Lihat Kode Pemulihan
+            <RdButton v-if="user.has_mfa" variant="outline" size="sm" @click="openRecoveryModal">
+              Buat Ulang Kode Pemulihan
             </RdButton>
           </div>
         </div>
       </RdCard>
+
+      <RdModal
+        v-model="showRecoveryModal"
+        title="Buat Ulang Kode Pemulihan"
+        description="Kode lama langsung hangus. Konfirmasi dengan kode TOTP yang sedang aktif."
+        max-width="sm"
+      >
+        <div class="space-y-3">
+          <div v-if="recoveryError || recoveryForm.errors.code" class="p-3 rounded-md border border-red-300 bg-red-50 text-xs text-red-800">
+            {{ recoveryError || recoveryForm.errors.code }}
+          </div>
+          <RdInput
+            id="recovery-code"
+            v-model="recoveryForm.code"
+            label="Kode TOTP (6 digit)"
+            placeholder="Contoh: 123456"
+            :error="recoveryForm.errors.code"
+            required
+          />
+        </div>
+        <template #footer>
+          <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 w-full">
+            <RdButton variant="outline" size="sm" class="w-full sm:w-auto" @click="showRecoveryModal = false">
+              Batal
+            </RdButton>
+            <RdButton variant="primary" size="sm" class="w-full sm:w-auto" :disabled="recoveryForm.processing" @click="submitRecoveryRegenerate">
+              {{ recoveryForm.processing ? 'Memproses...' : 'Buat Ulang Kode' }}
+            </RdButton>
+          </div>
+        </template>
+      </RdModal>
 
       <!-- Preferensi Tampilan Antarmuka -->
       <RdCard title="Preferensi Tampilan" description="Pilih tema tampilan antarmuka yang nyaman untuk mata Anda">

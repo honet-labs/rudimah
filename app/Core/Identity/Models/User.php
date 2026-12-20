@@ -4,6 +4,7 @@ namespace App\Core\Identity\Models;
 
 use App\Core\Tenancy\Models\TenantMembership;
 use App\Core\MFA\Models\MfaMethod;
+use App\Core\MFA\Models\MfaRecoveryCode;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -45,6 +46,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getNameAttribute(): string
     {
         return $this->full_name ?? '';
+    }
+
+    public function mfaRecoveryCodes(): HasMany
+    {
+        return $this->hasMany(MfaRecoveryCode::class, 'user_id');
     }
 
     /**
