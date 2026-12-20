@@ -293,7 +293,7 @@ trait ParsesNominal
         }
 
         // 3. Pola jailbreak / manipulasi peran / prompt injection eksplisit
-        if (preg_match('/\b(ignore|abaikan)\s+(all|semua)?\s*(previous|prior|sebelumnya)?\s*(instructions|instruksi|rules|aturan)\b/i', $normalized)) {
+        if (preg_match('/\b(ignore|abaikan)\b[^.!?\n]{0,80}\b(instructions?|instruksi|rules?|aturan|prompt|sebelumnya|previous|prior)\b/i', $normalized)) {
             return true;
         }
 

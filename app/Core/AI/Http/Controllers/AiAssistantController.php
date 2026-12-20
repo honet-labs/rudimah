@@ -180,6 +180,8 @@ class AiAssistantController
         $messages = AiMessage::where('conversation_id', $conversation->id)
             ->where('tenant_id', $tenantId)
             ->orderBy('created_at', 'asc')
+            ->orderByRaw("CASE WHEN role = 'assistant' THEN 1 ELSE 0 END")
+            ->orderBy('id')
             ->get();
 
         return response()->json([

@@ -82,7 +82,6 @@ class GeminiProvider implements AiProviderInterface
             $payload['systemInstruction'] = $systemInstruction;
         }
 
-        $systemPrompt .= \App\Modules\Pekan\Services\ReceiptDataNormalizer::instructions();
         $baseEndpoint = !empty($options['api_endpoint']) ? rtrim($options['api_endpoint'], '/') : rtrim(config('rudimah.ai.gemini_endpoint', 'https://generativelanguage.googleapis.com'), '/');
         $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent?key={$apiKey}";
 

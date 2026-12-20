@@ -214,6 +214,10 @@ class TenantAssistantService
         $pastMessages = AiMessage::where('conversation_id', $conversation->id)
             ->where('tenant_id', $tenantId)
             ->orderBy('created_at', 'desc')
+            // Timestamp berpresisi detik: buat urutan tetap sehingga balasan asisten selalu
+            // dibaca setelah pertanyaan pengguna pada detik yang sama.
+            ->orderByRaw("CASE WHEN role = 'assistant' THEN 0 ELSE 1 END")
+            ->orderByDesc('id')
             ->limit(10)
             ->get()
             ->reverse();
