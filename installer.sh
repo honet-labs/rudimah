@@ -210,6 +210,7 @@ fi
 # Generate password acak jika masih kosong
 if [ -z "${DB_PASS:-}" ]; then
     DB_PASS=$(openssl rand -hex 16 2>/dev/null || echo "SecretRudimahDbPass2026")
+    REDIS_PASS=$(openssl rand -hex 24 2>/dev/null || echo "SecretRudimahRedisPass2026")
 fi
 
 if [ -z "${ROOT_DB_PASS:-}" ]; then
@@ -299,6 +300,7 @@ QUEUE_CONNECTION=redis
 SESSION_DRIVER=file
 
 REDIS_HOST=redis
+REDIS_PASSWORD=$REDIS_PASS
 REDIS_PORT=6379
 
 AI_DEFAULT_PROVIDER=$AI_PROVIDER

@@ -37,6 +37,11 @@ class EmailVerificationController
     {
         $user = User::findOrFail($id);
 
+        // Tautan milik akun lain tidak boleh memverifikasi email saat sesi berbeda aktif.
+        if ($request->user()?->id !== $user->id && !$request->user()?->is_super_admin) {
+            abort(403, 'Tautan verifikasi ini bukan milik akun yang sedang masuk.');
+        }
+
         if (!hash_equals(sha1($user->getEmailForVerification()), $hash)) {
             abort(403, 'Tautan verifikasi tidak valid.');
         }

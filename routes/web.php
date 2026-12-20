@@ -121,9 +121,9 @@ Route::prefix('t/{tenantSlug}')->middleware(['auth', 'verified', EnsureMfaVerifi
     // Asisten Cerdas AI (Terisolasi per Tenant)
     Route::prefix('assistant')->name('assistant.')->group(function () {
         Route::get('/', [AiAssistantController::class, 'index'])->name('index');
-        Route::post('/conversations', [AiAssistantController::class, 'store'])->name('conversations.store');
+        Route::post('/conversations', [AiAssistantController::class, 'store'])->middleware('throttle:10,1')->name('conversations.store');
         Route::get('/conversations/{id}', [AiAssistantController::class, 'show'])->name('conversations.show');
-        Route::post('/conversations/{id}/messages', [AiAssistantController::class, 'sendMessage'])->name('messages.send');
+        Route::post('/conversations/{id}/messages', [AiAssistantController::class, 'sendMessage'])->middleware('throttle:30,1')->name('messages.send');
         Route::delete('/conversations/{id}', [AiAssistantController::class, 'destroy'])->name('conversations.destroy');
         Route::put('/settings', [AiAssistantController::class, 'updateSettings'])->name('settings.update');
     });
@@ -177,8 +177,8 @@ Route::prefix('t/{tenantSlug}')->middleware(['auth', 'verified', EnsureMfaVerifi
 
             // Pindai Struk
             Route::get('/receipt-scan', [ReceiptScanController::class, 'index'])->name('receiptscan.index');
-            Route::post('/receipt-scan/upload', [ReceiptScanController::class, 'upload'])->name('receiptscan.upload');
-            Route::post('/receipt-scan/confirm', [ReceiptScanController::class, 'confirm'])->name('receiptscan.confirm');
+            Route::post('/receipt-scan/upload', [ReceiptScanController::class, 'upload'])->middleware('throttle:10,1')->name('receiptscan.upload');
+            Route::post('/receipt-scan/confirm', [ReceiptScanController::class, 'confirm'])->middleware('throttle:20,1')->name('receiptscan.confirm');
 
             // Laporan & Pengaturan
             Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');

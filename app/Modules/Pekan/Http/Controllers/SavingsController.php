@@ -141,11 +141,17 @@ class SavingsController
             'existing_images' => 'nullable|string',
         ]);
 
+        // Hanya pertahankan gambar yang memang sudah terlampir pada catatan ini; URL kiriman klien
+        // tidak boleh menghapus berkas lain (path traversal / lampiran tenant lain).
         $existingImages = [];
         if ($request->filled('existing_images')) {
             $decoded = json_decode($request->input('existing_images'), true);
+            $ownUrls = is_array($saving->images) ? array_column($saving->images, 'url') : [];
             if (is_array($decoded)) {
-                $existingImages = $decoded;
+                $existingImages = array_values(array_filter(
+                    $decoded,
+                    fn ($img) => is_array($img) && in_array($img['url'] ?? null, $ownUrls, true)
+                ));
             }
         }
 

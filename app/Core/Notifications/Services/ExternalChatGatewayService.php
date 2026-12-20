@@ -36,7 +36,7 @@ class ExternalChatGatewayService
     }
 
     /**
-     * Buat kode hubung (pairing code) 6 digit sekali pakai (berlaku 15 menit).
+     * Buat kode hubung (pairing code) acak 16 karakter sekali pakai (berlaku 15 menit).
      */
     public function generatePairingCode(User $user, Tenant $tenant, string $channel = 'any'): ExternalChatPairing
     {
@@ -48,10 +48,14 @@ class ExternalChatGatewayService
             })
             ->delete();
 
-        // Buat kode 6 digit numerik unik berformat RD-XXXXXX
+        // Kode acak 16 karakter (login Str::random) — tidak dapat ditebak secara brute force.
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         do {
-            $digits = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-            $code = "RD-{$digits}";
+            $body = '';
+            for ($i = 0; $i < 16; $i++) {
+                $body .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $code = "RD-{$body}";
         } while (ExternalChatPairing::where('code', $code)->exists());
 
         return ExternalChatPairing::create([
@@ -91,10 +95,9 @@ class ExternalChatGatewayService
             return $this->handleUnauthenticatedMessage($channel, $channelUserId, $trimmedText, $senderName);
         }
 
-        // 3. Sesi ditemukan: Verifikasi apakah akun pengguna masih aktif
-        if (!$session->user || !$session->user->is_active) {
-            $session->delete();
-            return "[RUDIMAH] Akses Ditolak\n\nAkun Anda telah dinonaktifkan oleh administrator. Tautan chat ini otomatis dihentikan.";
+        // 3. Sesi ditemukan: Verifikasi ulang akun, keanggotaan ruang, status tenant, dan peran.
+        if ($denied = $this->validateSession($session)) {
+            return $denied;
         }
 
         // Perbarui stempel waktu interaksi terakhir
@@ -142,12 +145,16 @@ class ExternalChatGatewayService
     ): string {
         $channelLabel = $channel === 'whatsapp' ? 'WhatsApp' : 'Telegram';
 
-        // Normalisasi teks untuk deteksi kode pairing (contoh: "RD-123456" atau "123456" atau "rd 123456")
+        // Normalisasi teks untuk deteksi kode pairing (contoh: "RD-XXXXXXXX" atau "rd xxxxxxxx")
+        // Batasi tebakan kode pairing per pengirim chat (maks 5 gagal / 15 menit).
+        $throttleKey = "chat_pairing_fail:{$channel}:{$channelUserId}";
+        if ((int) \Illuminate\Support\Facades\Cache::get($throttleKey, 0) >= 5) {
+            return "[RUDIMAH] Terlalu banyak percobaan kode hubung yang salah. Tunggu 15 menit lalu buat kode baru di menu Profil.";
+        }
+
         $normalizedCode = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $text));
-        if (str_starts_with($normalizedCode, 'RD') && strlen($normalizedCode) === 8) {
+        if (str_starts_with($normalizedCode, 'RD') && strlen($normalizedCode) >= 8) {
             $searchCode = 'RD-' . substr($normalizedCode, 2);
-        } elseif (strlen($normalizedCode) === 6 && ctype_digit($normalizedCode)) {
-            $searchCode = "RD-{$normalizedCode}";
         } else {
             $searchCode = strtoupper(trim($text));
         }
@@ -158,7 +165,16 @@ class ExternalChatGatewayService
             ->where('expires_at', '>', now())
             ->first();
 
+        if (!$pairing || !$pairing->user || !$pairing->tenant) {
+            \Illuminate\Support\Facades\Cache::put($throttleKey, (int) \Illuminate\Support\Facades\Cache::get($throttleKey, 0) + 1, now()->addMinutes(15));
+        }
+
         if ($pairing && $pairing->user && $pairing->tenant) {
+            // Validasi keanggotaan aktif dan bukan viewer sebelum sesi chat dibuat.
+            if ($denied = $this->validateSessionAccess($pairing->user, $pairing->tenant, null)) {
+                return $denied;
+            }
+
             // Tandai kode pairing sudah digunakan
             $pairing->update(['used_at' => now()]);
 
@@ -198,7 +214,7 @@ class ExternalChatGatewayService
             . "1. Buka peramban dan login ke web RUDIMAH.\n"
             . "2. Buka menu Profil > Integrasi Chat (WhatsApp & Telegram).\n"
             . "3. Pilih Ruang Anda, lalu klik 'Buat Kode Hubung'.\n"
-            . "4. Balas obrolan ini dengan kode yang muncul (contoh: RD-123456) dalam waktu 15 menit.";
+            . "4. Balas obrolan ini dengan kode yang muncul (contoh: RD-ABCDEFGH) dalam waktu 15 menit.";
     }
 
     /**
@@ -207,6 +223,8 @@ class ExternalChatGatewayService
     protected function processAssistantMessage(ExternalChatSession $session, string $userMessageText): string
     {
         try {
+            // Peran viewer diblokir di validateSession(); guard tulis kedua ada di TenantAssistantService.
+
             // Ambil percakapan AI aktif untuk sesi ini, atau buat baru
             $conversation = null;
             if ($session->conversation_id) {
@@ -232,8 +250,62 @@ class ExternalChatGatewayService
                 'channel' => $session->channel,
             ]);
 
-            return "Maaf, terjadi kendala saat memproses permintaan Anda melalui Asisten AI: " . $e->getMessage();
+            return "Maaf, terjadi kendala saat memproses permintaan Anda melalui Asisten AI. Silakan coba lagi beberapa saat.";
         }
+    }
+
+    /**
+     * Validasi sesi chat: akun aktif, ruang aktif, keanggotaan masih aktif (fail-closed).
+     * Mengembalikan pesan penolakan (string) atau null jika sah.
+     */
+    protected function validateSession(ExternalChatSession $session): ?string
+    {
+        if ($denied = $this->validateSessionAccess($session->user, $session->tenant, $session)) {
+            return $denied;
+        }
+
+        $membership = \App\Core\Tenancy\Models\TenantMembership::where('tenant_id', $session->tenant_id)
+            ->where('user_id', $session->user_id)
+            ->where('status', 'active')
+            ->first();
+        // Peran dipakai guard tulis di TenantAssistantService.
+        $session->tenant->role = $membership?->role ?: 'admin';
+
+        return null;
+    }
+
+    /**
+     * Satu titik validasi: akun aktif, ruang aktif, keanggotaan aktif, dan bukan viewer.
+     * $session diisi bila pelanggaran sesi tetap harus memutus tautan chat.
+     */
+    protected function validateSessionAccess(?User $user, ?Tenant $tenant, ?ExternalChatSession $session): ?string
+    {
+        if (!$user || !$user->is_active) {
+            $session?->delete();
+            return "[RUDIMAH] Akses Ditolak\n\nAkun Anda telah dinonaktifkan oleh administrator. Tautan chat ini otomatis dihentikan.";
+        }
+
+        if (!$tenant || $tenant->status !== 'active') {
+            $session?->delete();
+            return "[RUDIMAH] Akses Ditolak\n\nRuang kerja ini sudah tidak aktif.";
+        }
+
+        $membership = \App\Core\Tenancy\Models\TenantMembership::where('tenant_id', $tenant->id)
+            ->where('user_id', $user->id)
+            ->where('status', 'active')
+            ->first();
+
+        if (!$membership && !$user->is_super_admin) {
+            $session?->delete();
+            return "[RUDIMAH] Akses Ditolak\n\nKeanggotaan Anda pada ruang ini sudah tidak aktif. Hubungkan ulang lewat menu Profil jika kondisi berubah.";
+        }
+
+        if (!$user->is_super_admin && $membership?->role === 'viewer') {
+            $session?->delete();
+            return "[RUDIMAH] Akses Ditolak\n\nPeran Viewer hanya dapat membaca data di web; chat ini tidak dapat mencatat atau mengubah data. Minta admin ruang untuk mengubah peran Anda.";
+        }
+
+        return null;
     }
 
     /**
@@ -259,9 +331,8 @@ class ExternalChatGatewayService
             return $this->handleUnauthenticatedMessage($channel, $channelUserId, '', $senderName);
         }
 
-        if (!$session->user || !$session->user->is_active) {
-            $session->delete();
-            return "[RUDIMAH] Akses Ditolak\n\nAkun Anda telah dinonaktifkan oleh administrator.";
+        if ($denied = $this->validateSession($session)) {
+            return $denied;
         }
 
         $session->update(['last_interaction_at' => now()]);
@@ -297,7 +368,7 @@ class ExternalChatGatewayService
             ]);
         } catch (\Throwable $e) {
             Log::error("[ExternalChatGateway] Gagal OCR dari {$channel}: " . $e->getMessage());
-            return "Maaf, pemindaian struk gagal: " . $e->getMessage() . "\n\nPastikan foto struk terlihat jelas, tidak buram, dan teks kuitansi terbaca.";
+            return "Maaf, pemindaian struk gagal diproses.\n\nPastikan foto struk terlihat jelas, tidak buram, dan teks kuitansi terbaca, lalu coba lagi.";
         }
 
         if (!is_array($extracted) || empty($extracted)) {
@@ -307,6 +378,9 @@ class ExternalChatGatewayService
         // 3. Catat transaksi pengeluaran ke buku kas ruang kerja
         try {
             $totalMinor = (int) ($extracted['total_minor'] ?? 0);
+            if ($totalMinor < 1 || $totalMinor > 1_000_000_000_000) {
+                return "Maaf, total belanja pada foto struk tidak valid atau tidak terbaca (Rp {$totalMinor}). Silakan pindai ulang foto struk yang lebih jelas.";
+            }
             $merchantName = $extracted['merchant_name'] ?? 'Toko';
             $date = !empty($extracted['transaction_date']) ? $extracted['transaction_date'] : now()->toDateString();
             $receiptNo = $extracted['receipt_number'] ?? null;

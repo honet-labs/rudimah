@@ -288,13 +288,12 @@ class TenantAssistantService
             ]);
         } catch (\Throwable $e) {
             Log::error("[TenantAssistantService] Gagal memproses respon AI ({$activeProvider}): " . $e->getMessage());
-            $replyContent = "Terjadi kendala saat menghubungi layanan AI ({$activeProvider}): " . $e->getMessage();
+            $replyContent = "Terjadi kendala saat menghubungi layanan AI. Silakan coba lagi beberapa saat.";
             $tokensUsed = 0;
             $meta = [
                 'error' => true,
                 'provider' => $activeProvider,
                 'model' => $activeModel,
-                'error_detail' => $e->getMessage(),
             ];
         }
 
@@ -326,6 +325,12 @@ class TenantAssistantService
         $isCorrectionIntent = (bool) preg_match('/\b(salah|rubah|ubah|ralat|koreksi|ganti|edit|revisi|bukan\b.*?\btapi|ko\s+tanggal|kok\s+tanggal|masih\s+tanggal)\b/i', $userMessageTrimmed);
         $isDeleteIntent = (bool) preg_match('/\b(hapus|batalkan|delete)\s+(transaksi|mutasi|catatan)\b/i', $userMessageTrimmed);
         $isExplicitCreate = (bool) preg_match('/\b(catat|catet|nyatet|tambah|masuk(?:in|kan)?|simpan|input|buatkan|tadi\s+(?:makan|beli|minum|jajan|belanja)|beli|makan|bayar)\b/i', $userMessageTrimmed);
+
+        // Peran viewer bersifat baca-saja di seluruh kanal (termasuk chat WhatsApp/Telegram).
+        $viewerBlocked = TenantContext::get()?->role === 'viewer' && !auth()->user()?->is_super_admin;
+        if ($viewerBlocked) {
+            $parsedActions = [];
+        }
 
         $detectedUnitPriceInfo = null;
         if (!empty($parsedActions)) {
@@ -701,6 +706,9 @@ class TenantAssistantService
         // 6b. Deteksi dan Eksekusi Tindakan Tagihan & Pengingat (Reminder Actions)
         $recordedReminders = [];
         [$parsedReminderActions, $cleanedFromReminder] = $this->extractReminderActions($replyContent, $userMessageText);
+        if ($viewerBlocked) {
+            $parsedReminderActions = [];
+        }
 
         if (!empty($parsedReminderActions)) {
             foreach ($parsedReminderActions as $remAction) {
@@ -860,6 +868,9 @@ class TenantAssistantService
         // 6c. Deteksi dan Eksekusi Tindakan Tabungan (Savings Actions)
         $recordedSavings = [];
         [$parsedSavingsActions, $cleanedFromSavings] = $this->extractSavingsActions($replyContent, $userMessageText);
+        if ($viewerBlocked) {
+            $parsedSavingsActions = [];
+        }
 
         if (!empty($parsedSavingsActions)) {
             foreach ($parsedSavingsActions as $savAction) {

@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/workspaces');
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
+            // Sesi perangkat lain gugur saat kata sandi berubah (hash kata sandi di sesi).
+            \Illuminate\Session\Middleware\AuthenticateSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

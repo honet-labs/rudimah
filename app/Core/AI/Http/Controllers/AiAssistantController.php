@@ -331,9 +331,13 @@ class AiAssistantController
             'temperature' => 'nullable|numeric|min:0|max:1',
         ]);
 
-        $setting = TenantAiSetting::firstOrNew(['tenant_id' => $tenant->id]);
-
         $reset = !empty($validated['reset_to_platform']) || empty($validated['is_custom']);
+
+        if (!$reset && !empty($validated['api_endpoint'])) {
+            PlatformAiService::assertSafeCustomEndpoint($validated['api_endpoint']);
+        }
+
+        $setting = TenantAiSetting::firstOrNew(['tenant_id' => $tenant->id]);
 
         if ($reset) {
             // Hapus kustomisasi ruang kerja agar 100% otomatis mewarisi Administrasi Sistem

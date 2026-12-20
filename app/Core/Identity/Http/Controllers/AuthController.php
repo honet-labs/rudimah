@@ -137,6 +137,7 @@ class AuthController
         });
 
         Auth::login($user);
+        $request->session()->regenerate();
         $request->session()->put('mfa_verified', true);
 
         if (!$mailConfigured) {

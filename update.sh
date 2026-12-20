@@ -53,6 +53,13 @@ DB_ROOT_PASS=$(grep -E '^DB_ROOT_PASSWORD=' .env | cut -d '=' -f2- | tr -d '\r"'
 DB_PLATFORM_NAME=$(grep -E '^DB_PLATFORM_DATABASE=' .env | cut -d '=' -f2- | tr -d '\r"' || echo "rudimah_platform")
 DB_PEKAN_NAME=$(grep -E '^DB_PEKAN_DATABASE=' .env | cut -d '=' -f2- | tr -d '\r"' || echo "rudimah_pekan")
 
+# Pastikan Redis memiliki kata sandi (mencegah akses tanpa auth di jaringan Docker)
+if ! grep -qE '^REDIS_PASSWORD=.+' .env 2>/dev/null || grep -qE '^REDIS_PASSWORD=(null)?\r?$' .env 2>/dev/null; then
+    REDIS_NEW_PASS=$(openssl rand -hex 24 2>/dev/null || head -c 24 /dev/urandom | base64)
+    sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=${REDIS_NEW_PASS}|" .env 2>/dev/null || echo "REDIS_PASSWORD=${REDIS_NEW_PASS}" >> .env
+    echo "[*] REDIS_PASSWORD dibuat otomatis di .env"
+fi
+
 # Pastikan AUTH_MODEL tidak menduplikasi konfigurasi internal
 sed -i '/^AUTH_MODEL=/d' .env 2>/dev/null || true
 
@@ -97,8 +104,6 @@ if command -v docker >/dev/null 2>&1; then
         ALTER USER '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASS}';
         CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
         ALTER USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
-        GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'%';
-        GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'localhost';
         GRANT ALL PRIVILEGES ON \`${DB_PLATFORM_NAME}\`.* TO '${DB_USER}'@'%';
         GRANT ALL PRIVILEGES ON \`${DB_PLATFORM_NAME}\`.* TO '${DB_USER}'@'localhost';
         GRANT ALL PRIVILEGES ON \`${DB_PEKAN_NAME}\`.* TO '${DB_USER}'@'%';
@@ -153,8 +158,6 @@ if command -v docker >/dev/null 2>&1; then
             ALTER USER '${DB_USER}'@'%' IDENTIFIED BY '${DB_PASS}';
             CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
             ALTER USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
-            GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'%';
-            GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'localhost';
             GRANT ALL PRIVILEGES ON \`${DB_PLATFORM_NAME}\`.* TO '${DB_USER}'@'%';
             GRANT ALL PRIVILEGES ON \`${DB_PLATFORM_NAME}\`.* TO '${DB_USER}'@'localhost';
             GRANT ALL PRIVILEGES ON \`${DB_PEKAN_NAME}\`.* TO '${DB_USER}'@'%';
@@ -239,7 +242,7 @@ if command -v docker >/dev/null 2>&1; then
     docker compose exec -T app php artisan storage:link --force 2>/dev/null || true
     docker compose exec -T app php artisan optimize:clear 2>/dev/null || true
     docker compose exec -T app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
-    docker compose exec -T app chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
+    docker compose exec -T app chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 fi
 
 # 9. Uji Kesehatan Sistem

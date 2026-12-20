@@ -18,12 +18,9 @@ class AttachmentController
         $tenantId = TenantContext::id();
         abort_unless($tenantId, 403);
 
+        // Hanya folder ruang aktif; fallback public/uploads lama dibuang karena tidak
+        // terikat tenant (bisa membocorkan lampiran lintas ruang).
         $path = storage_path("app/private/tenants/{$tenantId}/uploads/{$folder}/{$filename}");
-
-        // Berkas lama dapat tersimpan di public/uploads/{folder}; tetap disajikan lewat rute privat.
-        if (!is_file($path)) {
-            $path = public_path("uploads/{$folder}/{$filename}");
-        }
 
         abort_unless(is_file($path), 404);
 

@@ -69,7 +69,7 @@ class ReceiptWorkflowRegressionTest extends TestCase
     private function scan(?string $tenantId = null): FinanceReceiptScan
     {
         return FinanceReceiptScan::create(['id' => (string) Str::uuid(), 'tenant_id' => $tenantId ?? $this->tenant->id,
-            'status' => 'pending_review', 'original_filename' => 'struk.jpg', 'mime_type' => 'image/jpeg',
+            'created_by' => auth()->id(), 'status' => 'pending_review', 'original_filename' => 'struk.jpg', 'mime_type' => 'image/jpeg',
             'images' => [['id' => 'proof', 'name' => 'struk.jpg', 'url' => '/uploads/receipts/proof.jpg']]]);
     }
 
@@ -117,6 +117,23 @@ class ReceiptWorkflowRegressionTest extends TestCase
         $other = $this->scan((string) Str::uuid());
         $this->postJson('/t/uji/apps/pekan/receipt-scan/confirm', $this->payload($other->id))->assertNotFound();
         $this->assertSame(0, DB::connection('pekan')->table('finance_transactions')->count());
+    }
+
+    public function test_draft_from_another_user_cannot_be_confirmed_nor_opened(): void
+    {
+        $scan = $this->scan();
+        $other = User::create(['id' => (string) Str::uuid(), 'full_name' => 'Penyusup',
+            'email' => 'penyusup@example.test', 'password' => 'test-password', 'is_active' => true]);
+        TenantMembership::create(['id' => (string) Str::uuid(), 'tenant_id' => $this->tenant->id,
+            'user_id' => $other->id, 'status' => 'active', 'role' => 'owner']);
+
+        $this->actingAs($other)
+            ->postJson('/t/uji/apps/pekan/receipt-scan/confirm', $this->payload($scan->id))
+            ->assertUnprocessable()->assertJsonValidationErrors('scan_id');
+
+        TenantContext::set($this->tenant);
+        $this->assertSame(0, DB::connection('pekan')->table('finance_transactions')->count());
+        $this->assertSame('pending_review', $scan->fresh()->status);
     }
 
     public function test_assistant_context_finds_old_transactions_from_plain_question_and_lists_account_balances(): void

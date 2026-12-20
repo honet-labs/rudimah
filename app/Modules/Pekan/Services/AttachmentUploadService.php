@@ -82,7 +82,15 @@ class AttachmentUploadService
             return;
         }
 
+        // Segmen URL tidak boleh berisi '..' atau karakter path: cegah hapus berkas di luar folder lampiran.
+        $safeSegment = fn (string $segment): bool => (bool) preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $segment)
+            && !str_contains($segment, '..');
+        $folders = ['transactions', 'reminders', 'savings', 'receipts', 'attachments'];
+
         if (preg_match('#^/uploads/([^/]+)/([^/]+)$#', $url, $matches)) {
+            if (!in_array($matches[1], $folders, true) || !$safeSegment($matches[2])) {
+                return;
+            }
             $legacyPath = public_path("uploads/{$matches[1]}/{$matches[2]}");
             if (is_file($legacyPath)) {
                 @unlink($legacyPath);
@@ -90,7 +98,8 @@ class AttachmentUploadService
             return;
         }
 
-        if (!preg_match('#^/t/[^/]+/files/([^/]+)/([^/]+)$#', $url, $matches)) {
+        if (!preg_match('#^/t/[^/]+/files/([^/]+)/([^/]+)$#', $url, $matches)
+            || !in_array($matches[1], $folders, true) || !$safeSegment($matches[2])) {
             return;
         }
 

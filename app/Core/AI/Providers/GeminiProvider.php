@@ -83,10 +83,13 @@ class GeminiProvider implements AiProviderInterface
         }
 
         $baseEndpoint = !empty($options['api_endpoint']) ? rtrim($options['api_endpoint'], '/') : rtrim(config('rudimah.ai.gemini_endpoint', 'https://generativelanguage.googleapis.com'), '/');
-        $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent";
 
         try {
-            $response = Http::timeout(45)->post($endpoint, $payload);
+            // Kunci lewat header; query string bocor ke log akses/exception.
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->timeout(45)
+                ->post($endpoint, $payload);
         } catch (\Throwable $e) {
             Log::error('Gemini API exception', ['error' => $e->getMessage()]);
             throw new \RuntimeException('Gagal menghubungi Google Gemini API: ' . $e->getMessage());
@@ -169,10 +172,10 @@ Format JSON wajib:
 }";
 
         $baseEndpoint = !empty($options['api_endpoint']) ? rtrim($options['api_endpoint'], '/') : rtrim(config('rudimah.ai.gemini_endpoint', 'https://generativelanguage.googleapis.com'), '/');
-        $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent?key={$apiKey}";
+        $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent";
 
         try {
-            $response = Http::timeout(80)->retry(2, 500, static fn ($error) =>
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])->timeout(80)->retry(2, 500, static fn ($error) =>
                 $error instanceof \Illuminate\Http\Client\ConnectionException ||
                 ($error instanceof \Illuminate\Http\Client\RequestException && in_array($error->response->status(), [429, 502, 503, 504])), throw: false)->post($endpoint, [
                 'contents' => [

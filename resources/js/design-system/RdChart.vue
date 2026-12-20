@@ -101,8 +101,12 @@ function getSanitizedOption(rawOption: Record<string, any>, isDark: boolean): Re
   if (!opt.tooltip) {
     opt.tooltip = { trigger: 'axis' };
   }
+  // renderMode richText menggambar tooltip di canvas; formatter HTML dari AI tidak dieksekusi.
+  delete opt.tooltip.formatter;
+
   opt.tooltip = {
     ...opt.tooltip,
+    renderMode: 'richText',
     backgroundColor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
     borderColor: isDark ? '#334155' : '#e2e8f0',
     borderWidth: 1,

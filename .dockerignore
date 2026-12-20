@@ -4,6 +4,7 @@ node_modules
 vendor
 public/build
 storage/*.key
+backups
 .env
 .env.backup
 .phpunit.result.cache

@@ -17,7 +17,11 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Buat User Administrator
         $adminEmail = env('INITIAL_ADMIN_EMAIL', 'admin@rudimah.id');
-        $adminPassword = env('INITIAL_ADMIN_PASSWORD', 'AdminRUDIMAH2026!');
+        $adminPassword = env('INITIAL_ADMIN_PASSWORD');
+        if (empty($adminPassword)) {
+            $adminPassword = Str::random(24);
+            $this->command?->warn('INITIAL_ADMIN_PASSWORD kosong; kata sandi admin acak: ' . $adminPassword);
+        }
         $adminId = (string) Str::uuid();
 
         $admin = User::firstOrNew(['email' => $adminEmail]);

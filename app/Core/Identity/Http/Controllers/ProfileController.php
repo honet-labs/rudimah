@@ -111,6 +111,7 @@ class ProfileController
         }
 
         $user->password = $validated['password'];
+        $user->setRememberToken(\Illuminate\Support\Str::random(60));
         $user->save();
 
         return back()->with('status', 'Kata sandi Anda berhasil diperbarui.');

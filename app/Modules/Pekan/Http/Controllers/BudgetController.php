@@ -116,6 +116,10 @@ class BudgetController
             'notes' => 'nullable|string|max:500',
         ]);
 
+        if (!FinanceCategory::whereKey($validated['category_id'])->exists()) {
+            return back()->withErrors(['category_id' => 'Kategori tidak ditemukan pada ruang ini.'])->withInput();
+        }
+
         $budget = new FinanceBudget();
         $budget->id = (string) Str::uuid();
         $budget->tenant_id = $tenant->id;
@@ -181,6 +185,10 @@ class BudgetController
             'status' => 'nullable|in:active,archived',
             'notes' => 'nullable|string|max:500',
         ]);
+
+        if (!FinanceCategory::whereKey($validated['category_id'])->exists()) {
+            return back()->withErrors(['category_id' => 'Kategori tidak ditemukan pada ruang ini.'])->withInput();
+        }
 
         $budget->update([
             'name' => $validated['name'],

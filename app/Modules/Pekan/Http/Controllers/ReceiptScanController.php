@@ -78,7 +78,8 @@ class ReceiptScanController
         $initialScanId = $request->query('scan_id');
         if (is_string($initialScanId) && $initialScanId !== '') {
             $scan = FinanceReceiptScan::whereKey($initialScanId)->first();
-            if ($scan && $scan->status === 'pending_review' && is_array($scan->extracted_json)) {
+            $isOwner = $scan && ($scan->created_by === $user?->id || $user?->is_super_admin);
+            if ($isOwner && $scan->status === 'pending_review' && is_array($scan->extracted_json)) {
                 $extracted = $scan->extracted_json;
                 $images = is_array($scan->images) ? $scan->images : ($extracted['_receipt_images'] ?? []);
                 $initialScan = [
@@ -172,6 +173,9 @@ class ReceiptScanController
     private function persistConfirmation(Request $request, array $validated, ?string $tenantSlug): JsonResponse|RedirectResponse
     {
         $scan = FinanceReceiptScan::whereKey($validated['scan_id'])->lockForUpdate()->firstOrFail();
+        if ($scan->created_by !== $request->user()?->id && !$request->user()?->is_super_admin) {
+            throw ValidationException::withMessages(['scan_id' => 'Draf struk ini bukan milik Anda.']);
+        }
         if ($scan->status !== 'pending_review') {
             throw ValidationException::withMessages(['scan_id' => 'Struk sudah disimpan atau tidak siap diverifikasi.']);
         }

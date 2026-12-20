@@ -134,6 +134,41 @@ class PlatformAiService
     }
 
     /**
+     * Tolak endpoint kustom yang menargetkan layanan internal server (SSRF).
+     * Jaringan Docker privat tetap diizinkan untuk agen internal yang memang di-host sendiri.
+     */
+    public static function assertSafeCustomEndpoint(?string $endpoint): void
+    {
+        $endpoint = trim((string) $endpoint);
+        if ($endpoint === '') {
+            return;
+        }
+
+        $parts = parse_url($endpoint);
+        if (!$parts || empty($parts['host']) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'api_endpoint' => 'Endpoint AI harus berupa URL http/https yang valid.',
+            ]);
+        }
+
+        $host = strtolower(trim($parts['host'], '[]'));
+        $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (@gethostbynamel($host) ?: []);
+        if ($ips === []) {
+            return;
+        }
+
+        foreach ($ips as $ip) {
+            $loopback = $ip === '::1' || str_starts_with($ip, '127.');
+            $linkLocal = str_starts_with($ip, '169.254.') || str_starts_with(strtolower($ip), 'fe80:');
+            if ($loopback || $linkLocal || $ip === '0.0.0.0' || $ip === '::') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'api_endpoint' => 'Endpoint AI tidak boleh mengarah ke layanan internal server ini.',
+                ]);
+            }
+        }
+    }
+
+    /**
      * Simpan konfigurasi pengaturan AI platform dari Administrator Control Panel.
      */
     public static function saveSettings(array $data): void

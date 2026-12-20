@@ -8,12 +8,14 @@ if [ -z "${BASH_VERSION:-}" ]; then
 fi
 
 set -e
+umask 077
 
 BACKUP_DIR="./backups"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 BACKUP_PATH="$BACKUP_DIR/rudimah_backup_$TIMESTAMP"
 
 mkdir -p "$BACKUP_PATH"
+chmod 700 "$BACKUP_DIR" "$BACKUP_PATH" 2>/dev/null || true
 
 echo "=================================================================="
 echo "          PENCADANGAN BASIS DATA & BERKAS RUDIMAH                "
@@ -49,6 +51,7 @@ fi
 echo "[*] Mencadangkan manifes konfigurasi dan kunci..."
 if [ -f ".env" ]; then
     cp .env "$BACKUP_PATH/env_manifest.backup"
+    chmod 600 "$BACKUP_PATH/env_manifest.backup" 2>/dev/null || true
 fi
 
 # 3. Kompresi & Pembuatan Checksum

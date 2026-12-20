@@ -2,6 +2,7 @@
 /public/build
 /public/hot
 /storage/*.key
+/backups
 /storage/logs/*
 /storage/framework/*
 /storage/app/private/*

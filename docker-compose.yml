@@ -115,12 +115,16 @@ services:
     image: redis:7-alpine
     container_name: rudimah_redis
     restart: unless-stopped
-    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    # Wajibkan kata sandi Redis (REDIS_PASSWORD di .env). Bila kosong, Redis tetap tanpa auth
+    # agar instalasi lama tidak langsung rusak; isi REDIS_PASSWORD di produksi.
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    command: ["sh", "-c", "exec redis-server /usr/local/etc/redis/redis.conf --requirepass \"$${REDIS_PASSWORD}\""]
     volumes:
       - redis_data:/data
       - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning $${REDIS_PASSWORD:+-a \"$${REDIS_PASSWORD}\"} ping | grep -q PONG"]
       interval: 5s
       timeout: 5s
       retries: 5

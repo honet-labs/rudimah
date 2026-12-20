@@ -148,6 +148,9 @@ class TransactionService
             }
 
             $resolvedCategoryId = $data['category_id'] ?? null;
+            if ($resolvedCategoryId && !FinanceCategory::where('tenant_id', $tenantId)->whereKey($resolvedCategoryId)->exists()) {
+                $resolvedCategoryId = null;
+            }
             if (!$resolvedCategoryId && !empty($data['category'])) {
                 $resolvedCategoryId = $this->resolveCategoryId(
                     $tenantId,
@@ -162,7 +165,7 @@ class TransactionService
             $newAccount = $targetAccountId ? (FinanceAccount::find($targetAccountId) ?: $account) : $account;
 
             $updatePayload = [
-                'account_id' => $targetAccountId ?: $transaction->account_id,
+                'account_id' => $newAccount?->id ?: $transaction->account_id,
                 'category_id' => $resolvedCategoryId ?? $transaction->category_id,
                 'type' => $data['type'] ?? $transaction->type,
                 'amount_minor' => (int) ($data['amount_minor'] ?? $transaction->amount_minor),
