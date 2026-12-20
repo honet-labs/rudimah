@@ -26,12 +26,7 @@ interface AiProviderDetail {
 interface AiSettingsProp {
   active_provider: string;
   is_enabled: boolean;
-  providers: {
-    gemini: AiProviderDetail;
-    openai: AiProviderDetail;
-    claude: AiProviderDetail;
-    '9router': AiProviderDetail;
-  };
+  providers: Record<'gemini' | 'openai' | 'claude' | '9router' | 'hermes' | 'openclaw', AiProviderDetail>;
 }
 
 const props = defineProps<{
@@ -42,12 +37,139 @@ const props = defineProps<{
   aiSettings?: AiSettingsProp;
 }>();
 
+type ProviderCode = 'gemini' | 'openai' | 'claude' | '9router' | 'hermes' | 'openclaw';
+
+interface AiProviderTab {
+  code: ProviderCode;
+  tab: string;
+  optionLabel: string;
+  title: string;
+  description: string;
+  endpointLabel: string;
+  endpointPlaceholder: string;
+  endpointHint: string;
+  keyLabel: string;
+  keyPlaceholder: string;
+  keyHint: string;
+  modelLabel: string;
+  modelPlaceholder: string;
+  modelHint: string;
+  requiresKey: boolean;
+}
+
+const providerTabs: AiProviderTab[] = [
+  {
+    code: 'gemini',
+    tab: 'Google Gemini',
+    optionLabel: 'Google Gemini (Direkomendasikan)',
+    title: 'Pengaturan Google Gemini',
+    description: 'Integrasi resmi model Gemini Flash & Gemini Pro dari Google AI Studio',
+    endpointLabel: 'URL Endpoint API Google Gemini',
+    endpointPlaceholder: 'https://generativelanguage.googleapis.com',
+    endpointHint: 'Endpoint REST API resmi Google Gemini atau reverse proxy',
+    keyLabel: 'API Key Google Gemini',
+    keyPlaceholder: 'Contoh: AIzaSy...',
+    keyHint: 'Dapatkan token otentikasi dari Google AI Studio (aistudio.google.com)',
+    modelLabel: 'Model Default Gemini',
+    modelPlaceholder: 'gemini-1.5-flash',
+    modelHint: 'Nama model Gemini (contoh: gemini-1.5-flash, gemini-1.5-pro)',
+    requiresKey: true,
+  },
+  {
+    code: 'openai',
+    tab: 'OpenAI ChatGPT',
+    optionLabel: 'OpenAI ChatGPT (GPT-4o / GPT-4o-mini)',
+    title: 'Pengaturan OpenAI ChatGPT',
+    description: 'Integrasi model OpenAI GPT-4o, GPT-4o-mini, atau gateway kompatibel',
+    endpointLabel: 'URL Endpoint API OpenAI',
+    endpointPlaceholder: 'https://api.openai.com/v1',
+    endpointHint: 'Endpoint REST API OpenAI v1 atau proxy gateway yang kompatibel',
+    keyLabel: 'API Key / Token OpenAI',
+    keyPlaceholder: 'Contoh: sk-proj-...',
+    keyHint: 'Dapatkan API key dari platform.openai.com/api-keys',
+    modelLabel: 'Model Default OpenAI',
+    modelPlaceholder: 'gpt-4o-mini',
+    modelHint: 'Nama model OpenAI (contoh: gpt-4o-mini, gpt-4o, gpt-3.5-turbo)',
+    requiresKey: true,
+  },
+  {
+    code: 'claude',
+    tab: 'Anthropic Claude',
+    optionLabel: 'Anthropic Claude (Claude 3.5 Sonnet / Haiku)',
+    title: 'Pengaturan Anthropic Claude',
+    description: 'Integrasi model Claude 3.5 Sonnet, Claude 3 Opus, dan Claude 3.5 Haiku',
+    endpointLabel: 'URL Endpoint API Claude',
+    endpointPlaceholder: 'https://api.anthropic.com/v1',
+    endpointHint: 'Endpoint REST API Anthropic Claude v1',
+    keyLabel: 'API Key / Token Anthropic',
+    keyPlaceholder: 'Contoh: sk-ant-api03-...',
+    keyHint: 'Dapatkan token otentikasi dari console.anthropic.com',
+    modelLabel: 'Model Default Claude',
+    modelPlaceholder: 'claude-3-5-sonnet-20241022',
+    modelHint: 'Nama model Claude (contoh: claude-3-5-sonnet-20241022, claude-3-5-haiku-20241022)',
+    requiresKey: true,
+  },
+  {
+    code: '9router',
+    tab: '9Router AI Gateway',
+    optionLabel: '9Router AI Gateway (Multi-Model Gateway)',
+    title: 'Pengaturan 9Router AI Gateway',
+    description: 'Integrasi gateway terpadu multi-penyedia AI dengan protokol kompatibel OpenAI',
+    endpointLabel: 'URL Endpoint API 9Router Gateway',
+    endpointPlaceholder: 'https://api.9router.com/v1',
+    endpointHint: 'Endpoint REST API server 9Router Gateway (misal: https://api.9router.com/v1 atau server mandiri)',
+    keyLabel: 'Token Akses / API Key 9Router',
+    keyPlaceholder: 'Masukkan token akses 9Router',
+    keyHint: 'Dapatkan token otentikasi dari panel 9Router',
+    modelLabel: 'Model Default 9Router',
+    modelPlaceholder: 'gpt-4o-mini',
+    modelHint: 'Nama model tujuan di 9Router. Untuk pemindaian struk (OCR), pastikan memilih model yang mendukung vision (contoh: gpt-4o-mini, gpt-4o, gemini-1.5-flash, claude-3-5-sonnet)',
+    requiresKey: true,
+  },
+  {
+    code: 'hermes',
+    tab: 'Hermes Agent',
+    optionLabel: 'Hermes Agent (Nous Hermes 3 via Ollama/vLLM)',
+    title: 'Pengaturan Hermes Agent',
+    description: 'Model penalaran mandiri melalui endpoint kompatibel OpenAI (Ollama/vLLM). Belum mendukung pemindaian struk (OCR).',
+    endpointLabel: 'URL Endpoint API Hermes',
+    endpointPlaceholder: 'http://localhost:11434/v1',
+    endpointHint: 'Endpoint REST API Ollama, vLLM, atau server Hermes yang kompatibel OpenAI',
+    keyLabel: 'API Key / Token Hermes (opsional)',
+    keyPlaceholder: 'Kosongkan jika server lokal tanpa otentikasi',
+    keyHint: 'Opsional untuk server mandiri; isi bila endpoint memerlukan Bearer token',
+    modelLabel: 'Model Default Hermes',
+    modelPlaceholder: 'hermes-3-llama-3.1-8b',
+    modelHint: 'Nama model di server (contoh: hermes-3-llama-3.1-8b, hermes3:8b)',
+    requiresKey: false,
+  },
+  {
+    code: 'openclaw',
+    tab: 'OpenClaw Agent',
+    optionLabel: 'OpenClaw Agent (Otomasi Tugas)',
+    title: 'Pengaturan OpenClaw Agent',
+    description: 'Agen otomasi tugas melalui endpoint kompatibel OpenAI. Belum mendukung ekstraksi gambar struk.',
+    endpointLabel: 'URL Endpoint API OpenClaw',
+    endpointPlaceholder: 'http://localhost:8080/v1',
+    endpointHint: 'Endpoint REST API server OpenClaw yang kompatibel OpenAI',
+    keyLabel: 'API Key / Token OpenClaw (opsional)',
+    keyPlaceholder: 'Kosongkan jika server lokal tanpa otentikasi',
+    keyHint: 'Opsional untuk server mandiri; isi bila endpoint memerlukan Bearer token',
+    modelLabel: 'Model Default OpenClaw',
+    modelPlaceholder: 'openclaw-agent-v1',
+    modelHint: 'Nama model agen di server OpenClaw',
+    requiresKey: false,
+  },
+];
+
+const aiProviderOptions = providerTabs.map(({ code, optionLabel }) => ({ label: optionLabel, value: code }));
+
 const savedAiTab = typeof window !== 'undefined' ? localStorage.getItem('rudimah_admin_ai_tab') : null;
-const activeAiTab = ref<'gemini' | 'openai' | 'claude' | '9router'>(
-  (savedAiTab as any) || (props.aiSettings?.active_provider as any) || 'gemini'
+const activeAiTab = ref<ProviderCode>(
+  (savedAiTab as ProviderCode) || (props.aiSettings?.active_provider as ProviderCode) || 'gemini'
 );
 
-function switchAiTab(tab: 'gemini' | 'openai' | 'claude' | '9router') {
+function switchAiTab(tab: ProviderCode) {
   activeAiTab.value = tab;
   if (typeof window !== 'undefined') {
     localStorage.setItem('rudimah_admin_ai_tab', tab);
@@ -57,38 +179,21 @@ function switchAiTab(tab: 'gemini' | 'openai' | 'claude' | '9router') {
 const isAiSaving = ref(false);
 const isAiTesting = ref(false);
 const showTestAiModal = ref(false);
-const testAiProvider = ref<'gemini' | 'openai' | 'claude' | '9router'>(activeAiTab.value);
-
-const aiProviderOptions = [
-  { label: 'Google Gemini (Direkomendasikan)', value: 'gemini' },
-  { label: 'OpenAI ChatGPT (GPT-4o / GPT-4o-mini)', value: 'openai' },
-  { label: 'Anthropic Claude (Claude 3.5 Sonnet / Haiku)', value: 'claude' },
-  { label: '9Router AI Gateway (Multi-Model Gateway)', value: '9router' },
-];
+const testAiProvider = ref<ProviderCode>(activeAiTab.value);
 
 const aiForm = ref({
   active_provider: props.aiSettings?.active_provider || 'gemini',
   is_enabled: props.aiSettings?.is_enabled ?? true,
-  gemini: {
-    api_endpoint: props.aiSettings?.providers?.gemini?.api_endpoint || 'https://generativelanguage.googleapis.com',
-    api_key: '',
-    model: props.aiSettings?.providers?.gemini?.model || 'gemini-1.5-flash',
-  },
-  openai: {
-    api_endpoint: props.aiSettings?.providers?.openai?.api_endpoint || 'https://api.openai.com/v1',
-    api_key: '',
-    model: props.aiSettings?.providers?.openai?.model || 'gpt-4o-mini',
-  },
-  claude: {
-    api_endpoint: props.aiSettings?.providers?.claude?.api_endpoint || 'https://api.anthropic.com/v1',
-    api_key: '',
-    model: props.aiSettings?.providers?.claude?.model || 'claude-3-5-sonnet-20241022',
-  },
-  '9router': {
-    api_endpoint: props.aiSettings?.providers?.['9router']?.api_endpoint || 'https://api.9router.com/v1',
-    api_key: '',
-    model: props.aiSettings?.providers?.['9router']?.model || 'gpt-4o-mini',
-  },
+  ...(Object.fromEntries(
+    providerTabs.map(({ code, endpointPlaceholder, modelPlaceholder }) => [
+      code,
+      {
+        api_endpoint: props.aiSettings?.providers?.[code]?.api_endpoint || endpointPlaceholder,
+        api_key: '',
+        model: props.aiSettings?.providers?.[code]?.model || modelPlaceholder,
+      },
+    ])
+  ) as Record<ProviderCode, { api_endpoint: string; api_key: string; model: string }>),
 });
 
 function saveAiSettings() {
@@ -113,7 +218,7 @@ const aiTestResult = ref<{
 
 const aiCardAlert = ref<{ type: 'success' | 'error'; message: string } | null>(null);
 
-function openAiTestModal(provider: 'gemini' | 'openai' | 'claude' | '9router') {
+function openAiTestModal(provider: ProviderCode) {
   testAiProvider.value = provider;
   aiTestResult.value = null;
   showTestAiModal.value = true;
@@ -191,28 +296,34 @@ interface DetectedModelItem {
   description?: string;
 }
 
-const detectingModels = ref<Record<'gemini' | 'openai' | 'claude' | '9router', boolean>>({
+const detectingModels = ref<Record<ProviderCode, boolean>>({
   gemini: false,
   openai: false,
   claude: false,
   '9router': false,
+  hermes: false,
+  openclaw: false,
 });
 
-const detectedModels = ref<Record<'gemini' | 'openai' | 'claude' | '9router', DetectedModelItem[]>>({
+const detectedModels = ref<Record<ProviderCode, DetectedModelItem[]>>({
   gemini: [],
   openai: [],
   claude: [],
   '9router': [],
+  hermes: [],
+  openclaw: [],
 });
 
-const modelDetectionMessages = ref<Record<'gemini' | 'openai' | 'claude' | '9router', { success: boolean; text: string } | null>>({
+const modelDetectionMessages = ref<Record<ProviderCode, { success: boolean; text: string } | null>>({
   gemini: null,
   openai: null,
   claude: null,
   '9router': null,
+  hermes: null,
+  openclaw: null,
 });
 
-async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router') {
+async function detectModels(provider: ProviderCode) {
   detectingModels.value[provider] = true;
   modelDetectionMessages.value[provider] = null;
   const cfg = aiForm.value[provider];
@@ -268,7 +379,7 @@ async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router'
   >
     <RdPageHeader
       title="Penyedia AI Platform Terpusat"
-      description="Atur kecerdasan buatan terpusat untuk Asisten Keuangan, Ekstraksi Struk OCR, dan Analisis Cerdas di seluruh ruang RUDIMAH (Google Gemini, OpenAI, Anthropic Claude, 9Router Gateway)"
+      description="Atur kecerdasan buatan terpusat untuk Asisten Keuangan, Ekstraksi Struk OCR, dan Analisis Cerdas di seluruh ruang RUDIMAH (Google Gemini, OpenAI, Anthropic Claude, 9Router Gateway, Hermes Agent, OpenClaw Agent)"
       :breadcrumbs="[{ label: 'Administrasi', href: '/admin' }, { label: 'Penyedia AI Platform' }]"
     >
       <template #actions>
@@ -397,83 +508,48 @@ async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router'
         <!-- Navigasi Tab Pengaturan Tiap Penyedia AI -->
         <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-1 sm:gap-2 overflow-x-auto pb-1 -mb-px">
           <button
+            v-for="tab in providerTabs"
+            :key="tab.code"
             type="button"
             :class="[
               'px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer',
-              activeAiTab === 'gemini'
+              activeAiTab === tab.code
                 ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
                 : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             ]"
-            @click="switchAiTab('gemini')"
+            @click="switchAiTab(tab.code)"
           >
-            <span>Google Gemini</span>
-            <span v-if="props.aiSettings?.providers?.gemini?.is_configured" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          </button>
-
-          <button
-            type="button"
-            :class="[
-              'px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer',
-              activeAiTab === 'openai'
-                ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            ]"
-            @click="switchAiTab('openai')"
-          >
-            <span>OpenAI ChatGPT</span>
-            <span v-if="props.aiSettings?.providers?.openai?.is_configured" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          </button>
-
-          <button
-            type="button"
-            :class="[
-              'px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer',
-              activeAiTab === 'claude'
-                ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            ]"
-            @click="switchAiTab('claude')"
-          >
-            <span>Anthropic Claude</span>
-            <span v-if="props.aiSettings?.providers?.claude?.is_configured" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          </button>
-
-          <button
-            type="button"
-            :class="[
-              'px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer',
-              activeAiTab === '9router'
-                ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
-                : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            ]"
-            @click="switchAiTab('9router')"
-          >
-            <span>9Router AI Gateway</span>
-            <span v-if="props.aiSettings?.providers?.['9router']?.is_configured" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <span>{{ tab.tab }}</span>
+            <span v-if="props.aiSettings?.providers?.[tab.code]?.is_configured" class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
           </button>
         </div>
 
-        <!-- TAB 1: GOOGLE GEMINI -->
-        <div v-show="activeAiTab === 'gemini'" class="space-y-4">
+        <!-- Panel Konfigurasi Penyedia AI Terpilih -->
+        <div
+          v-for="tab in providerTabs"
+          :key="tab.code"
+          v-show="activeAiTab === tab.code"
+          class="space-y-4"
+        >
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div class="flex items-center gap-2">
-                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Pengaturan Google Gemini</h4>
-                <RdBadge :variant="aiForm.active_provider === 'gemini' ? 'success' : 'neutral'" class="text-[10px]">
-                  {{ aiForm.active_provider === 'gemini' ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ tab.title }}</h4>
+                <RdBadge :variant="aiForm.active_provider === tab.code ? 'success' : 'neutral'" class="text-[10px]">
+                  {{ aiForm.active_provider === tab.code ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
                 </RdBadge>
               </div>
-              <p class="text-xs text-slate-500">Integrasi resmi model Gemini Flash & Gemini Pro dari Google AI Studio</p>
+              <p class="text-xs text-slate-500">{{ tab.description }}</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <RdButton
-                v-if="aiForm.active_provider !== 'gemini'"
+                v-if="aiForm.active_provider !== tab.code"
                 type="button"
                 variant="primary"
                 size="sm"
                 class="text-xs shrink-0"
-                @click="aiForm.active_provider = 'gemini'"
+                @click="aiForm.active_provider = tab.code"
               >
                 Jadikan Penyedia Aktif
               </RdButton>
@@ -482,10 +558,10 @@ async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router'
                 variant="outline"
                 size="sm"
                 class="text-xs shrink-0"
-                :disabled="detectingModels['gemini'] || (!aiForm.gemini.api_key && !props.aiSettings?.providers?.gemini?.has_api_key)"
-                @click="detectModels('gemini')"
+                :disabled="detectingModels[tab.code] || (tab.requiresKey && !aiForm[tab.code].api_key && !props.aiSettings?.providers?.[tab.code]?.has_api_key)"
+                @click="detectModels(tab.code)"
               >
-                <span v-if="detectingModels['gemini']">Mendeteksi Model...</span>
+                <span v-if="detectingModels[tab.code]">Mendeteksi Model...</span>
                 <span v-else>Deteksi Model Otomatis</span>
               </RdButton>
               <RdButton
@@ -493,10 +569,10 @@ async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router'
                 variant="outline"
                 size="sm"
                 class="text-xs shrink-0"
-                :disabled="isAiTesting || (!aiForm.gemini.api_key && !props.aiSettings?.providers?.gemini?.has_api_key)"
-                @click="openAiTestModal('gemini')"
+                :disabled="isAiTesting || (tab.requiresKey && !aiForm[tab.code].api_key && !props.aiSettings?.providers?.[tab.code]?.has_api_key)"
+                @click="openAiTestModal(tab.code)"
               >
-                Uji Koneksi Gemini
+                Uji Koneksi {{ tab.tab }}
               </RdButton>
             </div>
           </div>
@@ -504,362 +580,53 @@ async function detectModels(provider: 'gemini' | 'openai' | 'claude' | '9router'
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div class="md:col-span-2">
               <RdInput
-                v-model="aiForm.gemini.api_endpoint"
-                label="URL Endpoint API Google Gemini"
-                placeholder="https://generativelanguage.googleapis.com"
-                hint="Endpoint REST API resmi Google Gemini atau reverse proxy"
+                v-model="aiForm[tab.code].api_endpoint"
+                :label="tab.endpointLabel"
+                :placeholder="tab.endpointPlaceholder"
+                :hint="tab.endpointHint"
                 required
               />
             </div>
 
             <RdInput
-              v-model="aiForm.gemini.api_key"
-              label="API Key Google Gemini"
+              v-model="aiForm[tab.code].api_key"
+              :label="tab.keyLabel"
               type="password"
-              :placeholder="props.aiSettings?.providers?.gemini?.has_api_key ? '•••••••• (Tersimpan - isi hanya jika ingin mengganti)' : 'Contoh: AIzaSy...'"
-              :hint="props.aiSettings?.providers?.gemini?.has_api_key ? 'Kunci tersimpan aman dan terenkripsi di basis data platform.' : 'Dapatkan token otentikasi dari Google AI Studio (aistudio.google.com)'"
+              :placeholder="props.aiSettings?.providers?.[tab.code]?.has_api_key ? '•••••••• (Tersimpan - isi hanya jika ingin mengganti)' : tab.keyPlaceholder"
+              :hint="props.aiSettings?.providers?.[tab.code]?.has_api_key ? 'Kunci tersimpan aman dan terenkripsi di basis data platform.' : tab.keyHint"
             />
 
             <div class="space-y-2">
-              <div v-if="detectedModels['gemini'].length > 0">
+              <div v-if="detectedModels[tab.code].length > 0">
                 <RdSelect
-                  v-model="aiForm.gemini.model"
+                  v-model="aiForm[tab.code].model"
                   label="Pilih dari Model Terdeteksi"
                   :options="[
-                    { label: '-- Pilih dari ' + detectedModels['gemini'].length + ' Model Gemini Tersedia --', value: '' },
-                    ...detectedModels['gemini'].map(m => ({ label: m.name, value: m.id }))
+                    { label: '-- Pilih dari ' + detectedModels[tab.code].length + ' Model ' + tab.tab + ' Tersedia --', value: '' },
+                    ...detectedModels[tab.code].map(m => ({ label: m.name, value: m.id }))
                   ]"
                   hint="Pilih untuk mengisi kolom model default secara otomatis"
                 />
               </div>
 
               <RdInput
-                v-model="aiForm.gemini.model"
-                label="Model Default Gemini"
-                placeholder="gemini-1.5-flash"
-                hint="Nama model Gemini (contoh: gemini-1.5-flash, gemini-1.5-pro)"
+                v-model="aiForm[tab.code].model"
+                :label="tab.modelLabel"
+                :placeholder="tab.modelPlaceholder"
+                :hint="tab.modelHint"
                 required
               />
 
               <p
-                v-if="modelDetectionMessages['gemini']"
+                v-if="modelDetectionMessages[tab.code]"
                 :class="[
                   'text-xs mt-1',
-                  modelDetectionMessages['gemini'].success
+                  modelDetectionMessages[tab.code]?.success
                     ? 'text-teal-600 dark:text-teal-400 font-medium'
                     : 'text-red-600 dark:text-red-400'
                 ]"
               >
-                {{ modelDetectionMessages['gemini'].text }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: OPENAI CHATGPT -->
-        <div v-show="activeAiTab === 'openai'" class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <div class="flex items-center gap-2">
-                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Pengaturan OpenAI ChatGPT</h4>
-                <RdBadge :variant="aiForm.active_provider === 'openai' ? 'success' : 'neutral'" class="text-[10px]">
-                  {{ aiForm.active_provider === 'openai' ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
-                </RdBadge>
-              </div>
-              <p class="text-xs text-slate-500">Integrasi model OpenAI GPT-4o, GPT-4o-mini, atau gateway kompatibel</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <RdButton
-                v-if="aiForm.active_provider !== 'openai'"
-                type="button"
-                variant="primary"
-                size="sm"
-                class="text-xs shrink-0"
-                @click="aiForm.active_provider = 'openai'"
-              >
-                Jadikan Penyedia Aktif
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="detectingModels['openai'] || (!aiForm.openai.api_key && !props.aiSettings?.providers?.openai?.has_api_key)"
-                @click="detectModels('openai')"
-              >
-                <span v-if="detectingModels['openai']">Mendeteksi Model...</span>
-                <span v-else>Deteksi Model Otomatis</span>
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="isAiTesting || (!aiForm.openai.api_key && !props.aiSettings?.providers?.openai?.has_api_key)"
-                @click="openAiTestModal('openai')"
-              >
-                Uji Koneksi OpenAI
-              </RdButton>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            <div class="md:col-span-2">
-              <RdInput
-                v-model="aiForm.openai.api_endpoint"
-                label="URL Endpoint API OpenAI"
-                placeholder="https://api.openai.com/v1"
-                hint="Endpoint REST API OpenAI v1 atau proxy gateway yang kompatibel"
-                required
-              />
-            </div>
-
-            <RdInput
-              v-model="aiForm.openai.api_key"
-              label="API Key / Token OpenAI"
-              type="password"
-              :placeholder="props.aiSettings?.providers?.openai?.has_api_key ? '•••••••• (Tersimpan - isi hanya jika ingin mengganti)' : 'Contoh: sk-proj-...'"
-              :hint="props.aiSettings?.providers?.openai?.has_api_key ? 'Kunci tersimpan aman dan terenkripsi di basis data platform.' : 'Dapatkan API key dari platform.openai.com/api-keys'"
-            />
-
-            <div class="space-y-2">
-              <div v-if="detectedModels['openai'].length > 0">
-                <RdSelect
-                  v-model="aiForm.openai.model"
-                  label="Pilih dari Model Terdeteksi"
-                  :options="[
-                    { label: '-- Pilih dari ' + detectedModels['openai'].length + ' Model OpenAI Tersedia --', value: '' },
-                    ...detectedModels['openai'].map(m => ({ label: m.name, value: m.id }))
-                  ]"
-                  hint="Pilih untuk mengisi kolom model default secara otomatis"
-                />
-              </div>
-
-              <RdInput
-                v-model="aiForm.openai.model"
-                label="Model Default OpenAI"
-                placeholder="gpt-4o-mini"
-                hint="Nama model OpenAI (contoh: gpt-4o-mini, gpt-4o, gpt-3.5-turbo)"
-                required
-              />
-
-              <p
-                v-if="modelDetectionMessages['openai']"
-                :class="[
-                  'text-xs mt-1',
-                  modelDetectionMessages['openai'].success
-                    ? 'text-teal-600 dark:text-teal-400 font-medium'
-                    : 'text-red-600 dark:text-red-400'
-                ]"
-              >
-                {{ modelDetectionMessages['openai'].text }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: ANTHROPIC CLAUDE -->
-        <div v-show="activeAiTab === 'claude'" class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <div class="flex items-center gap-2">
-                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Pengaturan Anthropic Claude</h4>
-                <RdBadge :variant="aiForm.active_provider === 'claude' ? 'success' : 'neutral'" class="text-[10px]">
-                  {{ aiForm.active_provider === 'claude' ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
-                </RdBadge>
-              </div>
-              <p class="text-xs text-slate-500">Integrasi model Claude 3.5 Sonnet, Claude 3 Opus, dan Claude 3.5 Haiku</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <RdButton
-                v-if="aiForm.active_provider !== 'claude'"
-                type="button"
-                variant="primary"
-                size="sm"
-                class="text-xs shrink-0"
-                @click="aiForm.active_provider = 'claude'"
-              >
-                Jadikan Penyedia Aktif
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="detectingModels['claude'] || (!aiForm.claude.api_key && !props.aiSettings?.providers?.claude?.has_api_key)"
-                @click="detectModels('claude')"
-              >
-                <span v-if="detectingModels['claude']">Mendeteksi Model...</span>
-                <span v-else>Deteksi Model Otomatis</span>
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="isAiTesting || (!aiForm.claude.api_key && !props.aiSettings?.providers?.claude?.has_api_key)"
-                @click="openAiTestModal('claude')"
-              >
-                Uji Koneksi Claude
-              </RdButton>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            <div class="md:col-span-2">
-              <RdInput
-                v-model="aiForm.claude.api_endpoint"
-                label="URL Endpoint API Claude"
-                placeholder="https://api.anthropic.com/v1"
-                hint="Endpoint REST API Anthropic Claude v1"
-                required
-              />
-            </div>
-
-            <RdInput
-              v-model="aiForm.claude.api_key"
-              label="API Key / Token Anthropic"
-              type="password"
-              :placeholder="props.aiSettings?.providers?.claude?.has_api_key ? '•••••••• (Tersimpan - isi hanya jika ingin mengganti)' : 'Contoh: sk-ant-api03-...'"
-              :hint="props.aiSettings?.providers?.claude?.has_api_key ? 'Kunci tersimpan aman dan terenkripsi di basis data platform.' : 'Dapatkan token otentikasi dari console.anthropic.com'"
-            />
-
-            <div class="space-y-2">
-              <div v-if="detectedModels['claude'].length > 0">
-                <RdSelect
-                  v-model="aiForm.claude.model"
-                  label="Pilih dari Model Terdeteksi"
-                  :options="[
-                    { label: '-- Pilih dari ' + detectedModels['claude'].length + ' Model Claude Tersedia --', value: '' },
-                    ...detectedModels['claude'].map(m => ({ label: m.name, value: m.id }))
-                  ]"
-                  hint="Pilih untuk mengisi kolom model default secara otomatis"
-                />
-              </div>
-
-              <RdInput
-                v-model="aiForm.claude.model"
-                label="Model Default Claude"
-                placeholder="claude-3-5-sonnet-20241022"
-                hint="Nama model Claude (contoh: claude-3-5-sonnet-20241022, claude-3-5-haiku-20241022)"
-                required
-              />
-
-              <p
-                v-if="modelDetectionMessages['claude']"
-                :class="[
-                  'text-xs mt-1',
-                  modelDetectionMessages['claude'].success
-                    ? 'text-teal-600 dark:text-teal-400 font-medium'
-                    : 'text-red-600 dark:text-red-400'
-                ]"
-              >
-                {{ modelDetectionMessages['claude'].text }}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: 9ROUTER AI GATEWAY -->
-        <div v-show="activeAiTab === '9router'" class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <div class="flex items-center gap-2">
-                <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Pengaturan 9Router AI Gateway</h4>
-                <RdBadge :variant="aiForm.active_provider === '9router' ? 'success' : 'neutral'" class="text-[10px]">
-                  {{ aiForm.active_provider === '9router' ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
-                </RdBadge>
-              </div>
-              <p class="text-xs text-slate-500">Integrasi gateway terpadu multi-penyedia AI dengan protokol kompatibel OpenAI</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <RdButton
-                v-if="aiForm.active_provider !== '9router'"
-                type="button"
-                variant="primary"
-                size="sm"
-                class="text-xs shrink-0"
-                @click="aiForm.active_provider = '9router'"
-              >
-                Jadikan Penyedia Aktif
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="detectingModels['9router'] || (!aiForm['9router'].api_key && !props.aiSettings?.providers?.['9router']?.has_api_key)"
-                @click="detectModels('9router')"
-              >
-                <span v-if="detectingModels['9router']">Mendeteksi Model...</span>
-                <span v-else>Deteksi Model Otomatis</span>
-              </RdButton>
-              <RdButton
-                type="button"
-                variant="outline"
-                size="sm"
-                class="text-xs shrink-0"
-                :disabled="isAiTesting || (!aiForm['9router'].api_key && !props.aiSettings?.providers?.['9router']?.has_api_key)"
-                @click="openAiTestModal('9router')"
-              >
-                Uji Koneksi 9Router
-              </RdButton>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            <div class="md:col-span-2">
-              <RdInput
-                v-model="aiForm['9router'].api_endpoint"
-                label="URL Endpoint API 9Router Gateway"
-                placeholder="https://api.9router.com/v1"
-                hint="Endpoint REST API server 9Router Gateway (misal: https://api.9router.com/v1 atau server mandiri)"
-                required
-              />
-            </div>
-
-            <RdInput
-              v-model="aiForm['9router'].api_key"
-              label="Token Akses / API Key 9Router"
-              type="password"
-              :placeholder="props.aiSettings?.providers?.['9router']?.has_api_key ? '•••••••• (Tersimpan - isi hanya jika ingin mengganti)' : 'Masukkan token akses 9Router'"
-              :hint="props.aiSettings?.providers?.['9router']?.has_api_key ? 'Token tersimpan aman dan terenkripsi di basis data platform.' : 'Dapatkan token otentikasi dari panel 9Router'"
-            />
-
-            <div class="space-y-2">
-              <div v-if="detectedModels['9router'].length > 0">
-                <RdSelect
-                  v-model="aiForm['9router'].model"
-                  label="Pilih dari Model Terdeteksi"
-                  :options="[
-                    { label: '-- Pilih dari ' + detectedModels['9router'].length + ' Model 9Router Tersedia --', value: '' },
-                    ...detectedModels['9router'].map(m => ({ label: m.name, value: m.id }))
-                  ]"
-                  hint="Pilih untuk mengisi kolom model default secara otomatis"
-                />
-              </div>
-
-              <RdInput
-                v-model="aiForm['9router'].model"
-                label="Model Default 9Router"
-                placeholder="gpt-4o-mini"
-                hint="Nama model tujuan di 9Router. Untuk pemindaian struk (OCR), pastikan memilih model yang mendukung vision (contoh: gpt-4o-mini, gpt-4o, gemini-1.5-flash, claude-3-5-sonnet)"
-                required
-              />
-
-              <p
-                v-if="modelDetectionMessages['9router']"
-                :class="[
-                  'text-xs mt-1',
-                  modelDetectionMessages['9router'].success
-                    ? 'text-teal-600 dark:text-teal-400 font-medium'
-                    : 'text-red-600 dark:text-red-400'
-                ]"
-              >
-                {{ modelDetectionMessages['9router'].text }}
+                {{ modelDetectionMessages[tab.code]?.text }}
               </p>
             </div>
           </div>

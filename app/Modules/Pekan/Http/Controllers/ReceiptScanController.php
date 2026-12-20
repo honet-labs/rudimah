@@ -56,6 +56,8 @@ class ReceiptScanController
             'gemini' => 'Google Gemini',
             'claude' => 'Anthropic Claude',
             '9router' => '9Router AI Gateway',
+            'hermes' => 'Hermes Agent',
+            'openclaw' => 'OpenClaw Agent',
         ];
 
         try {

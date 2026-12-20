@@ -45,10 +45,22 @@ class PlatformAiService
         $routerEndpoint = $dbSettings->get('ai_9router_endpoint', $dbSettings->get('ai_ninerouter_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')));
         $routerModel = $dbSettings->get('ai_9router_model', $dbSettings->get('ai_ninerouter_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini')));
 
+        // 5. Hermes Agent
+        $hermesRawKey = $dbSettings->get('ai_hermes_key', config('rudimah.ai.hermes_key', env('HERMES_API_KEY', '')));
+        $hermesEndpoint = $dbSettings->get('ai_hermes_endpoint', config('rudimah.ai.hermes_endpoint', 'http://localhost:11434/v1'));
+        $hermesModel = $dbSettings->get('ai_hermes_model', config('rudimah.ai.hermes_model', 'hermes-3-llama-3.1-8b'));
+
+        // 6. OpenClaw Agent
+        $openclawRawKey = $dbSettings->get('ai_openclaw_key', config('rudimah.ai.openclaw_key', env('OPENCLAW_API_KEY', '')));
+        $openclawEndpoint = $dbSettings->get('ai_openclaw_endpoint', config('rudimah.ai.openclaw_endpoint', 'http://localhost:8080/v1'));
+        $openclawModel = $dbSettings->get('ai_openclaw_model', config('rudimah.ai.openclaw_model', 'openclaw-agent-v1'));
+
         $activeModel = match ($activeProvider) {
             'openai' => $openaiModel ?: 'gpt-4o-mini',
             'claude' => $claudeModel ?: 'claude-3-5-sonnet-20241022',
             '9router' => $routerModel ?: 'gpt-4o-mini',
+            'hermes' => $hermesModel ?: 'hermes-3-llama-3.1-8b',
+            'openclaw' => $openclawModel ?: 'openclaw-agent-v1',
             default => $geminiModel ?: 'gemini-1.5-flash',
         };
 
@@ -56,6 +68,8 @@ class PlatformAiService
             'openai' => $openaiEndpoint ?: 'https://api.openai.com/v1',
             'claude' => $claudeEndpoint ?: 'https://api.anthropic.com/v1',
             '9router' => $routerEndpoint ?: 'https://api.9router.com/v1',
+            'hermes' => $hermesEndpoint ?: 'http://localhost:11434/v1',
+            'openclaw' => $openclawEndpoint ?: 'http://localhost:8080/v1',
             default => $geminiEndpoint ?: 'https://generativelanguage.googleapis.com',
         };
 
@@ -99,6 +113,22 @@ class PlatformAiService
                     'model' => $routerModel ?: 'gpt-4o-mini',
                     'is_configured' => !empty($routerRawKey),
                 ],
+                'hermes' => [
+                    'name' => 'Hermes Agent (Nous Hermes 3)',
+                    'api_key' => '',
+                    'has_api_key' => !empty($hermesRawKey),
+                    'api_endpoint' => $hermesEndpoint ?: 'http://localhost:11434/v1',
+                    'model' => $hermesModel ?: 'hermes-3-llama-3.1-8b',
+                    'is_configured' => !empty($hermesRawKey) || !empty($hermesEndpoint),
+                ],
+                'openclaw' => [
+                    'name' => 'OpenClaw Agent',
+                    'api_key' => '',
+                    'has_api_key' => !empty($openclawRawKey),
+                    'api_endpoint' => $openclawEndpoint ?: 'http://localhost:8080/v1',
+                    'model' => $openclawModel ?: 'openclaw-agent-v1',
+                    'is_configured' => !empty($openclawRawKey) || !empty($openclawEndpoint),
+                ],
             ],
         ];
     }
@@ -123,7 +153,7 @@ class PlatformAiService
         } catch (\Throwable) {
         }
 
-        $providers = ['gemini', 'openai', 'claude', '9router'];
+        $providers = ['gemini', 'openai', 'claude', '9router', 'hermes', 'openclaw'];
         foreach ($providers as $p) {
             if (isset($data[$p]) && is_array($data[$p])) {
                 $cfg = $data[$p];
@@ -184,10 +214,20 @@ class PlatformAiService
             $routerEndpoint = $settings->get('ai_9router_endpoint', $settings->get('ai_ninerouter_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1')));
             $routerModel = $settings->get('ai_9router_model', $settings->get('ai_ninerouter_model', config('rudimah.ai.ninerouter_model', 'gpt-4o-mini')));
 
+            $hermesKey = $settings->get('ai_hermes_key', config('rudimah.ai.hermes_key', env('HERMES_API_KEY', '')));
+            $hermesEndpoint = $settings->get('ai_hermes_endpoint', config('rudimah.ai.hermes_endpoint', 'http://localhost:11434/v1'));
+            $hermesModel = $settings->get('ai_hermes_model', config('rudimah.ai.hermes_model', 'hermes-3-llama-3.1-8b'));
+
+            $openclawKey = $settings->get('ai_openclaw_key', config('rudimah.ai.openclaw_key', env('OPENCLAW_API_KEY', '')));
+            $openclawEndpoint = $settings->get('ai_openclaw_endpoint', config('rudimah.ai.openclaw_endpoint', 'http://localhost:8080/v1'));
+            $openclawModel = $settings->get('ai_openclaw_model', config('rudimah.ai.openclaw_model', 'openclaw-agent-v1'));
+
             $activeModel = match ($activeProvider) {
                 'openai' => $openaiModel ?: 'gpt-4o-mini',
                 'claude' => $claudeModel ?: 'claude-3-5-sonnet-20241022',
                 '9router' => $routerModel ?: 'gpt-4o-mini',
+                'hermes' => $hermesModel ?: 'hermes-3-llama-3.1-8b',
+                'openclaw' => $openclawModel ?: 'openclaw-agent-v1',
                 default => $geminiModel ?: 'gemini-1.5-flash',
             };
 
@@ -195,6 +235,8 @@ class PlatformAiService
                 'openai' => $openaiEndpoint,
                 'claude' => $claudeEndpoint,
                 '9router' => $routerEndpoint,
+                'hermes' => $hermesEndpoint,
+                'openclaw' => $openclawEndpoint,
                 default => $geminiEndpoint,
             };
 
@@ -215,6 +257,12 @@ class PlatformAiService
                 'rudimah.ai.ninerouter_key' => $routerKey,
                 'rudimah.ai.ninerouter_endpoint' => $routerEndpoint,
                 'rudimah.ai.ninerouter_model' => $routerModel,
+                'rudimah.ai.hermes_key' => $hermesKey,
+                'rudimah.ai.hermes_endpoint' => $hermesEndpoint,
+                'rudimah.ai.hermes_model' => $hermesModel,
+                'rudimah.ai.openclaw_key' => $openclawKey,
+                'rudimah.ai.openclaw_endpoint' => $openclawEndpoint,
+                'rudimah.ai.openclaw_model' => $openclawModel,
 
                 // Fitur OCR dan Chat AI 100% menggunakan provider dan model yang sama
                 'rudimah.ocr.provider' => $activeProvider,
@@ -245,7 +293,7 @@ class PlatformAiService
                 }
             }
 
-            if (empty($dbKey)) {
+            if (empty($dbKey) && !in_array(strtolower($provider), ['hermes', 'openclaw'], true)) {
                 return [
                     'success' => false,
                     'message' => "Kunci/Token API untuk penyedia {$provider} belum diisi atau tersimpan di sistem.",
@@ -263,6 +311,8 @@ class PlatformAiService
                     '9router', 'ninerouter' => config('rudimah.ai.ninerouter_model', 'high-models-agent'),
                     'openai' => config('rudimah.ai.openai_model', 'gpt-4o-mini'),
                     'claude' => config('rudimah.ai.claude_model', 'claude-3-5-sonnet-20241022'),
+                    'hermes' => 'hermes-3-llama-3.1-8b',
+                    'openclaw' => 'openclaw-agent-v1',
                     default => config('rudimah.ai.gemini_model', 'gemini-1.5-flash'),
                 };
             }
@@ -273,6 +323,8 @@ class PlatformAiService
                 'openai' => new \App\Core\AI\Providers\OpenAiProvider($dbKey, $activeModel ?: 'gpt-4o-mini', $activeEndpoint),
                 'claude' => new \App\Core\AI\Providers\ClaudeProvider($dbKey, $activeModel ?: 'claude-3-5-sonnet-20241022', $activeEndpoint),
                 '9router', 'ninerouter' => new \App\Core\AI\Providers\NineRouterProvider($dbKey, $activeModel ?: 'high-models-agent', $activeEndpoint),
+                'hermes' => new \App\Core\AI\Providers\HermesProvider($dbKey, $activeModel ?: 'hermes-3-llama-3.1-8b', $activeEndpoint),
+                'openclaw' => new \App\Core\AI\Providers\OpenClawProvider($dbKey, $activeModel ?: 'openclaw-agent-v1', $activeEndpoint),
                 default => $manager->resolve($provider),
             };
 
@@ -335,7 +387,7 @@ class PlatformAiService
             }
         }
 
-        if (empty($dbKey)) {
+        if (empty($dbKey) && !in_array($provider, ['hermes', 'openclaw'], true)) {
             return [
                 'success' => false,
                 'provider' => $provider,
@@ -348,6 +400,9 @@ class PlatformAiService
         if ($provider === '9router' && empty($activeEndpoint)) {
             $activeEndpoint = SystemSetting::get('ai_9router_endpoint', config('rudimah.ai.ninerouter_endpoint', 'https://api.9router.com/v1'));
         }
+        if (in_array($provider, ['hermes', 'openclaw'], true) && empty($activeEndpoint)) {
+            $activeEndpoint = config("rudimah.ai.{$provider}_endpoint");
+        }
 
         try {
             return match ($provider) {
@@ -355,6 +410,7 @@ class PlatformAiService
                 'openai' => static::fetchOpenAiModels($dbKey, $activeEndpoint),
                 '9router' => static::fetchNineRouterModels($dbKey, $activeEndpoint),
                 'claude' => static::fetchClaudeModels($dbKey, $activeEndpoint),
+                'hermes', 'openclaw' => static::fetchOpenAiCompatibleModels($dbKey, $activeEndpoint, $provider),
                 default => [
                     'success' => false,
                     'provider' => $provider,
@@ -436,7 +492,11 @@ class PlatformAiService
     {
         $url = static::buildModelsUrl($endpoint ?: 'https://api.openai.com/v1');
 
-        $response = Http::withToken($apiKey)->timeout(15)->get($url);
+        $request = Http::timeout(15);
+        if (!empty($apiKey)) {
+            $request = $request->withToken($apiKey);
+        }
+        $response = $request->get($url);
 
         if (!$response->successful()) {
             $msg = $response->json('error.message') ?? $response->body();
@@ -486,6 +546,18 @@ class PlatformAiService
             'models' => $finalModels,
             'message' => 'Berhasil mendeteksi ' . count($finalModels) . ' model OpenAI yang tersedia.',
         ];
+    }
+
+    /**
+     * Deteksi model pada penyedia yang memakai protokol OpenAI-compatible (Hermes/Ollama, OpenClaw).
+     */
+    protected static function fetchOpenAiCompatibleModels(string $apiKey, ?string $endpoint, string $provider): array
+    {
+        $result = static::fetchOpenAiModels($apiKey, $endpoint);
+        $result['provider'] = $provider;
+        $result['message'] = 'Berhasil mendeteksi ' . count($result['models']) . " model {$provider} yang tersedia.";
+
+        return $result;
     }
 
     /**

@@ -267,7 +267,7 @@ class AdminController
         }
 
         $validated = $request->validate([
-            'active_provider' => 'required|string|in:gemini,openai,claude,9router',
+            'active_provider' => 'required|string|in:gemini,openai,claude,9router,hermes,openclaw',
             'is_enabled' => 'nullable|boolean',
             'gemini' => 'nullable|array',
             'gemini.api_key' => 'nullable|string|max:255',
@@ -288,6 +288,16 @@ class AdminController
             '9router.api_key' => 'nullable|string|max:255',
             '9router.api_endpoint' => 'nullable|string|max:255',
             '9router.model' => 'nullable|string|max:100',
+
+            'hermes' => 'nullable|array',
+            'hermes.api_key' => 'nullable|string|max:255',
+            'hermes.api_endpoint' => 'nullable|string|max:255',
+            'hermes.model' => 'nullable|string|max:100',
+
+            'openclaw' => 'nullable|array',
+            'openclaw.api_key' => 'nullable|string|max:255',
+            'openclaw.api_endpoint' => 'nullable|string|max:255',
+            'openclaw.model' => 'nullable|string|max:100',
         ]);
 
         PlatformAiService::saveSettings($validated);
@@ -306,7 +316,7 @@ class AdminController
         }
 
         $validated = $request->validate([
-            'provider' => 'required|string|in:gemini,openai,claude,9router',
+            'provider' => 'required|string|in:gemini,openai,claude,9router,hermes,openclaw',
             'api_endpoint' => 'nullable|string|max:255',
             'api_key' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:100',
@@ -341,7 +351,7 @@ class AdminController
         }
 
         $validated = $request->validate([
-            'provider' => 'required|string|in:gemini,openai,claude,9router',
+            'provider' => 'required|string|in:gemini,openai,claude,9router,hermes,openclaw',
             'api_endpoint' => 'nullable|string|max:255',
             'api_key' => 'nullable|string|max:255',
         ]);

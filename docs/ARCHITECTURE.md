@@ -67,6 +67,23 @@ Kontrol tidak hanya global scopes: Policies, explicit ownership, composite uniqu
 - Provider timeout, idempotency, retry/backoff, cost limit, file retention, tenant-aware jobs, provenance, observability.
 - File dan raw JSON bersifat sensitif; jangan simpan file di public webroot.
 
+### 8.1 Penyedia AI platform
+Semua penyedia diakses lewat `AiProviderInterface` (`chat()` + `extractReceipt()`) dan dipilih di `Administrasi → Penyedia AI Platform`:
+
+| Kode | Protokol | Mendukung OCR struk |
+| --- | --- | --- |
+| `gemini` | Google Generative Language | Ya |
+| `openai` | OpenAI `/v1` | Ya |
+| `claude` | Anthropic `/v1` | Ya |
+| `9router` | OpenAI-compatible gateway | Tergantung model |
+| `hermes` | OpenAI-compatible (Ollama/vLLM) | Tidak |
+| `openclaw` | OpenAI-compatible agent | Tidak |
+
+- Kunci/endpoint/model `hermes` dan `openclaw` disimpan di `system_settings` (grup `ai`, kunci bersifat rahasia) dan diterapkan ke konfigurasi runtime oleh `PlatformAiService::applyRuntimeConfig()`.
+- `hermes`/`openclaw` boleh tanpa API key untuk server lokal; deteksi model memakai `GET {endpoint}/models`.
+- Provider tanpa dukungan vision wajib menolak `extractReceipt()` dengan pesan jelas, bukan hasil palsu.
+
+
 ## 9. Deployment topology
 Single host Docker Compose: `nginx`, `app` (PHP-FPM), `horizon`, `scheduler`, `mariadb` (internal optional jika eksternal), `redis` (internal optional), `certbot`/ACME management. Public ports Nginx only. Persistent data MariaDB, receipt storage, certs, backups, config. Tidak mengklaim zero downtime single-server tanpa mekanisme pendukung. Tidak ada Docker socket di app.
 

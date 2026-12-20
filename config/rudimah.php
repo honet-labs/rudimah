@@ -55,8 +55,10 @@ return [
         'ninerouter_model' => env('NINEROUTER_MODEL', 'high-models-agent'),
         'hermes_key' => env('HERMES_API_KEY', ''),
         'hermes_endpoint' => env('HERMES_API_ENDPOINT', 'http://localhost:11434/v1'),
+        'hermes_model' => env('HERMES_MODEL', 'hermes-3-llama-3.1-8b'),
         'openclaw_key' => env('OPENCLAW_API_KEY', ''),
         'openclaw_endpoint' => env('OPENCLAW_API_ENDPOINT', 'http://localhost:8080/v1'),
+        'openclaw_model' => env('OPENCLAW_MODEL', 'openclaw-agent-v1'),
         'enforce_strict_tenant_isolation' => true,
     ],
 
