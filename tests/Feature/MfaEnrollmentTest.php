@@ -83,6 +83,17 @@ class MfaEnrollmentTest extends TestCase
         $this->assertFalse($manager->verifyTotpCode($secret, 'abc'));
     }
 
+    public function test_provisioning_qr_svg_is_rendered_server_side(): void
+    {
+        $manager = app(MfaManager::class);
+        $secret = $manager->generateSecret();
+
+        $svg = $manager->provisioningQrSvg($secret, 'owner@example.test');
+
+        $this->assertStringContainsString('<svg', $svg);
+        $this->assertStringContainsString('</svg>', $svg);
+    }
+
     public function test_privileged_user_without_mfa_is_redirected_to_enrollment(): void
     {
         $user = $this->owner();

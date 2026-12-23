@@ -95,6 +95,7 @@ class MfaController
         return Inertia::render('Auth/MfaSetup', [
             'secret' => $secret,
             'otpauthUri' => $this->mfaManager->provisioningUri($secret, $user->email),
+            'qrSvg' => $this->mfaManager->provisioningQrSvg($secret, $user->email),
             'methods' => $user->mfaMethods()->get(['id', 'method_type', 'is_verified', 'last_used_at'])
                 ->map(fn ($method) => [
                     'id' => $method->id,

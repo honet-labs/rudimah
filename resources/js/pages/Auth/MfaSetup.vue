@@ -15,6 +15,7 @@ interface MfaMethodItem {
 const props = defineProps<{
   secret: string;
   otpauthUri: string;
+  qrSvg: string;
   methods?: MfaMethodItem[];
   recoveryCodes?: string[];
   recoveryCodesRemaining?: number;
@@ -113,7 +114,17 @@ function removeMethod(id: string) {
           </li>
 
           <li>
-            <p class="font-semibold">2. Masukkan kunci berikut secara manual</p>
+            <p class="font-semibold">2. Pindai kode QR</p>
+            <div class="mt-2 flex justify-center rounded-md border border-slate-200 dark:border-slate-800 bg-white p-3">
+              <div class="w-[200px] h-[200px]" role="img" aria-label="Kode QR pendaftaran autentikator" v-html="qrSvg"></div>
+            </div>
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              Tidak bisa memindai? Masukkan kunci di bawah secara manual.
+            </p>
+          </li>
+
+          <li>
+            <p class="font-semibold">3. Atau masukkan kunci berikut secara manual</p>
             <div class="mt-2 flex items-center gap-2">
               <code class="flex-1 break-all rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs">
                 {{ secret }}
@@ -128,7 +139,7 @@ function removeMethod(id: string) {
           </li>
 
           <li>
-            <p class="font-semibold">3. Konfirmasi kode 6 digit</p>
+            <p class="font-semibold">4. Konfirmasi kode 6 digit</p>
             <form class="mt-2 space-y-3" @submit.prevent="submit">
               <RdInput
                 id="code"

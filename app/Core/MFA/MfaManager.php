@@ -277,4 +277,20 @@ class MfaManager
             rawurlencode($issuer)
         );
     }
+
+    /**
+     * Kode QR SVG untuk URI provisioning; dirender di server agar tidak
+     * bergantung pada layanan QR eksternal yang bisa diblokir jaringan internal.
+     */
+    public function provisioningQrSvg(string $secret, string $account, string $issuer = 'RUDIMAH'): string
+    {
+        $writer = new \BaconQrCode\Writer(
+            new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200, 1),
+                new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+            )
+        );
+
+        return $writer->writeString($this->provisioningUri($secret, $account, $issuer));
+    }
 }
