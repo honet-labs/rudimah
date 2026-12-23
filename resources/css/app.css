@@ -3,6 +3,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Satukan utilitas font-sans/font-mono Tailwind dengan token desain,
+   agar elemen ber-class font-sans tidak kembali ke font sistem. */
+@theme {
+  --font-sans: var(--rd-font-sans);
+  --font-mono: var(--rd-font-mono);
+}
+
 @layer base {
   *, ::before, ::after {
     border-color: var(--rd-border);

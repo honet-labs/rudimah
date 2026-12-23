@@ -8,7 +8,7 @@ Dokumen ini mendokumentasikan spesifikasi visual, tata letak, dan perilaku respo
 * Navigasi Seluler (< 768px): Bilah atas (topbar) dengan tombol navigasi drawer laci yang dapat ditutup melalui tombol Escape atau klik area luar.
 
 ## 2. Tipografi dan Warna Baseline
-* Font Utama: Plus Jakarta Sans atau fallback sans-serif sistem.
+* Font Utama: Inter (dimuat di `app.blade.php`), mono JetBrains Mono; fallback sans-serif sistem.
 * Ukuran Huruf: Judul halaman 24px hingga 28px tebal, judul kartu 18px hingga 20px semi-tebal, teks isi 14px reguler, label kolom dan status 12px hingga 13px medium.
 * Skema Warna:
   * Latar Belakang: `#F8FAFC` (permukaan cerah netral)
