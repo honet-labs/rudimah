@@ -82,7 +82,7 @@ function submit() {
             hint="Kode pemulihan hanya dapat dipakai satu kali dan hangus setelah digunakan."
             :error="form.errors.code"
             required
-            class="text-center font-mono tracking-widest text-lg"
+            input-class="text-center tracking-widest text-lg"
           />
 
           <div class="pt-2">

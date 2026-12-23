@@ -14,6 +14,7 @@ withDefaults(
     error?: string;
     required?: boolean;
     disabled?: boolean;
+    inputClass?: string;
   }>(),
   {
     modelValue: '',
@@ -57,6 +58,7 @@ defineEmits<{
         error
           ? 'border-red-600 focus:ring-red-600 focus:border-red-600'
           : 'border-slate-300 dark:border-slate-700',
+        inputClass,
       ]"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />

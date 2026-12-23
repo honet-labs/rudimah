@@ -148,7 +148,7 @@ function removeMethod(id: string) {
                 placeholder="Contoh: 123456"
                 :error="form.errors.code"
                 required
-                class="text-center font-mono tracking-widest text-lg"
+                input-class="text-center tracking-widest text-lg"
               />
               <RdButton type="submit" variant="primary" class="w-full" :loading="form.processing">
                 Aktifkan MFA
