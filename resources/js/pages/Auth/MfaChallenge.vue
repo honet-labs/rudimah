@@ -98,7 +98,7 @@ function submit() {
         </form>
 
         <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4 text-center text-xs text-slate-500 dark:text-slate-400">
-          Kehilangan akses autentikator dan kode pemulihan? Operator server dapat mereset lewat <span class="font-mono">php artisan admin:reset-password --reset-mfa</span>.
+          Kehilangan akses kode OTP? Hubungi admin untuk pengaturan ulang.
         </div>
       </div>
     </div>
