@@ -101,7 +101,7 @@ class ClaudeProvider implements AiProviderInterface
                 'x-api-key' => $apiKey,
                 'anthropic-version' => '2023-06-01',
                 'content-type' => 'application/json',
-            ])->timeout(45)->post($url, $payload);
+            ])->withoutRedirecting()->timeout(45)->post($url, $payload);
         } catch (\Throwable $e) {
             Log::error('Claude API exception', ['error' => $e->getMessage()]);
             throw new \RuntimeException("Gagal menghubungi Anthropic Claude API ({$url}): " . $e->getMessage());
@@ -236,7 +236,7 @@ Format JSON wajib:
                 'x-api-key' => $apiKey,
                 'anthropic-version' => '2023-06-01',
                 'content-type' => 'application/json',
-            ])->timeout(80)->retry(2, 500, static fn ($error) =>
+            ])->withoutRedirecting()->timeout(80)->retry(2, 500, static fn ($error) =>
                 $error instanceof \Illuminate\Http\Client\ConnectionException ||
                 ($error instanceof \Illuminate\Http\Client\RequestException && in_array($error->response->status(), [429, 502, 503, 504])), throw: false)->post($url, $payload);
         } catch (\Throwable $e) {

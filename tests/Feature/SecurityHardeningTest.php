@@ -32,7 +32,14 @@ class SecurityHardeningTest extends TestCase
 
     public function test_ai_endpoint_rejects_loopback_and_metadata_addresses(): void
     {
-        foreach (['http://127.0.0.1:11434/v1', 'http://169.254.169.254/latest/meta-data', 'http://0.0.0.0:8080', 'http://[::1]:8080'] as $endpoint) {
+        foreach ([
+            'http://127.0.0.1:11434/v1',
+            'http://169.254.169.254/latest/meta-data',
+            'http://0.0.0.0:8080',
+            'http://[::1]:8080',
+            'http://[::ffff:127.0.0.1]:8080/v1',
+            'http://[::ffff:169.254.169.254]/latest',
+        ] as $endpoint) {
             try {
                 PlatformAiService::assertSafeCustomEndpoint($endpoint);
                 $this->fail("Endpoint internal diterima: {$endpoint}");
@@ -42,6 +49,26 @@ class SecurityHardeningTest extends TestCase
         }
 
         PlatformAiService::assertSafeCustomEndpoint('https://8.8.8.8/v1');
+    }
+
+    public function test_outbound_url_guard_blocks_local_forms_but_allows_private_agents(): void
+    {
+        $guard = \App\Shared\Helpers\SafeOutboundUrl::class;
+
+        foreach ([
+            'http://[::ffff:127.0.0.1]:8080/v1',
+            'http://[::]:8080/v1',
+            'http://[fe80::1]:8080/v1',
+            'http://127.0.0.2/v1',
+            'ftp://8.8.8.8/v1',
+            'not-a-url',
+        ] as $url) {
+            $this->assertTrue($guard::targetsLocalHost($url), "Harus ditolak: {$url}");
+        }
+
+        foreach (['https://8.8.8.8/v1', 'http://10.20.0.5:11434/v1'] as $url) {
+            $this->assertFalse($guard::targetsLocalHost($url), "Harus diizinkan: {$url}");
+        }
     }
 
     public function test_deployment_files_keep_security_hardening(): void

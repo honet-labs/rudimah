@@ -57,13 +57,18 @@ class ChatWebhookController
                 $url = $media['url'] ?? '';
 
                 if (empty($base64) && !empty($url)) {
-                    try {
-                        $imgRes = \Illuminate\Support\Facades\Http::timeout(20)->get($url);
-                        if ($imgRes->successful()) {
-                            $base64 = base64_encode($imgRes->body());
+                    // URL dari payload webhook tidak boleh menunjuk layanan lokal server.
+                    if (\App\Shared\Helpers\SafeOutboundUrl::targetsLocalHost((string) $url)) {
+                        Log::warning('[ChatWebhookController] URL media ditolak karena mengarah ke alamat internal.');
+                    } else {
+                        try {
+                            $imgRes = \Illuminate\Support\Facades\Http::withoutRedirecting()->timeout(20)->get($url);
+                            if ($imgRes->successful() && strlen($imgRes->body()) <= 10 * 1024 * 1024) {
+                                $base64 = base64_encode($imgRes->body());
+                            }
+                        } catch (\Throwable $e) {
+                            Log::warning('[ChatWebhookController] Gagal mengunduh media WAHA: ' . $e->getMessage());
                         }
-                    } catch (\Throwable $e) {
-                        Log::warning('[ChatWebhookController] Gagal mengunduh media WAHA: ' . $e->getMessage());
                     }
                 }
 
@@ -93,7 +98,7 @@ class ChatWebhookController
 
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat memproses webhook.',
             ], 500);
         }
         finally {
@@ -166,7 +171,7 @@ class ChatWebhookController
 
             return response()->json([
                 'ok' => false,
-                'message' => $e->getMessage(),
+                'message' => 'Terjadi kesalahan saat memproses webhook.',
             ], 500);
         }
         finally {

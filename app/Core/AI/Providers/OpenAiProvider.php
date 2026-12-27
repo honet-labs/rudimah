@@ -56,6 +56,7 @@ class OpenAiProvider implements AiProviderInterface
 
         try {
             $response = Http::withToken($apiKey)
+                ->withoutRedirecting()
                 ->timeout(60)
                 ->post("{$endpoint}/chat/completions", $payload);
         } catch (\Throwable $e) {
@@ -220,6 +221,7 @@ Semua nominal berupa integer tanpa sen. Kembalikan hanya valid JSON.';
 
         try {
             $response = Http::withToken($apiKey)
+                ->withoutRedirecting()
                 ->timeout(80)
                 ->retry(2, 500, static fn ($error) =>
                     $error instanceof \Illuminate\Http\Client\ConnectionException ||

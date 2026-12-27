@@ -269,8 +269,7 @@ class AiAssistantController
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal memproses pesan: ' . $e->getMessage(),
-                'error' => $e->getMessage(),
+                'message' => 'Gagal memproses pesan. Silakan coba lagi beberapa saat.',
             ], 422);
         }
     }

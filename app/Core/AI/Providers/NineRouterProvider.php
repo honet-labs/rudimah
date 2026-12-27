@@ -59,6 +59,7 @@ class NineRouterProvider implements AiProviderInterface
 
         try {
             $response = Http::withToken($apiKey)
+                ->withoutRedirecting()
                 ->timeout(60)
                 ->post($url, $payload);
         } catch (\Throwable $e) {
@@ -280,6 +281,7 @@ Catatan: Semua nilai nominal berupa integer dalam satuan Rupiah (tanpa sen). Kem
 
             try {
                 $response = Http::withToken($apiKey)
+                    ->withoutRedirecting()
                     ->timeout(80)
                     ->retry(2, 1000, static fn ($error) =>
                         $error instanceof \Illuminate\Http\Client\ConnectionException ||

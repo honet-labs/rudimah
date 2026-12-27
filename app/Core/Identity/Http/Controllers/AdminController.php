@@ -322,6 +322,18 @@ class AdminController
             'model' => 'nullable|string|max:100',
         ]);
 
+        // Endpoint kustom dari form wajib lolos pemeriksaan SSRF sebelum server memanggilnya.
+        if (!empty($validated['api_endpoint'])) {
+            try {
+                PlatformAiService::assertSafeCustomEndpoint($validated['api_endpoint']);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                $msg = $e->getMessage();
+                return $request->wantsJson() || $request->ajax()
+                    ? response()->json(['success' => false, 'message' => $msg], 422)
+                    : back()->with('error', $msg);
+            }
+        }
+
         $res = PlatformAiService::testConnection(
             $validated['provider'],
             $validated['api_endpoint'] ?? null,
@@ -355,6 +367,10 @@ class AdminController
             'api_endpoint' => 'nullable|string|max:255',
             'api_key' => 'nullable|string|max:255',
         ]);
+
+        if (!empty($validated['api_endpoint'])) {
+            PlatformAiService::assertSafeCustomEndpoint($validated['api_endpoint']);
+        }
 
         $res = PlatformAiService::fetchAvailableModels(
             $validated['provider'],

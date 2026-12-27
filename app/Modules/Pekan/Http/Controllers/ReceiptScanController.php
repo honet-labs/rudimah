@@ -135,7 +135,7 @@ class ReceiptScanController
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage() ?: 'Gagal memproses struk belanja. Pastikan berkas struk terbaca jelas dan model AI vision aktif.',
+                'message' => 'Gagal memproses struk belanja. Pastikan berkas struk terbaca jelas dan model AI vision aktif.',
             ], 422);
         }
     }

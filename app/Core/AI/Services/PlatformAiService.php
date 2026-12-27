@@ -151,20 +151,10 @@ class PlatformAiService
             ]);
         }
 
-        $host = strtolower(trim($parts['host'], '[]'));
-        $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (@gethostbynamel($host) ?: []);
-        if ($ips === []) {
-            return;
-        }
-
-        foreach ($ips as $ip) {
-            $loopback = $ip === '::1' || str_starts_with($ip, '127.');
-            $linkLocal = str_starts_with($ip, '169.254.') || str_starts_with(strtolower($ip), 'fe80:');
-            if ($loopback || $linkLocal || $ip === '0.0.0.0' || $ip === '::') {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'api_endpoint' => 'Endpoint AI tidak boleh mengarah ke layanan internal server ini.',
-                ]);
-            }
+        if (\App\Shared\Helpers\SafeOutboundUrl::targetsLocalHost($endpoint)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'api_endpoint' => 'Endpoint AI tidak boleh mengarah ke layanan internal server ini.',
+            ]);
         }
     }
 
@@ -478,7 +468,7 @@ class PlatformAiService
             $url = "{$baseEndpoint}/v1beta/models?key={$apiKey}";
         }
 
-        $response = Http::timeout(15)->get($url);
+        $response = Http::withoutRedirecting()->timeout(15)->get($url);
 
         if (!$response->successful()) {
             $msg = $response->json('error.message') ?? $response->body();
@@ -527,7 +517,7 @@ class PlatformAiService
     {
         $url = static::buildModelsUrl($endpoint ?: 'https://api.openai.com/v1');
 
-        $request = Http::timeout(15);
+        $request = Http::withoutRedirecting()->timeout(15);
         if (!empty($apiKey)) {
             $request = $request->withToken($apiKey);
         }

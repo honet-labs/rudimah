@@ -88,6 +88,7 @@ class GeminiProvider implements AiProviderInterface
         try {
             // Kunci lewat header; query string bocor ke log akses/exception.
             $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                ->withoutRedirecting()
                 ->timeout(45)
                 ->post($endpoint, $payload);
         } catch (\Throwable $e) {
@@ -175,7 +176,7 @@ Format JSON wajib:
         $endpoint = "{$baseEndpoint}/v1beta/models/{$model}:generateContent";
 
         try {
-            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])->timeout(80)->retry(2, 500, static fn ($error) =>
+            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])->withoutRedirecting()->timeout(80)->retry(2, 500, static fn ($error) =>
                 $error instanceof \Illuminate\Http\Client\ConnectionException ||
                 ($error instanceof \Illuminate\Http\Client\RequestException && in_array($error->response->status(), [429, 502, 503, 504])), throw: false)->post($endpoint, [
                 'contents' => [

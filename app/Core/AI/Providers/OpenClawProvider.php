@@ -38,7 +38,7 @@ class OpenClawProvider implements AiProviderInterface
                 ];
             }
 
-            $req = Http::timeout(40);
+            $req = Http::withoutRedirecting()->timeout(40);
             if (!empty($this->apiKey)) {
                 $req = $req->withToken($this->apiKey);
             }
