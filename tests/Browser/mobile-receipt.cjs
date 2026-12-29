@@ -177,6 +177,25 @@ const server = http.createServer(async (request, response) => {
           assert.equal(order, true, `information icon before title: ${component}`);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no page overflow: ${width}/${component}`);
+        if (component === 'Pekan/Dashboard') {
+          // Aksi cepat dasbor: teks di layar lebar, ikon dalam menu titik 3 di layar kecil.
+          const kebab = page.getByRole('button', { name: 'Menu aksi cepat' });
+          if (width >= 1024) {
+            assert.equal(await kebab.isVisible(), false, `kebab hidden on desktop: ${width}`);
+            assert.equal(await page.getByTestId('header-scan-struk').isVisible(), true, `scan link visible on desktop: ${width}`);
+          } else {
+            assert.equal(await kebab.isVisible(), true, `kebab visible on small screen: ${width}`);
+            assert.equal(await page.getByTestId('header-scan-struk').isVisible(), false, `scan link collapsed: ${width}`);
+            await kebab.click();
+            assert.equal(await page.getByTestId('menu-scan-struk').isVisible(), true, `scan icon in menu: ${width}`);
+            if (width === 360) {
+              await page.screenshot({ path: path.join(evidence, 'dashboard-actions-menu-360.png'), clip: { x: 0, y: 0, width: 360, height: 260 } });
+            }
+            assert.equal(await page.getByTestId('menu-add-transaksi').isVisible(), true, `add icon in menu: ${width}`);
+            await page.keyboard.press('Escape');
+            assert.equal(await page.getByTestId('menu-add-transaksi').count(), 0, `menu closes on Escape: ${width}`);
+          }
+        }
         if (component === 'Assistant/Index') {
           // Kolom kirim harus terlihat tanpa menggeser halaman: tinggi layout memakai 100dvh, bukan 100vh.
           const composer = await page.locator('input[placeholder^="Tanyakan"]').boundingBox();

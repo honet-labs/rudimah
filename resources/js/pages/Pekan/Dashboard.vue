@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import RudimahAppShell from '../../layouts/RudimahAppShell.vue';
 import RdPageHeader from '../../design-system/RdPageHeader.vue';
 import RdCard from '../../design-system/RdCard.vue';
@@ -45,6 +45,22 @@ withDefaults(
 
 const isNominalHidden = ref(true);
 
+// Menu aksi ringkas untuk layar kecil: Tambah Transaksi & Pindai Struk sebagai ikon.
+const isActionMenuOpen = ref(false);
+const actionMenuRef = ref<HTMLElement | null>(null);
+
+function handleDocumentClick(event: MouseEvent) {
+  if (isActionMenuOpen.value && actionMenuRef.value && !actionMenuRef.value.contains(event.target as Node)) {
+    isActionMenuOpen.value = false;
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    isActionMenuOpen.value = false;
+  }
+}
+
 onMounted(() => {
   const saved = localStorage.getItem('pekan_hide_nominal');
   if (saved !== null) {
@@ -52,6 +68,14 @@ onMounted(() => {
   } else {
     isNominalHidden.value = true;
   }
+
+  document.addEventListener('click', handleDocumentClick);
+  document.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleDocumentClick);
+  document.removeEventListener('keydown', handleKeydown);
 });
 
 function toggleNominal() {
@@ -82,26 +106,27 @@ const txColumns = [
       :breadcrumbs="[{ label: 'Ruang', href: '/workspaces' }, { label: 'PEKAN', href: `/t/${tenant?.slug || ''}/apps/pekan/dashboard` }, { label: 'Dasbor' }]"
     >
       <template #actions>
-        <!-- Tombol Sensor / Buka Sensor Nominal (Default: Sembunyi) -->
+        <!-- Tombol Sensor / Buka Sensor Nominal (Default: Sembunyi); ikon saja di layar kecil -->
         <RdButton
           type="button"
           variant="outline"
           size="sm"
-          class="flex items-center gap-1.5 cursor-pointer"
+          class="flex items-center gap-1.5 shrink-0 cursor-pointer !px-2 lg:!px-2.5"
           @click="toggleNominal"
           :title="isNominalHidden ? 'Tampilkan Nominal Angka' : 'Sembunyikan Nominal Angka'"
+          :aria-label="isNominalHidden ? 'Tampilkan nominal angka' : 'Sembunyikan nominal angka'"
         >
-          <svg v-if="isNominalHidden" class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg v-if="isNominalHidden" class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
           </svg>
-          <svg v-else class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg v-else class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
           </svg>
-          <span>{{ isNominalHidden ? 'Buka Sensor' : 'Sensor Nominal' }}</span>
+          <span class="hidden lg:inline">{{ isNominalHidden ? 'Buka Sensor' : 'Sensor Nominal' }}</span>
         </RdButton>
 
-        <a :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`">
+        <a class="hidden lg:inline-block" data-testid="header-scan-struk" :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`">
           <RdButton variant="outline" size="sm" class="inline-flex items-center gap-1.5" title="Pindai Struk">
             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -112,7 +137,7 @@ const txColumns = [
             <span>Pindai Struk</span>
           </RdButton>
         </a>
-        <a :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`">
+        <a class="hidden lg:inline-block" data-testid="header-add-transaksi" :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`">
           <RdButton variant="primary" size="sm" class="inline-flex items-center gap-1.5" title="Tambah Transaksi">
             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -120,6 +145,57 @@ const txColumns = [
             <span>Tambah</span>
           </RdButton>
         </a>
+
+        <!-- Menu titik 3 (layar kecil): Tambah Transaksi & Pindai Struk sebagai ikon -->
+        <div ref="actionMenuRef" class="relative lg:hidden">
+          <RdButton
+            variant="outline"
+            size="sm"
+            class="!px-2"
+            aria-haspopup="true"
+            :aria-expanded="isActionMenuOpen"
+            aria-label="Menu aksi cepat"
+            title="Menu aksi cepat"
+            @click="isActionMenuOpen = !isActionMenuOpen"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="19" cy="12" r="1.8" />
+            </svg>
+          </RdButton>
+
+          <div
+            v-if="isActionMenuOpen"
+            class="absolute right-0 z-20 mt-2 flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg"
+          >
+            <a
+              data-testid="menu-scan-struk"
+              :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`"
+              class="inline-flex items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700"
+              title="Pindai Struk"
+              aria-label="Pindai struk"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
+              </svg>
+            </a>
+            <a
+              data-testid="menu-add-transaksi"
+              :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`"
+              class="inline-flex items-center justify-center rounded-md bg-teal-700 p-2 text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-1"
+              title="Tambah Transaksi"
+              aria-label="Tambah transaksi"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </a>
+          </div>
+        </div>
       </template>
     </RdPageHeader>
 
@@ -203,6 +279,9 @@ const txColumns = [
             </a>
           </template>
           <div class="space-y-4">
+            <p v-if="activeBudgets.length === 0" class="text-xs text-slate-500 dark:text-slate-400">
+              Belum ada anggaran aktif. Tambahkan anggaran agar pemakaian kategori terpantau.
+            </p>
             <div
               v-for="b in activeBudgets"
               :key="b.id"
@@ -236,6 +315,9 @@ const txColumns = [
         </a>
       </template>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <p v-if="activeSavings.length === 0" class="text-xs text-slate-500 dark:text-slate-400 md:col-span-2">
+          Belum ada pos tabungan aktif. Buat pos baru untuk memantau target impian.
+        </p>
         <div
           v-for="s in activeSavings"
           :key="s.id"
