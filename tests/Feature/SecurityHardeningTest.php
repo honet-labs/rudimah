@@ -80,6 +80,11 @@ class SecurityHardeningTest extends TestCase
         $this->assertStringNotContainsString('GRANT ALL PRIVILEGES ON *.*', $update);
         $this->assertStringContainsString('REDIS_PASSWORD', $update);
 
+        // Sesi menyimpan secret TOTP & kode pemulihan, jadi wajib terenkripsi juga pada instalasi baru.
+        $this->assertStringContainsString('SESSION_ENCRYPT=true', file_get_contents(base_path('installer.sh')));
+        $this->assertStringContainsString('SESSION_ENCRYPT=true', $update);
+        $this->assertStringContainsString('SESSION_ENCRYPT=true', file_get_contents(base_path('.env.example')));
+
         $this->assertStringContainsString('/backups', file_get_contents(base_path('.gitignore')));
         $this->assertStringContainsString('backups', file_get_contents(base_path('.dockerignore')));
 

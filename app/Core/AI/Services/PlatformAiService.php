@@ -592,7 +592,7 @@ class PlatformAiService
     {
         $url = static::buildModelsUrl($endpoint ?: 'https://api.9router.com/v1');
 
-        $response = Http::withToken($apiKey)->timeout(15)->get($url);
+        $response = Http::withToken($apiKey)->withoutRedirecting()->timeout(15)->get($url);
 
         if (!$response->successful()) {
             $msg = $response->json('error.message') ?? $response->body();
@@ -643,7 +643,7 @@ class PlatformAiService
             $response = Http::withHeaders([
                 'x-api-key' => $apiKey,
                 'anthropic-version' => '2023-06-01',
-            ])->timeout(15)->get($url);
+            ])->withoutRedirecting()->timeout(15)->get($url);
 
             if ($response->successful()) {
                 $data = $response->json('data') ?? [];

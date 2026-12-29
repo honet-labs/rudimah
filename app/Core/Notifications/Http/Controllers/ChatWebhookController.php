@@ -137,11 +137,11 @@ class ChatWebhookController
                 if ($fileId) {
                     $token = \App\Core\Identity\Models\SystemSetting::get('telegram_bot_token', env('TELEGRAM_BOT_TOKEN', ''));
                     if (!empty($token)) {
-                        $fileRes = \Illuminate\Support\Facades\Http::timeout(10)->get("https://api.telegram.org/bot{$token}/getFile?file_id={$fileId}");
+                        $fileRes = \Illuminate\Support\Facades\Http::withoutRedirecting()->timeout(10)->get("https://api.telegram.org/bot{$token}/getFile?file_id={$fileId}");
                         if ($fileRes->successful() && !empty($fileRes->json('result.file_path'))) {
                             $filePath = $fileRes->json('result.file_path');
-                            $downRes = \Illuminate\Support\Facades\Http::timeout(25)->get("https://api.telegram.org/file/bot{$token}/{$filePath}");
-                            if ($downRes->successful()) {
+                            $downRes = \Illuminate\Support\Facades\Http::withoutRedirecting()->timeout(25)->get("https://api.telegram.org/file/bot{$token}/{$filePath}");
+                            if ($downRes->successful() && strlen($downRes->body()) <= 10 * 1024 * 1024) {
                                 $base64 = base64_encode($downRes->body());
                                 $reply = $this->gateway->handleIncomingMedia('telegram', $chatId, $base64, 'image/jpeg', $text, $senderName);
                                 if ($reply) {

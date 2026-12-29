@@ -66,6 +66,12 @@ sed -i '/^AUTH_MODEL=/d' .env 2>/dev/null || true
 # Pastikan SESSION_DRIVER file agar tidak memicu 500 error bila redis flushing
 sed -i 's/^SESSION_DRIVER=redis/SESSION_DRIVER=file/' .env 2>/dev/null || true
 
+# Sesi menyimpan secret TOTP & kode pemulihan: wajib dienkripsi
+if ! grep -q '^SESSION_ENCRYPT=' .env 2>/dev/null; then
+    echo "SESSION_ENCRYPT=true" >> .env
+fi
+sed -i 's/^SESSION_ENCRYPT=false/SESSION_ENCRYPT=true/' .env 2>/dev/null || true
+
 # 2. Pencadangan Otomatis Sebelum Pembaruan
 echo "[*] Tahap 2: Menjalankan pencadangan data otomatis..."
 if [ -f "./backup.sh" ]; then
