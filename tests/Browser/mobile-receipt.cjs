@@ -34,6 +34,9 @@ const routes = { '/workspaces': 'WorkspaceSelector', '/t/uji/apps/pekan/transact
   '/t/uji/apps/pekan/transactions/transaction-a/edit': 'Pekan/Transactions/Edit',
   '/t/uji/apps/pekan/receipt-scan': 'Pekan/ReceiptScan/Index', '/t/uji/apps/pekan/transactions': 'Pekan/Transactions/Index',
   '/t/uji/apps/pekan/transactions/transaction-a': 'Pekan/Transactions/Detail',
+  '/t/uji/apps/pekan/budgets': 'Pekan/Budgets/Index', '/t/uji/apps/pekan/savings': 'Pekan/Savings/Index',
+  '/t/uji/apps/pekan/settings': 'Pekan/Settings/Index', '/t/uji/apps/pekan/reports': 'Pekan/Reports/Index',
+  '/t/uji/apps/pekan/reminders': 'Pekan/Reminders/Index',
   '/t/uji/apps/pekan/dashboard': 'Pekan/Dashboard', '/t/uji/apps/app1': 'App1/Index', '/t/uji/apps/app2': 'App2/Index',
   '/t/uji/assistant': 'Assistant/Index' };
 const server = http.createServer(async (request, response) => {

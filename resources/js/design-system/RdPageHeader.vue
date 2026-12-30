@@ -19,9 +19,9 @@ withDefaults(
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-    <div class="min-w-0">
-      <nav v-if="breadcrumbs.length > 0" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+  <div class="mb-6">
+    <div class="flex items-center justify-between gap-3">
+      <nav v-if="breadcrumbs.length > 0" class="flex min-w-0 items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 overflow-hidden whitespace-nowrap">
         <template v-for="(item, idx) in breadcrumbs" :key="idx">
           <span v-if="idx > 0" class="text-slate-500 dark:text-slate-400" aria-hidden="true">/</span>
           <a
@@ -36,20 +36,20 @@ withDefaults(
           </span>
         </template>
       </nav>
-      <div class="flex items-center gap-2">
-        <RdInfoTooltip
-          v-if="description"
-          :text="description"
-          title="Informasi Menu"
-          class="shrink-0"
-        />
-        <h1 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-          {{ title }}
-        </h1>
+      <div v-if="$slots.actions" class="ml-auto flex shrink-0 items-center gap-2">
+        <slot name="actions" />
       </div>
     </div>
-    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
-      <slot name="actions" />
+    <div class="mt-1 flex items-center gap-2">
+      <RdInfoTooltip
+        v-if="description"
+        :text="description"
+        title="Informasi Menu"
+        class="shrink-0"
+      />
+      <h1 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        {{ title }}
+      </h1>
     </div>
   </div>
 </template>

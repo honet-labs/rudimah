@@ -35,11 +35,17 @@ const columns = [
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Laporan' }]"
     >
       <template #actions>
-        <RdButton variant="outline" size="sm">
-          Unduh Laporan CSV
+        <RdButton variant="outline" size="sm" class="inline-flex items-center gap-1.5 !px-2 lg:!px-2.5" title="Unduh Laporan CSV" aria-label="Unduh laporan CSV">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M12 3v13m0 0l-4.5-4.5M12 16l4.5-4.5" />
+          </svg>
+          <span class="hidden lg:inline">Unduh Laporan CSV</span>
         </RdButton>
-        <RdButton variant="primary" size="sm">
-          Cetak Dokumen PDF
+        <RdButton variant="primary" size="sm" class="inline-flex items-center gap-1.5 !px-2 lg:!px-2.5" title="Cetak Dokumen PDF" aria-label="Cetak dokumen PDF">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 8V5a2 2 0 012-2h6a2 2 0 012 2v3M7 16H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v6H7z" />
+          </svg>
+          <span class="hidden lg:inline">Cetak Dokumen PDF</span>
         </RdButton>
       </template>
     </RdPageHeader>
@@ -47,7 +53,7 @@ const columns = [
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 space-y-6">
         <RdCard title="Ringkasan Performa Arus Kas">
-          <div class="grid grid-cols-3 gap-4 text-xs mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mb-6">
             <div class="p-3 border rounded-md">
               <span class="text-slate-500 dark:text-slate-400">Total Arus Masuk</span>
               <div class="text-base font-bold text-teal-800 dark:text-teal-300 mt-1">
