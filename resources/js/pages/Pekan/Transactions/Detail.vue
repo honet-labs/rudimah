@@ -127,20 +127,42 @@ const itemColumns = [
           v-if="transaction.items && transaction.items.length > 0"
           title="Rincian Baris Barang"
         >
-          <RdTable :columns="itemColumns" :items="transaction.items">
-            <template #quantity="{ value }">
-              <span class="font-mono text-slate-700 dark:text-slate-300">{{ formatQuantity(value) }}</span>
-            </template>
-            <template #price_minor="{ value }">
-              <RdMoney :amount-minor="value" />
-            </template>
-            <template #discount_minor="{ value }">
-              <RdMoney :amount-minor="value" />
-            </template>
-            <template #total_minor="{ value }">
-              <RdMoney :amount-minor="value" />
-            </template>
-          </RdTable>
+          <div class="hidden lg:block">
+            <RdTable :columns="itemColumns" :items="transaction.items">
+              <template #quantity="{ value }">
+                <span class="font-mono text-slate-700 dark:text-slate-300">{{ formatQuantity(value) }}</span>
+              </template>
+              <template #price_minor="{ value }">
+                <RdMoney :amount-minor="value" />
+              </template>
+              <template #discount_minor="{ value }">
+                <RdMoney :amount-minor="value" />
+              </template>
+              <template #total_minor="{ value }">
+                <RdMoney :amount-minor="value" />
+              </template>
+            </RdTable>
+          </div>
+
+          <!-- Ponsel & tablet: kartu per item, tanpa geser horizontal -->
+          <div class="lg:hidden space-y-2">
+            <div
+              v-for="(item, idx) in transaction.items"
+              :key="idx"
+              class="p-3 rounded-md border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs"
+            >
+              <div class="font-medium text-slate-800 dark:text-slate-100">
+                {{ item.item_name }}
+              </div>
+              <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                <span>{{ formatQuantity(item.quantity) }} × <RdMoney :amount-minor="item.price_minor" /></span>
+                <span class="font-semibold text-slate-800 dark:text-slate-100"><RdMoney :amount-minor="item.total_minor" /></span>
+              </div>
+              <div v-if="item.discount_minor" class="text-slate-500 dark:text-slate-400">
+                Diskon: <RdMoney :amount-minor="item.discount_minor" />
+              </div>
+            </div>
+          </div>
         </RdCard>
 
         <!-- Lampiran Berkas Foto Struk / Bukti -->

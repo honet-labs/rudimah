@@ -286,11 +286,11 @@ function deleteAccount() {
     </div>
 
     <!-- TAB NAVIGASI UTAMA PENGATURAN -->
-    <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-2 overflow-x-auto pb-1">
+    <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex flex-wrap gap-2 pb-1">
       <button
         type="button"
         :class="[
-          'px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
+          'px-3 sm:px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
           mainSection === 'categories'
             ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
             : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -306,7 +306,7 @@ function deleteAccount() {
       <button
         type="button"
         :class="[
-          'px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
+          'px-3 sm:px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
           mainSection === 'accounts'
             ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
             : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -322,7 +322,7 @@ function deleteAccount() {
       <button
         type="button"
         :class="[
-          'px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
+          'px-3 sm:px-4 py-2.5 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-2 shrink-0 cursor-pointer',
           mainSection === 'notifications'
             ? 'border-teal-600 text-teal-700 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/20'
             : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -346,7 +346,7 @@ function deleteAccount() {
         </template>
 
         <!-- Filter Sub-Tab Kategori -->
-        <div class="border-b border-slate-200 dark:border-slate-800 mb-4 flex gap-1 sm:gap-2 overflow-x-auto pb-1 -mb-px">
+        <div class="border-b border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap gap-1 sm:gap-2 pb-1 -mb-px">
           <button
             type="button"
             :class="[

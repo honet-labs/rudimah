@@ -182,6 +182,7 @@ Route::prefix('t/{tenantSlug}')->middleware(['auth', 'verified', EnsureMfaVerifi
 
             // Laporan & Pengaturan
             Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
             Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 
             // Manajemen Kategori Transaksi

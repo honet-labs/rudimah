@@ -36,7 +36,7 @@ withDefaults(
           </span>
         </template>
       </nav>
-      <div v-if="$slots.actions" class="ml-auto flex shrink-0 items-center gap-2">
+      <div v-if="$slots.actions" class="ml-auto flex shrink-0 items-center gap-2 [&>*]:min-h-10 [&>*]:min-w-10">
         <slot name="actions" />
       </div>
     </div>

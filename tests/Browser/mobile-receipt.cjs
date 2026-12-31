@@ -28,7 +28,11 @@ const props = { tenant, tenants: [tenant], user: { id: 'user-a', name: 'Pengguna
   settings: { is_custom: false, provider: 'fixture', model: 'test', api_endpoint: null, has_custom_key: false,
     system_instructions: null, is_enabled: true, temperature: 0.7 },
   platform_config: { provider: 'fixture', provider_name: 'Fixture', model: 'test', api_endpoint: '', has_api_key: true, is_configured: true },
-  can_manage_settings: true, available_providers: [{ code: 'fixture', name: 'Fixture', description: '' }] };
+  can_manage_settings: true, available_providers: [{ code: 'fixture', name: 'Fixture', description: '' }],
+  report: { period: 'month', period_label: 'Bulan Berjalan', from: '2026-12-01', to: '2026-12-31',
+    income_minor: 0, expense_minor: 45000, net_minor: -45000, savings_ratio: 0,
+    breakdown: [{ category: 'Konsumsi Harian', total_minor: 45000, percentage: 100 }] },
+  periods: { month: 'Bulan Berjalan', last_month: 'Bulan Lalu', quarter: 'Kuartal Berjalan', year: 'Tahun Kalender' } };
 let submittedMultipart = '';
 const routes = { '/workspaces': 'WorkspaceSelector', '/t/uji/apps/pekan/transactions/create': 'Pekan/Transactions/Create',
   '/t/uji/apps/pekan/transactions/transaction-a/edit': 'Pekan/Transactions/Edit',
