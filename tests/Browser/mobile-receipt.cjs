@@ -20,7 +20,8 @@ const transaction = { id: 'transaction-a', description: 'Belanja Uji', type: 'ex
 const props = { tenant, tenants: [tenant], user: { id: 'user-a', name: 'Pengguna Uji', email: 'test@example.test' },
   auth: { user: { id: 'user-a', name: 'Pengguna Uji' } }, apps: [], csrf_token: 'test-only',
   accounts: [{ id: 'cash', name: 'Kas', account_type: 'cash' }], categories: [], transaction, transactions: [transaction],
-  summary: { incomeMinor: 0, expenseMinor: 45000, netMinor: -45000, savingsMinor: 0 },
+  summary: { incomeMinor: 0, expenseMinor: 45000, budgetSpentMinor: 0, savingsMinor: 0 },
+  cashFlow: { startDate: '2026-11-01', endDate: '2026-11-30', incomeMinor: 60000, expenseMinor: 45000, error: null },
   activeBudgets: [], activeSavings: [], recentTransactions: [transaction],
   ai_engine: { is_configured: true, provider_name: 'Fixture', model: 'test' },
   conversations: [{ id: 'conv-a', title: 'Percakapan Uji', provider: 'fixture', model: 'test',
@@ -74,7 +75,11 @@ const server = http.createServer(async (request, response) => {
     return response.end();
   }
   const component = routes[url.pathname] || 'App1/Index';
-  const page = { component, props, url: url.pathname, version: null };
+  const page = { component, props, url: url.pathname + url.search, version: null };
+  if (component === 'Pekan/Dashboard' && url.searchParams.has('start_date')) {
+    page.props = { cashFlow: { startDate: url.searchParams.get('start_date'), endDate: url.searchParams.get('end_date'),
+      incomeMinor: 70000, expenseMinor: 20000, error: null } };
+  }
   if (request.headers['x-inertia']) {
     response.writeHead(200, { 'Content-Type': 'application/json', 'X-Inertia': 'true' });
     return response.end(JSON.stringify(page));
@@ -216,6 +221,16 @@ const server = http.createServer(async (request, response) => {
             await page.keyboard.press('Escape');
             assert.equal(await page.getByTestId('menu-add-transaksi').count(), 0, `menu closes on Escape: ${width}`);
           }
+          const reveal = page.getByRole('button', { name: 'Tampilkan nominal angka' });
+          assert.equal(await page.getByText('Grafik disembunyikan.', { exact: false }).isVisible(), true);
+          await reveal.press('Enter');
+          await page.getByText('Rp 60.000', { exact: true }).waitFor();
+          await page.getByLabel('Tanggal awal').fill('2026-11-02');
+          await page.getByLabel('Tanggal akhir').fill('2026-11-20');
+          await page.getByRole('button', { name: 'Terapkan Rentang' }).click();
+          await page.getByText('Rp 70.000', { exact: true }).waitFor();
+          assert.match(new URL(page.url()).search, /start_date=2026-11-02/);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }
         if (component === 'Assistant/Index') {
           // Kolom kirim harus terlihat tanpa menggeser halaman: tinggi layout memakai 100dvh, bukan 100vh.
@@ -230,6 +245,10 @@ const server = http.createServer(async (request, response) => {
           }, theme);
           await page.waitForTimeout(300);
           await page.screenshot({ path: path.join(evidence, `${component.replaceAll('/', '-')}-${width}-${theme}.png`), fullPage: true });
+        }
+        if (component === 'Pekan/Dashboard') {
+          await page.getByRole('button', { name: 'Sembunyikan nominal angka' }).press('Enter');
+          await page.getByText('Grafik disembunyikan.', { exact: false }).waitFor();
         }
       }
     }

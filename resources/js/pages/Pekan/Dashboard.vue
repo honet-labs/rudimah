@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { router } from '@inertiajs/vue3';
+import RdInput from '../../design-system/RdInput.vue';
 import RudimahAppShell from '../../layouts/RudimahAppShell.vue';
 import RdPageHeader from '../../design-system/RdPageHeader.vue';
 import RdCard from '../../design-system/RdCard.vue';
@@ -12,7 +14,7 @@ import RdInfoTooltip from '../../design-system/RdInfoTooltip.vue';
 import type { User, Tenant } from '../../types/core';
 import type { Transaction, FinanceBudget, FinanceSavings } from '../../types/pekan';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     user?: User;
     tenant: Tenant;
@@ -21,9 +23,10 @@ withDefaults(
     summary?: {
       incomeMinor: number;
       expenseMinor: number;
-      netMinor: number;
+      budgetSpentMinor: number;
       savingsMinor: number;
     };
+    cashFlow: { startDate: string; endDate: string; incomeMinor: number; expenseMinor: number; error: string | null };
     recentTransactions?: Transaction[];
     activeBudgets?: FinanceBudget[];
     activeSavings?: FinanceSavings[];
@@ -34,7 +37,7 @@ withDefaults(
     summary: () => ({
       incomeMinor: 0,
       expenseMinor: 0,
-      netMinor: 0,
+      budgetSpentMinor: 0,
       savingsMinor: 0,
     }),
     recentTransactions: () => [],
@@ -44,6 +47,44 @@ withDefaults(
 );
 
 const isNominalHidden = ref(true);
+const startDate = ref(props.cashFlow.startDate);
+const endDate = ref(props.cashFlow.endDate);
+const isUpdating = ref(false);
+const requestError = ref('');
+
+watch(() => props.cashFlow, (flow) => {
+  if (!flow.error) {
+    startDate.value = flow.startDate;
+    endDate.value = flow.endDate;
+  }
+});
+
+const cashFlowBars = computed(() => [
+  { label: 'Pemasukan', value: props.cashFlow.incomeMinor, color: 'bg-teal-700 dark:bg-teal-400' },
+  { label: 'Pengeluaran', value: props.cashFlow.expenseMinor, color: 'bg-slate-600 dark:bg-slate-400' },
+]);
+const cashFlowMax = computed(() => Math.max(0, props.cashFlow.incomeMinor, props.cashFlow.expenseMinor));
+
+function applyCashFlowRange() {
+  if (isUpdating.value) return;
+
+  requestError.value = '';
+  isUpdating.value = true;
+  let completed = false;
+  router.get(`/t/${props.tenant.slug}/apps/pekan/dashboard`, {
+    start_date: startDate.value,
+    end_date: endDate.value,
+  }, {
+    only: ['cashFlow'],
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => { completed = true; },
+    onFinish: () => {
+      isUpdating.value = false;
+      if (!completed) requestError.value = 'Grafik gagal diperbarui. Coba terapkan rentang lagi.';
+    },
+  });
+}
 
 // Menu aksi ringkas untuk layar kecil: Tambah Transaksi & Pindai Struk sebagai ikon.
 const isActionMenuOpen = ref(false);
@@ -223,11 +264,11 @@ const txColumns = [
 
       <RdCard padding>
         <div class="flex items-center gap-1.5">
-          <RdInfoTooltip text="Surplus atau selisih antara pemasukan dan pengeluaran bulan berjalan" size="sm" title="Saldo Kas" />
-          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Saldo Kas Bersih</span>
+          <RdInfoTooltip text="Jumlah pengeluaran yang terpakai di semua pos anggaran yang berlaku hari ini" size="sm" title="Anggaran Aktif" />
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Penggunaan Anggaran</span>
         </div>
         <div class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-1">
-          <RdMoney :amount-minor="summary.netMinor" :masked="isNominalHidden" />
+          <RdMoney :amount-minor="summary.budgetSpentMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
 
@@ -242,11 +283,44 @@ const txColumns = [
       </RdCard>
     </div>
 
+    <RdCard title="Pemasukan dan Pengeluaran" class="mb-6">
+      <form class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_auto] xl:items-end" @submit.prevent="applyCashFlowRange">
+        <RdInput v-model="startDate" type="date" label="Tanggal awal" :max="endDate || undefined" required input-class="min-h-11 min-w-0 dark:scheme-dark" />
+        <RdInput v-model="endDate" type="date" label="Tanggal akhir" :min="startDate || undefined" required input-class="min-h-11 min-w-0 dark:scheme-dark" />
+        <RdButton type="submit" class="min-h-11 sm:col-span-2 xl:col-span-1" :disabled="isUpdating">
+          {{ isUpdating ? 'Memuat grafik...' : 'Terapkan Rentang' }}
+        </RdButton>
+      </form>
+      <p v-if="requestError || cashFlow.error" role="alert" class="mt-3 text-sm text-red-700 dark:text-red-400">
+        {{ requestError || cashFlow.error }}
+      </p>
+      <div class="mt-5 space-y-3" aria-live="polite" :aria-busy="isUpdating">
+        <p class="text-xs text-slate-600 dark:text-slate-300">
+          <RdDateTime :value="cashFlow.startDate" format="date" /> sampai <RdDateTime :value="cashFlow.endDate" format="date" />
+        </p>
+        <p v-if="isNominalHidden" class="text-sm text-slate-600 dark:text-slate-300">
+          Grafik disembunyikan. Tampilkan nominal untuk melihat perbandingan.
+        </p>
+        <p v-else-if="cashFlowMax === 0" class="text-sm text-slate-600 dark:text-slate-300">
+          Tidak ada pemasukan atau pengeluaran dalam rentang ini. Coba tanggal lain.
+        </p>
+        <div v-for="bar in !isNominalHidden && cashFlowMax > 0 ? cashFlowBars : []" :key="bar.label">
+          <div class="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-medium">
+            <span>{{ bar.label }}</span>
+            <RdMoney :amount-minor="bar.value" />
+          </div>
+          <div aria-hidden="true" class="h-4 rounded-sm bg-slate-100 dark:bg-slate-800">
+            <div class="h-full rounded-sm" :class="bar.color" :style="{ width: `${bar.value / cashFlowMax * 100}%` }"></div>
+          </div>
+        </div>
+      </div>
+    </RdCard>
+
     <!-- Grid Tengah: Transaksi Terkini & Status Anggaran -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
       <!-- Tabel Transaksi Terkini (2 Kolom) -->
       <div class="lg:col-span-2">
-        <RdCard title="Transaksi Terkini" description="5 transaksi terbaru yang dicatat dalam ruang ini">
+        <RdCard title="Transaksi Terkini" description="Maksimal 10 transaksi terbaru di ruang ini">
           <template #actions>
             <a :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions`" class="text-xs text-teal-700 dark:text-teal-400 font-semibold hover:underline">
               Lihat Semua
@@ -297,7 +371,7 @@ const txColumns = [
                   :style="{ width: `${Math.min(b.progress_percent || 0, 100)}%` }"
                 ></div>
               </div>
-              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-[11px]">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>Terpakai: <RdMoney :amount-minor="b.spent_amount_minor" :masked="isNominalHidden" /></span>
                 <span>Batas: <RdMoney :amount-minor="b.amount_limit_minor" :masked="isNominalHidden" /></span>
               </div>

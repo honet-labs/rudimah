@@ -8,6 +8,7 @@ use App\Modules\Pekan\Models\FinanceBudget;
 use App\Modules\Pekan\Models\FinanceSavings;
 use App\Modules\Pekan\Models\FinanceTransaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,23 +19,38 @@ class DashboardController
         $tenant = TenantContext::get();
         $user = $request->user();
 
-        $startOfMonth = now()->startOfMonth()->toDateString();
-        $endOfMonth = now()->endOfMonth()->toDateString();
+        $today = now();
+        $startOfMonth = $today->copy()->startOfMonth()->toDateString();
+        $endOfMonth = $today->copy()->endOfMonth()->toDateString();
 
-        $incomeMinor = (int) FinanceTransaction::where('type', 'income')
-            ->whereBetween('transaction_date', [$startOfMonth, $endOfMonth])
-            ->sum('amount_minor');
+        $range = $request->only(['start_date', 'end_date']);
+        $rangeError = null;
+        if ($range && Validator::make($range, [
+            'start_date' => 'required|date_format:Y-m-d',
+            'end_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
+        ])->fails()) {
+            $rangeError = 'Isi kedua tanggal. Tanggal akhir tidak boleh sebelum tanggal awal.';
+        }
+        $start = $rangeError ? $startOfMonth : ($range['start_date'] ?? $startOfMonth);
+        $end = $rangeError ? $endOfMonth : ($range['end_date'] ?? $endOfMonth);
 
-        $expenseMinor = (int) FinanceTransaction::where('type', 'expense')
-            ->whereBetween('transaction_date', [$startOfMonth, $endOfMonth])
-            ->sum('amount_minor');
+        $cashFlow = static fn (string $from, string $to) => FinanceTransaction::query()
+            ->whereIn('type', ['income', 'expense'])
+            ->whereBetween('transaction_date', [$from, $to])
+            ->groupBy('type')
+            ->selectRaw('type, SUM(amount_minor) as total')
+            ->pluck('total', 'type');
+
+        $monthTotals = $cashFlow($startOfMonth, $endOfMonth);
+        $rangeTotals = $start === $startOfMonth && $end === $endOfMonth ? $monthTotals : $cashFlow($start, $end);
 
         $savingsMinor = (int) FinanceSavings::where('status', 'active')->sum('current_amount_minor');
 
         $recentTransactions = FinanceTransaction::with(['category'])
             ->orderByDesc('transaction_date')
             ->orderByDesc('created_at')
-            ->limit(5)
+            ->orderByDesc('id')
+            ->limit(10)
             ->get()
             ->map(function ($tx) {
                 return [
@@ -51,6 +67,8 @@ class DashboardController
 
         $activeBudgets = FinanceBudget::with('category')
             ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('start_date')->orWhere('start_date', '<=', $today->toDateString()))
+            ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', $today->toDateString()))
             ->get();
         foreach ($activeBudgets as $budget) {
             $budget->recalculateSpentAmount();
@@ -71,10 +89,17 @@ class DashboardController
             'tenants' => $tenants,
             'apps' => AppRegistry::all(),
             'summary' => [
-                'incomeMinor' => $incomeMinor,
-                'expenseMinor' => $expenseMinor,
-                'netMinor' => $incomeMinor - $expenseMinor,
+                'incomeMinor' => (int) ($monthTotals['income'] ?? 0),
+                'expenseMinor' => (int) ($monthTotals['expense'] ?? 0),
+                'budgetSpentMinor' => $activeBudgets->sum('spent_amount_minor'),
                 'savingsMinor' => $savingsMinor,
+            ],
+            'cashFlow' => [
+                'startDate' => $start,
+                'endDate' => $end,
+                'incomeMinor' => (int) ($rangeTotals['income'] ?? 0),
+                'expenseMinor' => (int) ($rangeTotals['expense'] ?? 0),
+                'error' => $rangeError,
             ],
             'recentTransactions' => $recentTransactions,
             'activeBudgets' => $activeBudgets,
