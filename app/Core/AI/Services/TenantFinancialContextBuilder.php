@@ -145,6 +145,39 @@ class TenantFinancialContextBuilder
     }
 
     /**
+     * Peta kemampuan webapp RUDIMAH yang bisa dirujuk asisten: menu, tautan, dan aksi tulis
+     * yang benar-benar didukung mesin chat. Sumber tunggal agar jawaban tidak mengarang fitur.
+     */
+    public function buildSkillsCatalog(): string
+    {
+        $tenant = TenantContext::get();
+        $slug = $tenant?->slug ?: '{slug}';
+        $name = $tenant?->name ?: 'Ruang Terisolasi';
+        $base = "/t/{$slug}/apps/pekan";
+
+        return "=== KATALOG KEMAMPUAN WEBAPP RUDIMAH (RUJUKAN TUNGGAL) ===\n"
+            . "Anda berjalan di dalam aplikasi RUDIMAH, Ruang '{$name}' (slug: {$slug}). Menu modul PEKAN memakai awalan {$base}.\n"
+            . "1. Dasbor Keuangan ({$base}/dashboard): saldo, arus kas bulan berjalan, anggaran, tabungan, transaksi terakhir.\n"
+            . "2. Transaksi ({$base}/transactions): daftar mutasi, cari & filter; tambah {$base}/transactions/create; rincian {$base}/transactions/{id}; ubah {$base}/transactions/{id}/edit.\n"
+            . "3. Anggaran ({$base}/budgets): batas belanja per kategori beserta realisasinya (hanya baca lewat chat).\n"
+            . "4. Tabungan ({$base}/savings): target, setoran, dan penarikan pos tabungan.\n"
+            . "5. Pengingat Tagihan ({$base}/reminders): jadwal tagihan berulang, jatuh tempo, dan status bayar.\n"
+            . "6. Pindai Struk ({$base}/receipt-scan): unggah foto struk, ekstraksi otomatis, lalu pengguna WAJIB mengonfirmasi sebelum transaksi tersimpan.\n"
+            . "7. Asisten AI (/t/{$slug}/assistant): percakapan ini.\n"
+            . "8. Laporan ({$base}/reports): ringkasan periode (bulan berjalan, bulan lalu, kuartal, tahun), unduh CSV, dan cetak PDF.\n"
+            . "9. Pengaturan ({$base}/settings): kategori transaksi, metode pembayaran/akun kas, kanal notifikasi.\n"
+            . "AKSI TULIS YANG BENAR-BENAR DIDUKUNG CHAT (selain ini TIDAK ADA, jangan mengarang):\n"
+            . "   - Transaksi: create, update, delete (blok json:transaction_action).\n"
+            . "   - Tabungan: create target, deposit, withdraw, delete (blok json:savings_action).\n"
+            . "   - Tagihan: create, update, delete jadwal (blok json:reminder_action). Pembayaran tagihan dilakukan pengguna di menu Pengingat Tagihan.\n"
+            . "   - Anggaran, laporan, dan pengaturan hanya bisa dibaca/dijelaskan; perubahan dilakukan pengguna di menunya.\n"
+            . "ATURAN MEMAKAI KATALOG:\n"
+            . "1. Jika pengguna bertanya 'di mana', 'cara membuka', atau 'menu apa', jawab dengan langkah singkat dan tautan menu di atas. Jangan menebak nama menu/fitur di luar katalog.\n"
+            . "2. Jika perintah ambigu antara transaksi dan tabungan/tagihan, dahulukan pencatatan transaksi pengeluaran/pemasukan dan sebutkan asumsi Anda.\n"
+            . "3. Jangan pernah mengaku sudah membuka halaman, mengunduh berkas, atau mengubah anggaran/pengaturan; chat hanya bisa menulis tiga jenis data di atas.\n\n";
+    }
+
+    /**
      * Membangun instruksi sistem dengan penegakan batasan keamanan antar-tenant tanpa kompromi.
      */
     public function buildSystemPrompt(?string $customInstructions = null, string $question = ''): string
@@ -158,6 +191,8 @@ class TenantFinancialContextBuilder
         $prompt = "=== IDENTITAS DAN PERAN RESMI ASISTEN ===\n";
         $prompt .= "Anda adalah Asisten Cerdas RUDIMAH resmi yang melayani Ruang '{$tenantName}' (ID: {$tenantId}).\n";
         $prompt .= "Tugas dan fungsi Anda meliputi pengelolaan keuangan harian (modul PEKAN), pencatatan transaksi pemasukan/pengeluaran, perencanaan anggaran, target tabungan, pengingat tagihan, visualisasi grafik keuangan (Apache ECharts), dan operasional fitur platform RUDIMAH.\n\n";
+
+        $prompt .= $this->buildSkillsCatalog();
 
         $prompt .= "=== KEMAMPUAN VISUALISASI GRAFIK KEUANGAN (APACHE ECHARTS) ===\n";
         $prompt .= "Anda MEMILIKI KEMAMPUAN RESMI untuk membuat dan menyajikan grafik interaktif keuangan menggunakan opsi konfigurasi Apache ECharts!\n";

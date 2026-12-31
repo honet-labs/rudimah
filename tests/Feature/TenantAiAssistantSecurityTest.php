@@ -87,6 +87,40 @@ class TenantAiAssistantSecurityTest extends TestCase
         TenantContext::clear();
     }
 
+    public function test_system_prompt_includes_rudimah_menu_catalog_with_tenant_slug(): void
+    {
+        $tenant = new Tenant([
+            'id' => (string) Str::uuid(),
+            'code' => 'tenant-katalog',
+            'name' => 'Keluarga Katalog',
+            'slug' => 'katalog-uji',
+            'status' => 'active',
+        ]);
+        TenantContext::set($tenant);
+
+        $prompt = (new TenantFinancialContextBuilder())->buildSystemPrompt();
+
+        $this->assertStringContainsString('KATALOG KEMAMPUAN WEBAPP RUDIMAH', $prompt);
+        $this->assertStringContainsString('Keluarga Katalog', $prompt);
+        $this->assertStringContainsString('/t/katalog-uji/apps/pekan/transactions/create', $prompt);
+        $this->assertStringContainsString('/t/katalog-uji/apps/pekan/receipt-scan', $prompt);
+        $this->assertStringContainsString('/t/katalog-uji/apps/pekan/reports', $prompt);
+        $this->assertStringNotContainsString('?->', $prompt);
+        $this->assertStringContainsString('AKSI TULIS YANG BENAR-BENAR DIDUKUNG CHAT', $prompt);
+
+        TenantContext::clear();
+    }
+
+    public function test_skills_catalog_still_works_without_tenant_context(): void
+    {
+        TenantContext::clear();
+
+        $catalog = (new TenantFinancialContextBuilder())->buildSkillsCatalog();
+
+        $this->assertStringContainsString('/t/{slug}/apps/pekan/transactions', $catalog);
+        $this->assertStringNotContainsString('?->', $catalog);
+    }
+
     public function test_cross_tenant_conversation_isolation_blocks_unauthorized_access(): void
     {
         $tenantAId = (string) Str::uuid();
