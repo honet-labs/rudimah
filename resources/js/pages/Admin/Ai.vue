@@ -480,7 +480,7 @@ async function detectModels(provider: ProviderCode) {
             </RdButton>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800 items-start">
             <RdSelect
               v-model="aiForm.active_provider"
               label="Penyedia AI Aktif Platform"
@@ -506,7 +506,7 @@ async function detectModels(provider: ProviderCode) {
         </div>
 
         <!-- Navigasi Tab Pengaturan Tiap Penyedia AI -->
-        <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-1 sm:gap-2 overflow-x-auto pb-1 -mb-px">
+        <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex flex-wrap gap-1 sm:gap-2 pb-1 -mb-px">
           <button
             v-for="tab in providerTabs"
             :key="tab.code"

@@ -417,7 +417,7 @@ const transactionColumns = [
         </div>
 
         <!-- 1. Tampilan Desktop (Tabel Fit Penuh Tanpa Scrollbar Horizontal, Scroll Internal Vertikal saat Transaksi > 8-10 Baris) -->
-        <div class="hidden md:block overflow-hidden">
+        <div class="hidden lg:block overflow-hidden">
           <RdTable
             :columns="transactionColumns"
             :items="filteredBudgetTransactions"
@@ -524,7 +524,7 @@ const transactionColumns = [
         </div>
 
         <!-- 2. Tampilan Mobile & Tablet Kecil (Daftar Kartu Responsif Vertikal) -->
-        <div class="block md:hidden">
+        <div class="lg:hidden">
           <!-- Loading State Mobile -->
           <div v-if="isLoadingTransactions" class="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
             <div class="flex items-center justify-center gap-2">

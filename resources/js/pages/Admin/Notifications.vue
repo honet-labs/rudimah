@@ -158,7 +158,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
     </div>
 
     <!-- Ringkasan Status Kanal -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
       <div class="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shadow-xs">
         <div class="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
           <div class="flex items-center gap-1.5 sm:gap-2">
@@ -187,7 +187,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
         </RdBadge>
       </div>
 
-      <div class="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shadow-xs sm:col-span-2 lg:col-span-1">
+      <div class="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3 shadow-xs">
         <div class="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Telegram Bot</span>
@@ -209,7 +209,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
       class="mb-8"
     >
       <!-- Navigasi Tab Saluran -->
-      <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex gap-1 sm:gap-2 overflow-x-auto pb-1 -mb-px">
+      <div class="border-b border-slate-200 dark:border-slate-800 mb-6 flex flex-wrap gap-1 sm:gap-2 pb-1 -mb-px">
         <button
           type="button"
           :class="[

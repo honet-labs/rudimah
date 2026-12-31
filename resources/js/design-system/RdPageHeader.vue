@@ -22,7 +22,7 @@ withDefaults(
 <template>
   <div class="mb-6">
     <div class="flex items-center justify-between gap-3">
-      <nav v-if="breadcrumbs.length > 0" class="flex min-w-0 items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 overflow-hidden whitespace-nowrap">
+      <nav v-if="breadcrumbs.length > 0" class="hidden sm:flex min-w-0 items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 overflow-hidden whitespace-nowrap">
         <template v-for="(item, idx) in breadcrumbs" :key="idx">
           <span v-if="idx > 0" class="text-slate-500 dark:text-slate-400" aria-hidden="true">/</span>
           <a

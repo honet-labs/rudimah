@@ -180,7 +180,7 @@ const activeAiDetail = computed(() => {
     </div>
 
     <!-- Hub Navigasi Cepat Modul Administrasi -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
       <!-- Card 1: Penyedia AI Terpusat -->
       <RdCard padding class="flex flex-col justify-between">
         <div class="space-y-2">

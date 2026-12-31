@@ -32,7 +32,19 @@ const props = { tenant, tenants: [tenant], user: { id: 'user-a', name: 'Pengguna
   report: { period: 'month', period_label: 'Bulan Berjalan', from: '2026-12-01', to: '2026-12-31',
     income_minor: 0, expense_minor: 45000, net_minor: -45000, savings_ratio: 0,
     breakdown: [{ category: 'Konsumsi Harian', total_minor: 45000, percentage: 100 }] },
-  periods: { month: 'Bulan Berjalan', last_month: 'Bulan Lalu', quarter: 'Kuartal Berjalan', year: 'Tahun Kalender' } };
+  periods: { month: 'Bulan Berjalan', last_month: 'Bulan Lalu', quarter: 'Kuartal Berjalan', year: 'Tahun Kalender' },
+  is_super_admin: true,
+  systemStats: { totalTenants: 3, totalUsers: 5, dbEngine: 'MariaDB 11 (InnoDB)', redisConnected: true, appVersion: '1.0.0-rudimah' },
+  recentTenants: [{ id: 'tenant-a', name: 'Keluarga Uji', slug: 'uji', status: 'active', members_count: 2, created_at: '2026-11-01' }],
+  recentUsers: [{ id: 'user-a', name: 'Pengguna Uji', email: 'test@example.test', is_super_admin: true, has_mfa: true, workspaces_count: 1, created_at: '2026-11-01' }],
+  tenantsList: [{ id: 'tenant-a', name: 'Keluarga Uji', slug: 'uji', status: 'active', members_count: 2, created_at: '2026-11-01' }],
+  usersList: [{ id: 'user-a', name: 'Pengguna Uji', email: 'test@example.test', is_super_admin: true, has_mfa: true, workspaces_count: 1, created_at: '2026-11-01' }],
+  aiSettings: { active_provider: 'fixture', is_enabled: true,
+    providers: { fixture: { name: 'Fixture', is_configured: true, has_api_key: true, api_endpoint: '', model: 'test' } } },
+  notificationSettings: {
+    mail: { enabled: true, host: 'smtp.example.test', port: 587, username: 'noreply', has_password: true, encryption: 'tls', from_address: 'noreply@example.test', from_name: 'RUDIMAH Notifikasi', is_configured: true },
+    telegram: { enabled: false, has_bot_token: false, bot_username: '', is_configured: false },
+    whatsapp: { enabled: false, waha_api_url: 'http://waha:3000', has_api_key: false, waha_session: 'default', is_configured: false } } };
 let submittedMultipart = '';
 const routes = { '/workspaces': 'WorkspaceSelector', '/t/uji/apps/pekan/transactions/create': 'Pekan/Transactions/Create',
   '/t/uji/apps/pekan/transactions/transaction-a/edit': 'Pekan/Transactions/Edit',
@@ -42,7 +54,9 @@ const routes = { '/workspaces': 'WorkspaceSelector', '/t/uji/apps/pekan/transact
   '/t/uji/apps/pekan/settings': 'Pekan/Settings/Index', '/t/uji/apps/pekan/reports': 'Pekan/Reports/Index',
   '/t/uji/apps/pekan/reminders': 'Pekan/Reminders/Index',
   '/t/uji/apps/pekan/dashboard': 'Pekan/Dashboard', '/t/uji/apps/app1': 'App1/Index', '/t/uji/apps/app2': 'App2/Index',
-  '/t/uji/assistant': 'Assistant/Index' };
+  '/t/uji/assistant': 'Assistant/Index',
+  '/admin': 'Admin/Dashboard', '/admin/workspaces': 'Admin/Workspaces', '/admin/users': 'Admin/Users',
+  '/admin/ai': 'Admin/Ai', '/admin/notifications': 'Admin/Notifications', '/admin/apps': 'Admin/Apps' };
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (url.pathname === '/proof.png') { response.setHeader('Content-Type', 'image/png'); return response.end(image); }
@@ -214,6 +228,7 @@ const server = http.createServer(async (request, response) => {
             document.documentElement.classList.toggle('dark', theme === 'dark');
             document.documentElement.setAttribute('data-theme', theme);
           }, theme);
+          await page.waitForTimeout(300);
           await page.screenshot({ path: path.join(evidence, `${component.replaceAll('/', '-')}-${width}-${theme}.png`), fullPage: true });
         }
       }
