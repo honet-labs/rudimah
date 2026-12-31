@@ -706,6 +706,9 @@ class TenantAssistantService
         // 6b. Deteksi dan Eksekusi Tindakan Tagihan & Pengingat (Reminder Actions)
         $recordedReminders = [];
         [$parsedReminderActions, $cleanedFromReminder] = $this->extractReminderActions($replyContent, $userMessageText);
+        if (trim($cleanedFromReminder) !== '') {
+            $replyContent = $cleanedFromReminder;
+        }
         if ($viewerBlocked) {
             $parsedReminderActions = [];
         }
@@ -868,6 +871,9 @@ class TenantAssistantService
         // 6c. Deteksi dan Eksekusi Tindakan Tabungan (Savings Actions)
         $recordedSavings = [];
         [$parsedSavingsActions, $cleanedFromSavings] = $this->extractSavingsActions($replyContent, $userMessageText);
+        if (trim($cleanedFromSavings) !== '') {
+            $replyContent = $cleanedFromSavings;
+        }
         if ($viewerBlocked) {
             $parsedSavingsActions = [];
         }

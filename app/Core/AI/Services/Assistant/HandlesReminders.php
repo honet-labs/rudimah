@@ -12,6 +12,17 @@ trait HandlesReminders
      */
     protected function extractReminderActions(string $replyContent, string $userMessageText): array
     {
+        // Gerbang tulis deterministik: tanpa permintaan tagihan dari pengguna, blok reminder_action
+        // dari balasan AI dibuang agar permintaan transaksi tidak berubah menjadi jadwal tagihan.
+        $isReminderScheduleIntent = (bool) preg_match('/\b(?:masuk(?:in|kan)?|jadwal(?:kan)?|tambah(?:kan)?|catat|catet|simpan|buat(?:kan)?|ingatkan)\s+(?:ini\s+)?(?:ke\s+tagihan|tagihan|jadwal\s+tagihan|pengingat)\b/i', $userMessageText)
+            || (bool) preg_match('/\b(jadwal(?:kan)?|pengingat)\s+tagihan\b/i', $userMessageText)
+            || (bool) preg_match('/\btagihan\b.*?\b(?:setiap|tiap|jatuh\s+tempo|bulanan|mingguan|tahunan)\b/i', $userMessageText)
+            || (bool) preg_match('/\btagihan\s+([A-Za-z0-9\s]{2,30}?)\s+(?:sebesar\s+)?(?:rp\.?|idr)?\s*[\d\.,]+(?:\s*(?:ribu|rb|k|juta|jt))?/i', $userMessageText);
+
+        if (!$isReminderScheduleIntent) {
+            return [[], $this->stripReminderActionBlocks($replyContent)];
+        }
+
         // 1. Ekstraksi Primer: Blok ```json:reminder_action ... ``` atau ```reminder_action ... ``` atau ```json ... ``` dengan payload reminder
         if (preg_match('/```(?:json:reminder_action|reminder_action|json)?\s*([\s\S]*?)\s*```/i', $replyContent, $fenceMatches)) {
             $codeBlock = trim($fenceMatches[1]);
@@ -41,23 +52,28 @@ trait HandlesReminders
             }
         }
 
-        // 3. Ekstraksi Heuristik jika pengguna berniat menjadwalkan/memasukkan tagihan ATAU jika AI mengonfirmasi penjadwalan tagihan
-        $isReminderScheduleIntent = (bool) preg_match('/\b(?:masuk(?:in|kan)?|jadwal(?:kan)?|tambah(?:kan)?|catat|catet|simpan|buat(?:kan)?|ingatkan)\s+(?:ini\s+)?(?:ke\s+tagihan|tagihan|jadwal\s+tagihan|pengingat)\b/i', $userMessageText)
-            || (bool) preg_match('/\b(jadwal(?:kan)?|pengingat)\s+tagihan\b/i', $userMessageText)
-            || (bool) preg_match('/\btagihan\b.*?\b(?:setiap|tiap|jatuh\s+tempo|bulanan|mingguan|tahunan)\b/i', $userMessageText)
-            || (bool) preg_match('/\btagihan\s+([A-Za-z0-9\s]{2,30}?)\s+(?:sebesar\s+)?(?:rp\.?|idr)?\s*[\d\.,]+(?:\s*(?:ribu|rb|k|juta|jt))?/i', $userMessageText);
-
-        $isAiConfirmingReminder = (bool) preg_match('/\b(?:jadwal\s+tagihan|tagihan\s+.*?\b(?:berhasil\s+(?:dijadwalkan|dimasukkan|dicatat|disimpan)|telah\s+(?:dijadwalkan|dimasukkan|dicatat)|sudah\s+dijadwalkan))\b/i', $replyContent);
-
-        if ($isReminderScheduleIntent || $isAiConfirmingReminder) {
-            $extracted = $this->extractReminderFromUserText($userMessageText, $replyContent);
-            if ($extracted) {
-                $cleaned = preg_replace('/```(?:json:reminder_action|reminder_action|json)?\s*[\s\S]*?```/i', '', $replyContent);
-                return [[$extracted], trim($cleaned ?: $replyContent)];
-            }
+        // 3. Ekstraksi Heuristik dari kalimat perintah pengguna
+        $extracted = $this->extractReminderFromUserText($userMessageText, $replyContent);
+        if ($extracted) {
+            $cleaned = preg_replace('/```(?:json:reminder_action|reminder_action|json)?\s*[\s\S]*?```/i', '', $replyContent);
+            return [[$extracted], trim($cleaned ?: $replyContent)];
         }
 
-        return [[], $replyContent];
+        return [[], $this->stripReminderActionBlocks($replyContent)];
+    }
+
+    /**
+     * Buang blok aksi tagihan agar JSON mentah tidak tampil di balasan chat.
+     */
+    protected function stripReminderActionBlocks(string $replyContent): string
+    {
+        if (!(bool) preg_match('/```(?:json:reminder_action|reminder_action)/i', $replyContent)) {
+            return $replyContent;
+        }
+
+        $cleaned = preg_replace('/```(?:json:reminder_action|reminder_action)[\s\S]*?```/i', '', $replyContent);
+
+        return trim($cleaned ?: $replyContent);
     }
 
     /**

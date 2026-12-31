@@ -12,6 +12,14 @@ trait HandlesSavings
      */
     protected function extractSavingsActions(string $replyContent, string $userMessageText): array
     {
+        // Gerbang tulis deterministik: balasan AI tidak pernah menjadi dasar mengubah tabungan.
+        // Tanpa kata perintah tabungan dari pengguna, seluruh blok savings_action dibuang agar
+        // permintaan transaksi biasa tidak berubah menjadi pembuatan pos tabungan.
+        $hasSavingsIntent = $this->hasSavingsIntent($userMessageText);
+        if (!$hasSavingsIntent) {
+            return [[], $this->stripSavingsActionBlocks($replyContent)];
+        }
+
         // 1. Ekstraksi Primer: Blok ```json:savings_action ... ``` atau ```savings_action ... ``` atau ```json ... ``` dengan payload savings
         if (preg_match('/```(?:json:savings_action|savings_action|json)?\s*([\s\S]*?)\s*```/i', $replyContent, $fenceMatches)) {
             $codeBlock = trim($fenceMatches[1]);
@@ -41,16 +49,8 @@ trait HandlesSavings
             }
         }
 
-        // 3. Ekstraksi Heuristik jika pengguna berniat membuat/menabung/menarik tabungan ATAU AI mengonfirmasi tindakan tabungan
-        $isSavingsIntent = (bool) preg_match('/\b(?:buat(?:kan)?|tambah(?:kan)?|bikin|pos)\s+(?:target\s+)?tabungan\b/i', $userMessageText)
-            || (bool) preg_match('/\b(?:nabung|menabung|setor|setorkan|tabung|simpan)\s+.*?\b(?:ke|untuk|buat|di)\s+(?:tabungan|pos\s+tabungan)\b/i', $userMessageText)
-            || (bool) preg_match('/\b(?:nabung|menabung|tabung)\s+(?:sebesar\s+)?(?:rp\.?|idr)?\s*[\d\.,]+(?:\s*(?:ribu|rb|k|juta|jt))?/i', $userMessageText)
-            || (bool) preg_match('/\b(?:tarik|ambil)\s+.*?dari\s+tabungan\b/i', $userMessageText)
-            || (bool) preg_match('/\b(?:hapus|batalkan)\s+(?:target\s+)?tabungan\b/i', $userMessageText);
-
-        $isAiConfirmingSavings = (bool) preg_match('/\b(?:target\s+tabungan|pos\s+tabungan|setoran\s+tabungan|penarikan\s+tabungan|tabungan\s+.*?\b(?:berhasil\s+(?:dibuat|dicatat|disimpan|dihapus)|telah\s+(?:dibuat|dicatat|disimpan)))\b/i', $replyContent);
-
-        if ($isSavingsIntent || $isAiConfirmingSavings) {
+        // 3. Ekstraksi Heuristik hanya dari kalimat perintah pengguna
+        if ($hasSavingsIntent) {
             $extracted = $this->extractSavingsFromUserText($userMessageText, $replyContent);
             if ($extracted) {
                 $cleaned = preg_replace('/```(?:json:savings_action|savings_action|json)?\s*[\s\S]*?```/i', '', $replyContent);
@@ -58,7 +58,40 @@ trait HandlesSavings
             }
         }
 
-        return [[], $replyContent];
+        return [[], $this->stripSavingsActionBlocks($replyContent)];
+    }
+
+    /**
+     * Apakah pesan pengguna benar-benar meminta pengelolaan tabungan.
+     */
+    protected function hasSavingsIntent(string $userMessageText): bool
+    {
+        return (bool) preg_match('/\b(?:buat(?:kan)?|tambah(?:kan)?|bikin|pos)\s+(?:target\s+)?tabungan\b/i', $userMessageText)
+            || (bool) preg_match('/\b(?:nabung|menabung|setor|setorkan|tabung|simpan)\s+.*?\b(?:ke|untuk|buat|di)\s+(?:tabungan|pos\s+tabungan)\b/i', $userMessageText)
+            || (bool) preg_match('/\b(?:nabung|menabung|tabung)\s+(?:sebesar\s+)?(?:rp\.?|idr)?\s*[\d\.,]+(?:\s*(?:ribu|rb|k|juta|jt))?/i', $userMessageText)
+            || (bool) preg_match('/\b(?:tarik|ambil)\s+.*?dari\s+tabungan\b/i', $userMessageText)
+            || (bool) preg_match('/\b(?:hapus|batalkan)\s+(?:target\s+)?tabungan\b/i', $userMessageText);
+    }
+
+    /**
+     * Buang blok aksi tabungan agar JSON mentah tidak tampil di balasan chat.
+     */
+    protected function stripSavingsActionBlocks(string $replyContent): string
+    {
+        if (!$this->looksLikeSavingsActionBlock($replyContent)) {
+            return $replyContent;
+        }
+
+        $cleaned = preg_replace('/```(?:json:savings_action|savings_action)[\s\S]*?```/i', '', $replyContent);
+        $cleaned = preg_replace('/```json\s*[\s\S]*?"(?:target_amount_minor|savings_id)"[\s\S]*?```/is', '', $cleaned);
+
+        return trim($cleaned ?: $replyContent);
+    }
+
+    private function looksLikeSavingsActionBlock(string $replyContent): bool
+    {
+        return (bool) preg_match('/```(?:json:savings_action|savings_action)/i', $replyContent)
+            || (bool) preg_match('/```json\s*[\s\S]*?"(?:target_amount_minor|savings_id)"/is', $replyContent);
     }
 
     /**
