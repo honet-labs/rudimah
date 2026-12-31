@@ -40,12 +40,12 @@ withDefaults(
         <slot name="actions" />
       </div>
     </div>
-    <div class="mt-1 flex items-center gap-2">
+    <div class="mt-1 flex items-start gap-2">
       <RdInfoTooltip
         v-if="description"
         :text="description"
         title="Informasi Menu"
-        class="shrink-0"
+        class="shrink-0 mt-0.5"
       />
       <h1 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
         {{ title }}

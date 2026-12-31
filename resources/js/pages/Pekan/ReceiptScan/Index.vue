@@ -492,8 +492,8 @@ const categoryOptions = computed(() => {
               <h4 class="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Daftar Barang & Jasa Terdeteksi ({{ extraction.items.length }})
               </h4>
-              <RdButton type="button" variant="outline" size="sm" @click="addItemRow">
-                + Tambah Baris Item
+              <RdButton type="button" variant="outline" size="sm" class="shrink-0" @click="addItemRow">
+                + Tambah<span class="hidden sm:inline"> Baris</span> Item
               </RdButton>
             </div>
 
@@ -501,9 +501,9 @@ const categoryOptions = computed(() => {
               <div
                 v-for="(it, idx) in extraction.items"
                 :key="idx"
-                class="p-3 border border-slate-200 dark:border-slate-800 rounded-md grid grid-cols-1 sm:grid-cols-12 gap-3 items-center text-xs"
+                class="p-3 border border-slate-200 dark:border-slate-800 rounded-md grid grid-cols-2 sm:grid-cols-12 gap-3 items-center text-xs"
               >
-                <div class="sm:col-span-5">
+                <div class="col-span-2 sm:col-span-5">
                   <RdInput
                     :id="`ocr_item_${idx}`"
                     v-model="it.item_name"
@@ -511,7 +511,7 @@ const categoryOptions = computed(() => {
                     required
                   />
                 </div>
-                <div class="sm:col-span-2">
+                <div>
                   <RdInput
                     :id="`ocr_qty_${idx}`"
                     v-model="it.quantity"
@@ -522,7 +522,7 @@ const categoryOptions = computed(() => {
                     @update:model-value="updateLineTotal(idx)"
                   />
                 </div>
-                <div class="sm:col-span-2">
+                <div>
                   <RdInput
                     :id="`ocr_price_${idx}`"
                     v-model="it.price_minor"
@@ -533,11 +533,11 @@ const categoryOptions = computed(() => {
                     @update:model-value="updateLineTotal(idx)"
                   />
                 </div>
-                <div class="sm:col-span-2 text-right">
+                <div class="text-left sm:col-span-2 sm:text-right">
                   <span class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
                   <span class="font-mono font-medium"><RdMoney :amount-minor="it.total_minor" /></span>
                 </div>
-                <div class="sm:col-span-1 flex justify-end">
+                <div class="flex justify-end sm:col-span-1">
                   <button
                     type="button"
                     class="p-1.5 text-slate-500 dark:text-slate-400 hover:text-red-600 rounded transition-colors"
@@ -555,13 +555,13 @@ const categoryOptions = computed(() => {
 
           <!-- Ringkasan Angka & Kalkulasi -->
           <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
-            <div class="flex justify-between items-center">
-              <span class="text-slate-500 dark:text-slate-400">Subtotal Barang:</span>
-              <div class="w-36"><RdInput v-model.number="extraction.subtotal_minor" type="number" label="Subtotal (Rp)" min="0" @update:model-value="recalculateGrandTotal" /></div>
+            <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-center">
+              <span class="hidden text-slate-500 dark:text-slate-400 sm:inline">Subtotal Barang:</span>
+              <div class="w-full sm:w-36"><RdInput v-model.number="extraction.subtotal_minor" type="number" label="Subtotal (Rp)" min="0" @update:model-value="recalculateGrandTotal" /></div>
             </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-500 dark:text-slate-400">Pajak (PPN):</span>
-              <div class="w-36">
+            <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-center">
+              <span class="hidden text-slate-500 dark:text-slate-400 sm:inline">Pajak (PPN):</span>
+              <div class="w-full sm:w-36">
                 <RdInput
                   id="ocr_tax"
                   v-model.number="extraction.tax_minor"
@@ -571,9 +571,9 @@ const categoryOptions = computed(() => {
                 />
               </div>
             </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-500 dark:text-slate-400">Biaya Layanan:</span>
-              <div class="w-36">
+            <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-center">
+              <span class="hidden text-slate-500 dark:text-slate-400 sm:inline">Biaya Layanan:</span>
+              <div class="w-full sm:w-36">
                 <RdInput
                   id="ocr_service"
                   v-model.number="extraction.service_charge_minor"
@@ -583,9 +583,9 @@ const categoryOptions = computed(() => {
                 />
               </div>
             </div>
-            <div class="flex justify-between items-center">
-              <span class="text-slate-500 dark:text-slate-400">Potongan Harga (Diskon):</span>
-              <div class="w-36">
+            <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-center">
+              <span class="hidden text-slate-500 dark:text-slate-400 sm:inline">Potongan Harga (Diskon):</span>
+              <div class="w-full sm:w-36">
                 <RdInput
                   id="ocr_discount"
                   v-model.number="extraction.discount_minor"
@@ -595,9 +595,9 @@ const categoryOptions = computed(() => {
                 />
               </div>
             </div>
-            <div class="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-800 text-sm font-bold">
-              <span>Total Akhir Kuitansi:</span>
-              <div class="w-36"><RdInput v-model.number="extraction.total_minor" type="number" label="Total tercetak (Rp)" min="1" /></div>
+            <div class="flex flex-col gap-1 pt-2 border-t border-slate-200 dark:border-slate-800 text-sm font-bold sm:flex-row sm:justify-between sm:items-center">
+              <span class="hidden sm:inline">Total Akhir Kuitansi:</span>
+              <div class="w-full sm:w-36"><RdInput v-model.number="extraction.total_minor" type="number" label="Total tercetak (Rp)" min="1" /></div>
             </div>
             <RdAlert v-if="!totalsMatch" variant="warning" title="Angka struk belum cocok">
               Total tercetak berbeda dari subtotal + pajak + biaya layanan − diskon (pembulatan atau potongan khusus struk). Anda tetap bisa menyimpan; total tercetak yang dipakai.
@@ -606,13 +606,14 @@ const categoryOptions = computed(() => {
         </RdCard>
 
         <!-- Aksi Simpan Final -->
-        <div class="flex items-center justify-end gap-3">
-          <RdButton variant="outline" :disabled="isSaving" @click="hasResult = false; scannedImages = []">
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+          <RdButton variant="outline" class="w-full justify-center sm:w-auto" :disabled="isSaving" @click="hasResult = false; scannedImages = []">
             Batalkan Ekstraksi
           </RdButton>
           <RdButton
             type="button"
             variant="primary"
+            class="w-full justify-center sm:w-auto"
             :loading="isSaving"
             :disabled="isSaving || !extraction.transaction_date || extraction.total_minor <= 0"
             @click="saveConfirmedTransaction"
