@@ -175,13 +175,13 @@ const columns = [
           :options="typeOptions"
           @update:model-value="applyFilter(1)"
         />
-        <div class="flex gap-2 sm:col-span-2 lg:col-span-1">
-          <RdButton type="submit" variant="secondary" size="md" class="flex-1 h-10 whitespace-nowrap justify-center">
+        <div class="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
+          <RdButton type="submit" variant="primary" size="md" class="h-10 whitespace-nowrap justify-center">
             Terapkan Filter
           </RdButton>
-          <a :href="`/t/${tenant.slug}/apps/pekan/reports`" class="flex-1 flex">
+          <a :href="`/t/${tenant.slug}/apps/pekan/reports`" class="flex">
             <RdButton type="button" variant="outline" size="md" class="w-full h-10 whitespace-nowrap justify-center">
-              Ekspor
+              Lihat Laporan
             </RdButton>
           </a>
         </div>
@@ -335,141 +335,119 @@ const columns = [
         </RdTable>
       </div>
 
-      <!-- 2. Tampilan Khusus Mobile & Tablet (Kartu Responsif Bebas Scroll Horizontal) -->
+      <!-- 2. Tampilan Khusus Mobile & Tablet (Kartu Ringkas Tanpa Scroll Horizontal) -->
       <div class="lg:hidden space-y-3 w-full">
-        <div
+        <article
           v-for="item in transactions"
           :key="item.id"
-          class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-3 w-full"
+          class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
         >
-          <!-- Baris 1: Tanggal & Metode Pembayaran & Badge Jenis & Kategori -->
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <code
-                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] select-all cursor-default"
-                  :title="item.id"
+          <div class="p-4 space-y-2.5">
+            <!-- Judul transaksi & nominal utama -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h4 class="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words">
+                  {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : (item.merchant_name || 'Transaksi') }}
+                </h4>
+                <p
+                  v-if="item.merchant_name && item.merchant_name !== item.description"
+                  class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate"
                 >
-                  #{{ item.id && item.id.length > 8 ? item.id.substring(0, 8) : item.id }}
-                </code>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  <RdDateTime :value="item.transaction_date" format="date" />
-                </span>
-                <span class="text-slate-300 dark:text-slate-700">·</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  {{ item.account?.name || item.payment_method || 'Kas Utama' }}
-                </span>
+                  {{ item.merchant_name }}
+                </p>
               </div>
-              <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : (item.merchant_name || '-') }}
-              </h4>
-              <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                {{ item.merchant_name }}
-              </div>
-            </div>
-            <div class="flex flex-col items-end shrink-0 text-right space-y-0.5">
               <span
-                class="text-xs font-semibold"
-                :class="item.type === 'income' ? 'text-teal-700 dark:text-teal-400' : (item.type === 'savings' ? 'text-sky-700 dark:text-sky-400' : 'text-slate-800 dark:text-slate-200')"
+                class="shrink-0 text-base font-bold whitespace-nowrap"
+                :class="item.type === 'income' ? 'text-teal-800 dark:text-teal-300' : 'text-slate-900 dark:text-slate-100'"
               >
-                {{ item.type === 'income' ? 'Pemasukan' : (item.type === 'savings' ? 'Tabungan' : 'Pengeluaran') }}
-              </span>
-              <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                {{ item.category_name || 'Tanpa Kategori' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Baris 2: Rincian Barang / Keterangan Belanja -->
-          <div v-if="item.items && item.items.length > 0" class="p-2.5 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-xs space-y-1">
-            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-              <span>Item Belanja ({{ formatQuantity(item.items.reduce((acc: number, it: any) => acc + (Number(it.quantity) || 1), 0)) }} item)</span>
-            </div>
-            <div
-              v-for="(it, idx) in item.items.slice(0, 3)"
-              :key="idx"
-              class="flex justify-between items-center text-xs"
-            >
-              <span class="text-slate-700 dark:text-slate-300 truncate max-w-[200px]" :title="it.item_name">
-                {{ it.item_name }} <span class="text-slate-500 dark:text-slate-400">×{{ formatQuantity(it.quantity) }}</span>
-              </span>
-              <span class="font-medium text-slate-800 dark:text-slate-200">
-                <RdMoney :amount-minor="it.total_minor || ((it.price_minor || 0) * (Number(it.quantity) || 1))" />
-              </span>
-            </div>
-            <div v-if="item.items.length > 3">
-              <button
-                type="button"
-                @click.stop="openItemsModal(item)"
-                class="w-full text-left text-[11px] text-teal-700 dark:text-teal-400 hover:text-teal-800 font-medium pt-1 border-t border-slate-200 dark:border-slate-700 cursor-pointer"
-              >
-                +{{ item.items.length - 3 }} item lainnya
-              </button>
-            </div>
-          </div>
-          <div v-else-if="item.description && item.description !== item.merchant_name" class="text-xs text-slate-500 dark:text-slate-400">
-            {{ item.description }}
-          </div>
-
-          <!-- Baris 3: Lampiran Bukti Foto & Nominal Akhir -->
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-            <div>
-              <button
-                v-if="item.images && item.images.length > 0"
-                type="button"
-                @click.stop="openPreview(item.images[0].url, `${item.merchant_name || item.description || 'Transaksi'} - Lampiran Struk`, item.images)"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <span>Lihat Struk ({{ item.images.length }})</span>
-              </button>
-              <span v-else class="text-[11px] text-slate-500 dark:text-slate-400">Tanpa lampiran</span>
-            </div>
-
-            <div class="text-right">
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Mutasi</span>
-              <span :class="item.type === 'income' ? 'text-teal-800 dark:text-teal-300 font-bold text-base' : 'text-slate-900 dark:text-slate-100 font-bold text-base'">
                 <RdMoney :amount-minor="item.amount_minor" :show-sign="item.type === 'income'" />
               </span>
             </div>
-          </div>
 
-          <!-- Baris 4: Aksi Mobile (Icon-Only Buttons) -->
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <a
-              :href="`/t/${tenantSlug}/apps/pekan/transactions/${item.id}`"
-              title="Rincian Transaksi"
-              class="p-2 text-slate-600 hover:text-teal-700 dark:text-slate-300 dark:hover:text-teal-400 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center"
+            <!-- Meta: jenis, tanggal, sumber dana, kategori -->
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <RdBadge :variant="item.type === 'income' ? 'success' : (item.type === 'savings' ? 'info' : 'neutral')">
+                {{ item.type === 'income' ? 'Pemasukan' : (item.type === 'savings' ? 'Tabungan' : 'Pengeluaran') }}
+              </RdBadge>
+              <span><RdDateTime :value="item.transaction_date" format="date" /></span>
+              <span class="truncate">{{ item.account?.name || item.payment_method || 'Kas Utama' }}</span>
+              <span v-if="item.category_name" class="truncate">· {{ item.category_name }}</span>
+            </div>
+
+            <!-- Rincian barang ringkas, maksimal dua baris -->
+            <div v-if="item.items && item.items.length > 0" class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              <div
+                v-for="(it, idx) in item.items.slice(0, 2)"
+                :key="idx"
+                class="flex items-baseline justify-between gap-2"
+              >
+                <span class="truncate">
+                  {{ it.item_name }}
+                  <span class="text-slate-400 dark:text-slate-500">×{{ formatQuantity(it.quantity) }}</span>
+                </span>
+                <span class="shrink-0 font-medium text-slate-700 dark:text-slate-200">
+                  <RdMoney :amount-minor="it.total_minor || ((it.price_minor || 0) * (Number(it.quantity) || 1))" />
+                </span>
+              </div>
+              <button
+                v-if="item.items.length > 2"
+                type="button"
+                class="text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+                @click.stop="openItemsModal(item)"
+              >
+                +{{ item.items.length - 2 }} item lainnya
+              </button>
+            </div>
+
+            <button
+              v-if="item.images && item.images.length > 0"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+              @click.stop="openPreview(item.images[0].url, `${item.merchant_name || item.description || 'Transaksi'} - Lampiran Struk`, item.images)"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
+              Lihat Struk{{ item.images.length > 1 ? ` (${item.images.length})` : '' }}
+            </button>
+          </div>
+
+          <!-- Aksi: rincian jadi tombol utama, ubah & hapus tetap ikon 40px -->
+          <div class="flex items-center gap-2 px-4 py-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 md:justify-end">
+            <a
+              :href="`/t/${tenantSlug}/apps/pekan/transactions/${item.id}`"
+              class="flex-1 md:flex-none md:px-4 inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              Rincian
             </a>
             <a
               :href="`/t/${tenantSlug}/apps/pekan/transactions/${item.id}/edit`"
               title="Ubah Transaksi"
-              class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center"
+              aria-label="Ubah transaksi"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
               </svg>
             </a>
             <button
               type="button"
               title="Hapus Transaksi"
-              class="p-2 text-red-600 hover:text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-md inline-flex items-center justify-center cursor-pointer"
+              aria-label="Hapus transaksi"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
               @click.stop="confirmDelete(item)"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
           </div>
-        </div>
+        </article>
       </div>
     </div>
 
