@@ -47,7 +47,6 @@ const itemColumns = [
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
       title="Rincian Transaksi"
-      :title-suffix="`: ${transaction.description || 'Mutasi Keuangan'}`"
       description="Informasi kuitansi, rincian barang, dan rekonsiliasi saldo"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

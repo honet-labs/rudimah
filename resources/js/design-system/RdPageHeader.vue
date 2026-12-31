@@ -9,7 +9,6 @@ interface BreadcrumbItem {
 withDefaults(
   defineProps<{
     title: string;
-    titleSuffix?: string;
     description?: string;
     breadcrumbs?: BreadcrumbItem[];
   }>(),
@@ -49,7 +48,7 @@ withDefaults(
         class="shrink-0 mt-0.5"
       />
       <h1 class="min-w-0 text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-        {{ title }}<span v-if="titleSuffix" class="hidden sm:inline">{{ titleSuffix }}</span>
+        {{ title }}
       </h1>
     </div>
   </div>
