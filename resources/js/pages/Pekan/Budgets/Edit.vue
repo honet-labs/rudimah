@@ -84,7 +84,7 @@ function handleDelete() {
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Ubah Anggaran Belanja"
+      title="Ubah Anggaran"
       description="Perbarui batas plafon, periode, atau kategori pengeluaran anggaran"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

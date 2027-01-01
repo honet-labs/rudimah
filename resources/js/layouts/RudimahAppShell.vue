@@ -129,7 +129,7 @@ const tenantRole = computed(() => {
 });
 
 const pekanNavItems = computed(() => [
-  { name: 'Dasbor Keuangan', path: `/t/${tenantSlug.value}/apps/pekan/dashboard`, icon: 'dashboard' },
+  { name: 'Ringkasan', path: `/t/${tenantSlug.value}/apps/pekan/dashboard`, icon: 'dashboard' },
   { name: 'Transaksi', path: `/t/${tenantSlug.value}/apps/pekan/transactions`, icon: 'receipt' },
   { name: 'Anggaran', path: `/t/${tenantSlug.value}/apps/pekan/budgets`, icon: 'budget' },
   { name: 'Tabungan', path: `/t/${tenantSlug.value}/apps/pekan/savings`, icon: 'savings' },

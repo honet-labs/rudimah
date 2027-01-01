@@ -36,7 +36,7 @@ function openPreview(url: string, title: string) {
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Pos Tabungan & Impian Keuangan"
+      title="Tabungan"
       description="Rencanakan akumulasi dana target untuk masa depan keluarga secara terukur"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Tabungan' }]"
     >

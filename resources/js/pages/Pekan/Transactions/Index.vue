@@ -135,7 +135,7 @@ const columns = [
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Daftar Mutasi Transaksi"
+      title="Transaksi"
       description="Pencatatan menyeluruh seluruh arus kas masuk, pengeluaran belanja, dan transfer internal"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Transaksi' }]"
     >

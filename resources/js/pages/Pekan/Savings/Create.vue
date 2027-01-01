@@ -43,7 +43,7 @@ function submit() {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Buat Pos Tabungan Baru"
+      title="Tabungan Baru"
       description="Rencanakan target akumulasi simpanan dan impian keuangan keluarga secara terukur"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

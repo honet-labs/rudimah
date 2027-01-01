@@ -71,7 +71,7 @@ function submit() {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Tambah Jadwal Pengingat Tagihan"
+      title="Pengingat Baru"
       description="Catat kewajiban pembayaran berkala atau cicilan agar tidak terlewat jatuh tempo"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

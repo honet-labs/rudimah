@@ -57,7 +57,7 @@ function submit() {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Buat Anggaran Baru"
+      title="Anggaran Baru"
       description="Tetapkan batas maksimal pengeluaran per kategori agar kondisi finansial tetap terkelola"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

@@ -257,7 +257,7 @@ function statusLabel(status?: string): string {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Pengingat Tagihan & Kewajiban"
+      title="Pengingat"
       description="Pencatatan dan pemantauan jadwal pembayaran tagihan rutin, utilitas, dan cicilan"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Pengingat' }]"
     >

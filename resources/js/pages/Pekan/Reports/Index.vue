@@ -69,7 +69,7 @@ function printReport() {
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Laporan Arus Kas & Analisis Keuangan"
+      title="Laporan"
       description="Evaluasi pergerakan kas masuk, realisasi pos pengeluaran, dan tren bulanan"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Laporan' }]"
     >

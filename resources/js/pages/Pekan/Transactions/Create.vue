@@ -139,7 +139,7 @@ function handleSubmit() {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Tambah Transaksi Baru"
+      title="Transaksi Baru"
       description="Catat mutasi keuangan tunggal atau kuitansi multi-item ke dalam pembukuan"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

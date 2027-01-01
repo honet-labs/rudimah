@@ -268,7 +268,7 @@ function deleteAccount() {
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Pengaturan Modul PEKAN"
+      title="Pengaturan"
       description="Konfigurasi kategori transaksi keuangan, metode pembayaran, kanal pengingat tagihan, dan preferensi modul"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Pengaturan' }]"
     />

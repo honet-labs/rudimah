@@ -205,6 +205,22 @@ const server = http.createServer(async (request, response) => {
           assert.equal(order, true, `information icon before title: ${component}`);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no page overflow: ${width}/${component}`);
+        // Judul dan aksi header harus satu baris dan sejajar tengah.
+        const headerAlign = await page.evaluate(() => {
+          const h1 = document.querySelector('main h1');
+          const header = h1?.closest('div.mb-6');
+          if (!h1 || !header) return null;
+          const buttons = [...header.querySelectorAll('button, a[href]')].filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          });
+          const action = buttons[buttons.length - 1];
+          if (!action) return null;
+          const a = h1.getBoundingClientRect();
+          const b = action.getBoundingClientRect();
+          return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2));
+        });
+        assert.ok(headerAlign === null || headerAlign <= 3, `header title/actions aligned: ${width}/${component} (${headerAlign})`);
         if (width === 768 && component === 'Pekan/Dashboard') {
           // Tablet: sidebar penuh diganti drawer supaya konten tidak terjepit.
           const navToggle = page.getByRole('button', { name: 'Buka menu navigasi' });

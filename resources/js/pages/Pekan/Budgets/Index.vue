@@ -153,7 +153,7 @@ const transactionColumns = [
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Pengawasan Anggaran Belanja"
+      title="Anggaran"
       description="Kendalikan laju pengeluaran keluarga dan pos operasional per kategori"
       :breadcrumbs="[{ label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` }, { label: 'Anggaran' }]"
     >

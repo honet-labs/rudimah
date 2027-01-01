@@ -169,7 +169,7 @@ function handleSubmit() {
 <template>
   <RudimahAppShell :user="user" :tenant="tenant" app-key="pekan" app-name="PEKAN">
     <RdPageHeader
-      title="Ubah Rincian Transaksi"
+      title="Ubah Transaksi"
       description="Perbarui informasi mutasi kas, kategori, kuitansi, atau rincian belanja"
       :breadcrumbs="[
         { label: 'PEKAN', href: `/t/${tenant.slug}/apps/pekan/dashboard` },

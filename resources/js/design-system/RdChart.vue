@@ -76,8 +76,19 @@ function getIsDark(): boolean {
   return document.documentElement.classList.contains('dark');
 }
 
+// Salin opsi tanpa membuang fungsi (formatter tooltip/sumbu) dan tanpa mengubah props.
+function cloneOption<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(cloneOption) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, any> = {};
+    for (const [key, item] of Object.entries(value as Record<string, any>)) out[key] = cloneOption(item);
+    return out as T;
+  }
+  return value;
+}
+
 function getSanitizedOption(rawOption: Record<string, any>, isDark: boolean): Record<string, any> {
-  const opt = JSON.parse(JSON.stringify(rawOption || {}));
+  const opt = cloneOption(rawOption || {});
 
   // Skema warna default selaras dengan token desain RUDIMAH
   if (!opt.color || !Array.isArray(opt.color) || opt.color.length === 0) {
@@ -140,7 +151,7 @@ function getSanitizedOption(rawOption: Record<string, any>, isDark: boolean): Re
     axis.axisLine = { lineStyle: { color: isDark ? '#334155' : '#cbd5e1' } };
     axis.axisLabel = {
       color: textMuted,
-      fontSize: 11,
+      fontSize: 12,
       ...(axis.axisLabel || {}),
     };
     if (axis.splitLine) {

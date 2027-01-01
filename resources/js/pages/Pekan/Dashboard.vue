@@ -69,26 +69,48 @@ watch(() => props.cashFlow, (flow) => {
 
 const cashFlowEmpty = computed(() => props.cashFlow.incomeMinor === 0 && props.cashFlow.expenseMinor === 0);
 
-// Batang vertikal per hari: nominal ikut disensor, tinggi batang tetap tampil.
-const cashFlowOption = computed(() => {
+// Rentang panjang digabung per minggu agar batang tetap gemuk dan terbaca.
+const cashFlowSeries = computed(() => {
   const daily = props.cashFlow.daily ?? [];
+  if (daily.length <= 14) {
+    return daily.map(d => ({ label: `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`, income: d.income_minor, expense: d.expense_minor }));
+  }
+  const buckets: { label: string; income: number; expense: number }[] = [];
+  for (let i = 0; i < daily.length; i += 7) {
+    const week = daily.slice(i, i + 7);
+    buckets.push({
+      label: `${week[0].date.slice(8, 10)}/${week[0].date.slice(5, 7)}`,
+      income: week.reduce((sum, d) => sum + d.income_minor, 0),
+      expense: week.reduce((sum, d) => sum + d.expense_minor, 0),
+    });
+  }
+  return buckets;
+});
+
+// Nominal disensor: sumbu Y tetap tampil dengan label titik, tinggi batang tetap terbaca.
+const cashFlowOption = computed(() => {
+  const series = cashFlowSeries.value;
   const rupiah = (value: number) => 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+  const compact = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
   return {
-    grid: { left: 4, right: 8, bottom: 4, top: 16, containLabel: true },
+    grid: { left: 4, right: 12, bottom: 4, top: 16, containLabel: true },
     tooltip: isNominalHidden.value ? { show: false } : {
       trigger: 'axis',
       formatter: (params: { dataIndex: number; marker: string; seriesName: string; value: number }[]) =>
-        [daily[params[0]?.dataIndex]?.date ?? '', ...params.map(p => `${p.marker}${p.seriesName}: ${rupiah(p.value ?? 0)}`)].join('\n'),
+        [series[params[0]?.dataIndex]?.label ?? '', ...params.map(p => `${p.marker}${p.seriesName}: ${rupiah(p.value ?? 0)}`)].join('\n'),
     },
     xAxis: {
       type: 'category',
-      data: daily.map(d => `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`),
+      data: series.map(d => d.label),
       axisTick: { show: false },
     },
-    yAxis: { type: 'value', axisLabel: { show: !isNominalHidden.value } },
+    yAxis: {
+      type: 'value',
+      axisLabel: { formatter: (value: number) => isNominalHidden.value ? '•••' : compact.format(value) },
+    },
     series: [
-      { name: 'Pemasukan', type: 'bar', barMaxWidth: 18, data: daily.map(d => d.income_minor), itemStyle: { color: '#0f766e', borderRadius: [2, 2, 0, 0] } },
-      { name: 'Pengeluaran', type: 'bar', barMaxWidth: 18, data: daily.map(d => d.expense_minor), itemStyle: { color: '#475569', borderRadius: [2, 2, 0, 0] } },
+      { name: 'Pemasukan', type: 'bar', barMaxWidth: 32, barGap: '10%', barCategoryGap: '30%', data: series.map(d => d.income), itemStyle: { color: '#0f766e', borderRadius: [3, 3, 0, 0] } },
+      { name: 'Pengeluaran', type: 'bar', barMaxWidth: 32, barGap: '10%', barCategoryGap: '30%', data: series.map(d => d.expense), itemStyle: { color: '#475569', borderRadius: [3, 3, 0, 0] } },
     ],
   };
 });
@@ -173,9 +195,9 @@ const txColumns = [
     app-name="PEKAN"
   >
     <RdPageHeader
-      title="Dasbor Keuangan"
+      title="Ringkasan"
       description="Ringkasan arus kas, anggaran belanja, dan capaian tabungan bulan berjalan"
-      :breadcrumbs="[{ label: 'Ruang', href: '/workspaces' }, { label: 'PEKAN', href: `/t/${tenant?.slug || ''}/apps/pekan/dashboard` }, { label: 'Dasbor' }]"
+      :breadcrumbs="[{ label: 'Ruang', href: '/workspaces' }, { label: 'PEKAN', href: `/t/${tenant?.slug || ''}/apps/pekan/dashboard` }, { label: 'Ringkasan' }]"
     >
       <template #actions>
         <div ref="actionMenuRef" class="relative">
