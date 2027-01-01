@@ -86,7 +86,7 @@ function applyCashFlowRange() {
   });
 }
 
-// Menu aksi ringkas untuk layar kecil: Tambah Transaksi & Pindai Struk sebagai ikon.
+const nominalAction = computed(() => isNominalHidden.value ? 'Tampilkan nominal angka' : 'Sembunyikan nominal angka');
 const isActionMenuOpen = ref(false);
 const actionMenuRef = ref<HTMLElement | null>(null);
 
@@ -97,8 +97,11 @@ function handleDocumentClick(event: MouseEvent) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && isActionMenuOpen.value) {
     isActionMenuOpen.value = false;
+    if (actionMenuRef.value?.contains(document.activeElement)) {
+      actionMenuRef.value.querySelector('button')?.focus();
+    }
   }
 }
 
@@ -147,54 +150,13 @@ const txColumns = [
       :breadcrumbs="[{ label: 'Ruang', href: '/workspaces' }, { label: 'PEKAN', href: `/t/${tenant?.slug || ''}/apps/pekan/dashboard` }, { label: 'Dasbor' }]"
     >
       <template #actions>
-        <!-- Tombol Sensor / Buka Sensor Nominal (Default: Sembunyi); ikon saja di layar kecil -->
-        <RdButton
-          type="button"
-          variant="outline"
-          size="sm"
-          class="flex items-center gap-1.5 shrink-0 cursor-pointer !px-2 lg:!px-2.5"
-          @click="toggleNominal"
-          :title="isNominalHidden ? 'Tampilkan Nominal Angka' : 'Sembunyikan Nominal Angka'"
-          :aria-label="isNominalHidden ? 'Tampilkan nominal angka' : 'Sembunyikan nominal angka'"
-        >
-          <svg v-if="isNominalHidden" class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          <svg v-else class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-          </svg>
-          <span class="hidden lg:inline">{{ isNominalHidden ? 'Buka Sensor' : 'Sensor Nominal' }}</span>
-        </RdButton>
-
-        <a class="hidden lg:inline-block" data-testid="header-scan-struk" :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`">
-          <RdButton variant="outline" size="sm" class="inline-flex items-center gap-1.5" title="Pindai Struk">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
-            </svg>
-            <span>Pindai Struk</span>
-          </RdButton>
-        </a>
-        <a class="hidden lg:inline-block" data-testid="header-add-transaksi" :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`">
-          <RdButton variant="primary" size="sm" class="inline-flex items-center gap-1.5" title="Tambah Transaksi">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Tambah</span>
-          </RdButton>
-        </a>
-
-        <!-- Menu titik 3 (layar kecil): Tambah Transaksi & Pindai Struk sebagai ikon -->
-        <div ref="actionMenuRef" class="relative lg:hidden">
+        <div ref="actionMenuRef" class="relative">
           <RdButton
             variant="outline"
             size="sm"
-            class="!px-2"
-            aria-haspopup="true"
+            class="relative size-9 px-0! before:absolute before:-inset-1 before:content-[''] lg:hidden!"
             :aria-expanded="isActionMenuOpen"
+            aria-controls="dashboard-actions"
             aria-label="Menu aksi cepat"
             title="Menu aksi cepat"
             @click="isActionMenuOpen = !isActionMenuOpen"
@@ -207,13 +169,21 @@ const txColumns = [
           </RdButton>
 
           <div
-            v-if="isActionMenuOpen"
-            class="absolute right-0 z-20 mt-2 flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg"
+            id="dashboard-actions"
+            class="items-center gap-2 lg:flex max-lg:absolute max-lg:right-0 max-lg:z-20 max-lg:mt-2 max-lg:rounded-md max-lg:border max-lg:border-slate-200 max-lg:bg-white max-lg:p-2 max-lg:shadow-lg dark:max-lg:border-slate-700 dark:max-lg:bg-slate-900"
+            :class="isActionMenuOpen ? 'flex' : 'hidden'"
           >
+            <RdButton data-testid="header-nominal" variant="outline" size="sm" class="size-11 px-0! lg:size-9" :aria-label="nominalAction" :title="nominalAction" @click="toggleNominal">
+              <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" :d="isNominalHidden
+                  ? 'M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'
+                  : 'M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18'" />
+              </svg>
+            </RdButton>
             <a
-              data-testid="menu-scan-struk"
+              data-testid="header-scan-struk"
               :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`"
-              class="inline-flex items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700"
+              class="inline-flex size-11 items-center justify-center gap-1.5 rounded-md border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600 active:bg-slate-100 lg:h-9 lg:w-auto lg:px-2.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700"
               title="Pindai Struk"
               aria-label="Pindai struk"
             >
@@ -223,17 +193,19 @@ const txColumns = [
                 <rect x="3" y="14" width="7" height="7" rx="1" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
               </svg>
+              <span class="hidden lg:inline">Pindai Struk</span>
             </a>
             <a
-              data-testid="menu-add-transaksi"
+              data-testid="header-add-transaksi"
               :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`"
-              class="inline-flex items-center justify-center rounded-md bg-teal-700 p-2 text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-1"
+              class="inline-flex size-11 items-center justify-center gap-1.5 rounded-md bg-teal-700 text-xs font-medium text-white hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 active:bg-teal-900 lg:h-9 lg:w-auto lg:px-2.5"
               title="Tambah Transaksi"
               aria-label="Tambah transaksi"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
+              <span class="hidden lg:inline">Tambah</span>
             </a>
           </div>
         </div>
@@ -241,13 +213,13 @@ const txColumns = [
     </RdPageHeader>
 
     <!-- Kartu Metrik Utama -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="mb-6 grid grid-cols-2 gap-3 [&>*]:min-w-0 sm:gap-4 xl:grid-cols-4">
       <RdCard padding>
         <div class="flex items-center gap-1.5">
           <RdInfoTooltip text="Total seluruh mutasi kas masuk bulan berjalan" size="sm" title="Pemasukan" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pemasukan Bulan Ini</span>
         </div>
-        <div class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-1">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.incomeMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -257,7 +229,7 @@ const txColumns = [
           <RdInfoTooltip text="Total mutasi belanja dan biaya bulan berjalan" size="sm" title="Pengeluaran" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pengeluaran Bulan Ini</span>
         </div>
-        <div class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-1">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.expenseMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -267,7 +239,7 @@ const txColumns = [
           <RdInfoTooltip text="Jumlah pengeluaran yang terpakai di semua pos anggaran yang berlaku hari ini" size="sm" title="Anggaran Aktif" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Penggunaan Anggaran</span>
         </div>
-        <div class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-1">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.budgetSpentMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -277,7 +249,7 @@ const txColumns = [
           <RdInfoTooltip text="Total akumulasi saldo dari seluruh pos simpanan aktif" size="sm" title="Tabungan" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Akumulasi Tabungan</span>
         </div>
-        <div class="text-lg md:text-xl font-bold text-slate-900 dark:text-white mt-1">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.savingsMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -298,16 +270,13 @@ const txColumns = [
         <p class="text-xs text-slate-600 dark:text-slate-300">
           <RdDateTime :value="cashFlow.startDate" format="date" /> sampai <RdDateTime :value="cashFlow.endDate" format="date" />
         </p>
-        <p v-if="isNominalHidden" class="text-sm text-slate-600 dark:text-slate-300">
-          Grafik disembunyikan. Tampilkan nominal untuk melihat perbandingan.
-        </p>
-        <p v-else-if="cashFlowMax === 0" class="text-sm text-slate-600 dark:text-slate-300">
+        <p v-if="cashFlowMax === 0" class="text-sm text-slate-600 dark:text-slate-300">
           Tidak ada pemasukan atau pengeluaran dalam rentang ini. Coba tanggal lain.
         </p>
-        <div v-for="bar in !isNominalHidden && cashFlowMax > 0 ? cashFlowBars : []" :key="bar.label">
+        <div v-for="bar in cashFlowMax > 0 ? cashFlowBars : []" :key="bar.label">
           <div class="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-medium">
             <span>{{ bar.label }}</span>
-            <RdMoney :amount-minor="bar.value" />
+            <RdMoney :amount-minor="bar.value" :masked="isNominalHidden" />
           </div>
           <div aria-hidden="true" class="h-4 rounded-sm bg-slate-100 dark:bg-slate-800">
             <div class="h-full rounded-sm" :class="bar.color" :style="{ width: `${bar.value / cashFlowMax * 100}%` }"></div>
@@ -317,9 +286,9 @@ const txColumns = [
     </RdCard>
 
     <!-- Grid Tengah: Transaksi Terkini & Status Anggaran -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <div class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
       <!-- Tabel Transaksi Terkini (2 Kolom) -->
-      <div class="lg:col-span-2">
+      <div class="min-w-0 xl:col-span-2">
         <RdCard title="Transaksi Terkini" description="Maksimal 10 transaksi terbaru di ruang ini">
           <template #actions>
             <a :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions`" class="text-xs text-teal-700 dark:text-teal-400 font-semibold hover:underline">

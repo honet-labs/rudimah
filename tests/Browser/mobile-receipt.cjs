@@ -204,27 +204,41 @@ const server = http.createServer(async (request, response) => {
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no page overflow: ${width}/${component}`);
         if (component === 'Pekan/Dashboard') {
-          // Aksi cepat dasbor: teks di layar lebar, ikon dalam menu titik 3 di layar kecil.
+          // Satu panel aksi: berlabel di layar lebar, ikon saja di dalam menu titik tiga pada layar kecil.
           const kebab = page.getByRole('button', { name: 'Menu aksi cepat' });
+          const scan = page.getByTestId('header-scan-struk');
+          const add = page.getByTestId('header-add-transaksi');
+          const reveal = page.getByTestId('header-nominal');
           if (width >= 1024) {
             assert.equal(await kebab.isVisible(), false, `kebab hidden on desktop: ${width}`);
-            assert.equal(await page.getByTestId('header-scan-struk').isVisible(), true, `scan link visible on desktop: ${width}`);
+            assert.equal(await scan.isVisible(), true, `scan link visible on desktop: ${width}`);
+            assert.equal(await reveal.getAttribute('aria-label'), 'Tampilkan nominal angka');
+            const eye = await reveal.boundingBox();
+            assert.equal(eye.width, 36, `eye button 36px desktop: ${width}`);
+            for (const link of [scan, add]) {
+              assert.equal((await link.boundingBox()).height, eye.height, `action height matches eye: ${width}`);
+            }
           } else {
             assert.equal(await kebab.isVisible(), true, `kebab visible on small screen: ${width}`);
-            assert.equal(await page.getByTestId('header-scan-struk').isVisible(), false, `scan link collapsed: ${width}`);
+            assert.equal(await scan.isVisible(), false, `actions collapsed: ${width}`);
             await kebab.click();
-            assert.equal(await page.getByTestId('menu-scan-struk').isVisible(), true, `scan icon in menu: ${width}`);
+            assert.equal(await scan.isVisible(), true, `scan icon in menu: ${width}`);
+            assert.equal(await add.isVisible(), true, `add icon in menu: ${width}`);
             if (width === 360) {
               await page.screenshot({ path: path.join(evidence, 'dashboard-actions-menu-360.png'), clip: { x: 0, y: 0, width: 360, height: 260 } });
             }
-            assert.equal(await page.getByTestId('menu-add-transaksi').isVisible(), true, `add icon in menu: ${width}`);
             await page.keyboard.press('Escape');
-            assert.equal(await page.getByTestId('menu-add-transaksi').count(), 0, `menu closes on Escape: ${width}`);
+            assert.equal(await scan.isVisible(), false, `menu closes on Escape: ${width}`);
+            await kebab.click();
           }
-          const reveal = page.getByRole('button', { name: 'Tampilkan nominal angka' });
-          assert.equal(await page.getByText('Grafik disembunyikan.', { exact: false }).isVisible(), true);
+          for (const label of ['Pemasukan', 'Pengeluaran']) {
+            const bar = page.getByText(label, { exact: true }).locator('../..');
+            assert.equal(await bar.getByText('Rp ••••••', { exact: true }).isVisible(), true);
+            assert.equal(await bar.locator('[style*="width:"]').isVisible(), true);
+          }
           await reveal.press('Enter');
           await page.getByText('Rp 60.000', { exact: true }).waitFor();
+          if (width < 1024) await page.keyboard.press('Escape');
           await page.getByLabel('Tanggal awal').fill('2026-11-02');
           await page.getByLabel('Tanggal akhir').fill('2026-11-20');
           await page.getByRole('button', { name: 'Terapkan Rentang' }).click();
@@ -247,8 +261,12 @@ const server = http.createServer(async (request, response) => {
           await page.screenshot({ path: path.join(evidence, `${component.replaceAll('/', '-')}-${width}-${theme}.png`), fullPage: true });
         }
         if (component === 'Pekan/Dashboard') {
-          await page.getByRole('button', { name: 'Sembunyikan nominal angka' }).press('Enter');
-          await page.getByText('Grafik disembunyikan.', { exact: false }).waitFor();
+          if (width < 1024) await page.getByRole('button', { name: 'Menu aksi cepat' }).click();
+          await page.getByTestId('header-nominal').press('Enter');
+          const incomeBar = page.getByText('Pemasukan', { exact: true }).locator('../..');
+          await incomeBar.getByText('Rp ••••••', { exact: true }).waitFor();
+          assert.equal(await incomeBar.locator('[style*="width:"]').isVisible(), true);
+          if (width < 1024) await page.keyboard.press('Escape');
         }
       }
     }
