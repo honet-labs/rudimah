@@ -133,7 +133,7 @@ function removeMethod(id: string) {
                 {{ copied ? 'Tersalin' : 'Salin' }}
               </RdButton>
             </div>
-            <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 break-all">
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 break-all">
               URI: {{ otpauthUri }}
             </p>
           </li>
@@ -163,7 +163,7 @@ function removeMethod(id: string) {
               <p class="text-xs font-semibold text-amber-900 dark:text-amber-200">
                 Kode Pemulihan (ditampilkan sekali)
               </p>
-              <p class="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+              <p class="mt-1 text-xs text-amber-800 dark:text-amber-300">
                 Setiap kode hanya berlaku satu kali. Simpan di tempat aman; kode tidak dapat ditampilkan ulang.
               </p>
             </div>
@@ -178,7 +178,7 @@ function removeMethod(id: string) {
 
         <div v-if="methods && methods.length" class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-4">
           <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Metode aktif</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             Kode pemulihan tersisa: {{ recoveryCodesRemaining ?? 0 }}. Penghapusan metode wajib dikonfirmasi kode TOTP atau kode pemulihan.
           </p>
           <div v-if="deleteError" class="mt-2 p-2 text-xs rounded-md border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200">

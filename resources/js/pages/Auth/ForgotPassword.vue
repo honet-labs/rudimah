@@ -73,7 +73,7 @@ function submit() {
           v-if="channelsConfigured === false || unconfiguredNotice"
           class="mb-5 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 rounded-lg text-xs space-y-2"
         >
-          <div class="font-bold uppercase tracking-wider text-[11px] text-amber-800 dark:text-amber-300">
+          <div class="font-bold uppercase tracking-wider text-xs text-amber-800 dark:text-amber-300">
             Perhatian: Kanal Notifikasi Belum Dikonfigurasi
           </div>
           <p class="leading-relaxed">
@@ -81,7 +81,7 @@ function submit() {
           </p>
           <div class="pt-2 border-t border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300">
             <strong>Bagi Administrator Sistem:</strong> Anda dapat mereset kata sandi administrator secara langsung via terminal server:
-            <code class="block mt-1 p-1.5 bg-amber-100 dark:bg-amber-900/60 rounded font-mono text-[11px] select-all text-slate-800 dark:text-slate-200">bash reset-admin-password.sh</code>
+            <code class="block mt-1 p-1.5 bg-amber-100 dark:bg-amber-900/60 rounded font-mono text-xs select-all text-slate-800 dark:text-slate-200">bash reset-admin-password.sh</code>
           </div>
         </div>
 

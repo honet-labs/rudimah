@@ -415,7 +415,7 @@ function disconnectSession(sessionId: string) {
             <div class="flex items-start justify-between gap-3">
               <div>
                 <p class="font-semibold text-amber-900 dark:text-amber-200">Kode pemulihan baru (ditampilkan sekali)</p>
-                <p class="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
+                <p class="mt-1 text-xs text-amber-800 dark:text-amber-300">
                   Simpan sekarang. Setelah halaman ini ditutup, kode tidak dapat ditampilkan ulang.
                 </p>
               </div>

@@ -175,7 +175,7 @@ function formatFileSize(bytes?: number): string {
       <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
         {{ label }}
       </label>
-      <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+      <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">
         {{ totalCount }}/{{ maxFiles }} Foto
       </span>
     </div>
@@ -214,7 +214,7 @@ function formatFileSize(bytes?: number): string {
         <p class="text-xs font-medium text-slate-700 dark:text-slate-200">
           Pilih atau seret beberapa foto gambar ke sini
         </p>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {{ isPreparing ? 'Mengoptimalkan gambar…' : description }}
         </p>
       </div>
@@ -240,13 +240,13 @@ function formatFileSize(bytes?: number): string {
             loading="lazy"
           />
           <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <span class="p-1 bg-white/90 text-slate-800 rounded text-[11px] font-medium shadow-sm">
+            <span class="p-1 bg-white/90 text-slate-800 rounded text-xs font-medium shadow-sm">
               Perbesar
             </span>
           </div>
         </div>
 
-        <div class="p-1.5 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+        <div class="p-1.5 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
           <span class="truncate pr-1" :title="img.name">{{ img.name }}</span>
           <button
             type="button"
@@ -273,17 +273,17 @@ function formatFileSize(bytes?: number): string {
             :alt="item.file.name"
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
           />
-          <div class="absolute top-1 left-1 bg-teal-800 text-white text-[9px] px-1.5 py-0.5 rounded font-medium">
+          <div class="absolute top-1 left-1 bg-teal-800 text-white text-xs px-1.5 py-0.5 rounded font-medium">
             Baru
           </div>
           <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <span class="p-1 bg-white/90 text-slate-800 rounded text-[11px] font-medium shadow-sm">
+            <span class="p-1 bg-white/90 text-slate-800 rounded text-xs font-medium shadow-sm">
               Perbesar
             </span>
           </div>
         </div>
 
-        <div class="p-1.5 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
+        <div class="p-1.5 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
           <span class="truncate pr-1" :title="item.file.name">
             {{ item.file.name }} ({{ formatFileSize(item.file.size) }})
           </span>

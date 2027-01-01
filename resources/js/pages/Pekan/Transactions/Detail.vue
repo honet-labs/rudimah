@@ -197,7 +197,7 @@ const itemColumns = [
                 </div>
               </div>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <p class="text-xs text-slate-500 dark:text-slate-400">
               Klik pada gambar untuk memperbesar pratinjau bukti foto struk transaksi.
             </p>
           </div>
@@ -237,7 +237,7 @@ const itemColumns = [
           <p class="text-xs text-slate-600 dark:text-slate-300 mb-2">
             {{ transaction.notes || 'Tidak ada catatan tambahan untuk transaksi ini.' }}
           </p>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <div class="text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
             Dicatat pada: <RdDateTime :value="transaction.created_at" format="datetime" />
           </div>
         </RdCard>

@@ -71,7 +71,7 @@ function selectTenant(tenant: Tenant) {
       ]"
       role="menu"
     >
-      <div class="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+      <div class="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
         Pilih Ruang
       </div>
       <div class="max-h-52 overflow-y-auto">
@@ -88,7 +88,7 @@ function selectTenant(tenant: Tenant) {
           @click="selectTenant(t)"
         >
           <span class="truncate">{{ t.name }}</span>
-          <span v-if="t.role" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase ml-2">{{ t.role }}</span>
+          <span v-if="t.role" class="text-xs text-slate-500 dark:text-slate-400 uppercase ml-2">{{ t.role }}</span>
         </button>
       </div>
       <div class="border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">

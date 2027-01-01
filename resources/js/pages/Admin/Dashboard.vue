@@ -146,36 +146,36 @@ const activeAiDetail = computed(() => {
     <!-- Kartu Metrik Sistem & Kesehatan Platform -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Ruang</span>
+        <span class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Ruang</span>
         <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5 sm:mt-1">
           {{ systemStats?.totalTenants ?? 1 }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Tenant terisolasi aktif</p>
+        <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Tenant terisolasi aktif</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Pengguna</span>
+        <span class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Total Pengguna</span>
         <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5 sm:mt-1">
           {{ systemStats?.totalUsers ?? 1 }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Akun identitas global</p>
+        <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Akun identitas global</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Basis Data</span>
+        <span class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Basis Data</span>
         <div class="text-xs sm:text-base font-semibold text-slate-900 dark:text-white mt-1 truncate">
           {{ systemStats?.dbEngine || 'MariaDB 11' }}
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Dual Database</p>
+        <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Dual Database</p>
       </RdCard>
 
       <RdCard padding>
-        <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Antrean & Cache</span>
+        <span class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate block">Antrean & Cache</span>
         <div class="mt-1 flex items-center gap-1.5 sm:gap-2">
           <RdBadge variant="success">Redis Aktif</RdBadge>
-          <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">v7.2</span>
+          <span class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">v7.2</span>
         </div>
-        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Horizon & Queues</p>
+        <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:mt-1 truncate">Horizon & Queues</p>
       </RdCard>
     </div>
 

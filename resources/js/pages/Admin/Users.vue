@@ -115,7 +115,7 @@ const userColumns = [
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.usersList?.length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Akun identitas global</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Akun identitas global</p>
       </RdCard>
 
       <RdCard padding>
@@ -123,7 +123,7 @@ const userColumns = [
         <div class="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1">
           {{ props.usersList?.filter(u => u.is_super_admin).length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Akses root platform</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Akses root platform</p>
       </RdCard>
 
       <RdCard padding class="col-span-2 sm:col-span-1">
@@ -134,7 +134,7 @@ const userColumns = [
             / {{ props.usersList?.length || 0 }} akun
           </span>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dilindungi Passkey / TOTP</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dilindungi Passkey / TOTP</p>
       </RdCard>
     </div>
 

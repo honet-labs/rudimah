@@ -103,18 +103,18 @@ function getAppHref(app: AppManifest): string {
               <span class="truncate">{{ app.name }}</span>
               <span
                 v-if="app.key === currentAppKey"
-                class="text-[10px] bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 px-1.5 py-0.5 rounded font-medium border border-teal-200 dark:border-teal-800/80"
+                class="text-xs bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 px-1.5 py-0.5 rounded font-medium border border-teal-200 dark:border-teal-800/80"
               >
                 Aktif
               </span>
               <span
                 v-else-if="!app.enabled"
-                class="text-[10px] bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-normal border border-slate-200 dark:border-slate-700"
+                class="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-normal border border-slate-200 dark:border-slate-700"
               >
                 Segera
               </span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
               {{ app.description }}
             </p>
           </div>

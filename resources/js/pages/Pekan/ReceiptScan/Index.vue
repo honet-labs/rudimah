@@ -534,7 +534,7 @@ const categoryOptions = computed(() => {
                   />
                 </div>
                 <div class="text-left sm:col-span-2 sm:text-right">
-                  <span class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Subtotal</span>
                   <span class="font-mono font-medium"><RdMoney :amount-minor="it.total_minor" /></span>
                 </div>
                 <div class="flex justify-end sm:col-span-1">

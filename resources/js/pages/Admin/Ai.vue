@@ -434,24 +434,24 @@ async function detectModels(provider: ProviderCode) {
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">
               {{ prov.name }}
             </span>
-            <RdBadge v-if="aiForm.active_provider === provKey" variant="info" class="shrink-0 text-[10px]">
+            <RdBadge v-if="aiForm.active_provider === provKey" variant="info" class="shrink-0 text-xs">
               Aktif
             </RdBadge>
             <button
               v-else
               type="button"
-              class="text-[10px] text-teal-600 dark:text-teal-400 hover:underline shrink-0 font-medium"
+              class="text-xs text-teal-600 dark:text-teal-400 hover:underline shrink-0 font-medium"
               @click.stop="aiForm.active_provider = provKey as any; switchAiTab(provKey as any)"
             >
               Aktifkan
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate mb-2">
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-mono truncate mb-2">
             {{ prov.model || '-' }}
           </p>
           <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
-            <span class="text-[10px] text-slate-500 dark:text-slate-400">Status Kunci:</span>
-            <RdBadge :variant="prov.is_configured ? 'success' : 'neutral'" class="text-[10px]">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Status Kunci:</span>
+            <RdBadge :variant="prov.is_configured ? 'success' : 'neutral'" class="text-xs">
               {{ prov.is_configured ? 'Tersedia' : 'Belum Ada' }}
             </RdBadge>
           </div>
@@ -491,11 +491,11 @@ async function detectModels(provider: ProviderCode) {
             <div class="space-y-1.5 p-3 rounded-lg border border-slate-200/60 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-800/40">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Konfigurasi AI Terpadu</span>
-                <RdBadge variant="success" class="text-[10px]">
+                <RdBadge variant="success" class="text-xs">
                   Sinkron Otomatis
                 </RdBadge>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Fitur <strong>Chat Asisten</strong> dan <strong>Pindai Struk (OCR)</strong> otomatis menggunakan penyedia dan model yang sama:
                 <span class="font-mono font-medium text-teal-700 dark:text-teal-400">
                   {{ aiForm[aiForm.active_provider]?.model || 'Mengikuti Model Penyedia' }}
@@ -535,7 +535,7 @@ async function detectModels(provider: ProviderCode) {
             <div>
               <div class="flex items-center gap-2">
                 <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ tab.title }}</h4>
-                <RdBadge :variant="aiForm.active_provider === tab.code ? 'success' : 'neutral'" class="text-[10px]">
+                <RdBadge :variant="aiForm.active_provider === tab.code ? 'success' : 'neutral'" class="text-xs">
                   {{ aiForm.active_provider === tab.code ? 'Penyedia Utama Aktif' : 'Tidak Aktif' }}
                 </RdBadge>
               </div>
@@ -662,8 +662,8 @@ async function detectModels(provider: ProviderCode) {
           <div class="font-semibold text-slate-900 dark:text-white mb-1">
             Penyedia yang Diuji: {{ testAiProvider.toUpperCase() }}
           </div>
-          <div>Endpoint: <span class="font-mono text-[11px]">{{ currentTestingConfig?.api_endpoint }}</span></div>
-          <div>Model: <span class="font-mono text-[11px]">{{ currentTestingConfig?.model }}</span></div>
+          <div>Endpoint: <span class="font-mono text-xs">{{ currentTestingConfig?.api_endpoint }}</span></div>
+          <div>Model: <span class="font-mono text-xs">{{ currentTestingConfig?.model }}</span></div>
         </div>
 
         <!-- Indikator Loading Saat Pengujian Berlangsung -->

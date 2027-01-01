@@ -662,7 +662,7 @@ onUnmounted(() => {
               <span class="truncate flex-1 pr-2">{{ conv.title }}</span>
               <button
                 type="button"
-                class="opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-red-600 p-0.5 text-[11px]"
+                class="opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-red-600 p-0.5 text-xs"
                 title="Hapus percakapan"
                 @click.stop="deleteConversation(conv.id)"
               >
@@ -671,7 +671,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="p-2.5 px-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+          <div class="p-2.5 px-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 shrink-0">
             Terisolasi ketat pada ruang {{ tenant.name }}
           </div>
         </aside>
@@ -679,9 +679,9 @@ onUnmounted(() => {
         <!-- Area Pesan & Dialog -->
         <section aria-label="Percakapan Asisten AI" class="flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 h-full overflow-hidden">
           <!-- Banner Keamanan Tenant (Compact & Responsive) -->
-          <div class="py-2 px-3 sm:px-4 bg-slate-100/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 shrink-0">
+          <div class="py-2 px-3 sm:px-4 bg-slate-100/70 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-xs text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 shrink-0">
             <span><span class="font-semibold text-slate-800 dark:text-slate-200">Proteksi Keamanan Aktif:</span> konteks dibatasi pada ruang ini.</span>
-            <span class="hidden lg:inline text-[10px] text-slate-500 dark:text-slate-400">Fail-Closed Context</span>
+            <span class="hidden lg:inline text-xs text-slate-500 dark:text-slate-400">Fail-Closed Context</span>
           </div>
 
           <!-- Message List -->
@@ -724,7 +724,7 @@ onUnmounted(() => {
                 msg.role === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'
               ]"
             >
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
                 {{ msg.role === 'user' ? 'Anda' : 'Asisten RUDIMAH' }}
               </div>
               <div
@@ -754,7 +754,7 @@ onUnmounted(() => {
                   :href="msg.metadata.attachment.url"
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                  class="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline"
                 >
                   Buka lampiran
                 </a>
@@ -772,32 +772,32 @@ onUnmounted(() => {
                     </svg>
                     <span>Draf Struk Terbaca</span>
                   </div>
-                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
+                  <span class="text-xs font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
                     Menunggu Konfirmasi
                   </span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Merchant</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">Merchant</span>
                     <span class="font-semibold text-slate-800 dark:text-slate-200">{{ msg.metadata.receipt_scan.merchant_name }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Total</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">Total</span>
                     <span class="font-semibold text-slate-800 dark:text-slate-200">Rp {{ Number(msg.metadata.receipt_scan.total_minor || 0).toLocaleString('id-ID') }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Tanggal</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">Tanggal</span>
                     <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.transaction_date || 'Perlu diperiksa' }}</span>
                   </div>
                   <div>
-                    <span class="block text-[10px] text-slate-500 dark:text-slate-400">Jumlah Item</span>
+                    <span class="block text-xs text-slate-500 dark:text-slate-400">Jumlah Item</span>
                     <span class="font-medium text-slate-700 dark:text-slate-300">{{ msg.metadata.receipt_scan.items_count || 0 }}</span>
                   </div>
                 </div>
                 <a
                   v-if="msg.metadata.receipt_scan.confirm_url"
                     :href="msg.metadata.receipt_scan.confirm_url"
-                    class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline font-medium text-[11px]"
+                    class="inline-flex items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline font-medium text-xs"
                   >
                     <span>Buka dan Konfirmasi Struk</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -818,7 +818,7 @@ onUnmounted(() => {
                     </svg>
                     <span>Grafik Visualisasi Keuangan</span>
                   </div>
-                  <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">
+                  <span class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">
                     Apache ECharts
                   </span>
                 </div>
@@ -849,7 +849,7 @@ onUnmounted(() => {
                   </div>
                   <a
                     :href="`/t/${tenant.slug}/apps/pekan/transactions`"
-                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-[11px] shrink-0"
+                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-xs shrink-0"
                   >
                     <span>Buka Menu Transaksi</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -862,7 +862,7 @@ onUnmounted(() => {
                   <div
                     v-for="(tx, idx) in msg.metadata.recorded_transactions"
                     :key="tx.id || idx"
-                    class="py-1.5 flex items-center justify-between text-[11px]"
+                    class="py-1.5 flex items-center justify-between text-xs"
                   >
                     <div class="flex items-center gap-2 truncate pr-2">
                       <button
@@ -870,31 +870,31 @@ onUnmounted(() => {
                         type="button"
                         @click="insertChatPrompt(`Ubah transaksi #${tx.id.substring(0, 8)} `)"
                         title="Klik untuk mengubah transaksi ini di chat"
-                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-[10px] bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
+                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
                       >
                         #{{ tx.id.substring(0, 8) }}
                       </button>
                       <span
                         v-if="tx.action === 'updated'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
                       >
                         Diperbarui
                       </span>
                       <span
                         v-else-if="tx.action === 'deleted'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
                       >
                         Dihapus
                       </span>
                       <span
                         v-else
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                       >
                         {{ tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran' }}
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ tx.description }}</span>
-                      <span v-if="tx.merchant_name && !tx.description.toLowerCase().includes(tx.merchant_name.toLowerCase())" class="text-[10px] text-slate-500 dark:text-slate-400 font-normal shrink-0">({{ tx.merchant_name }})</span>
-                      <span v-if="tx.date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">({{ tx.date }})</span>
+                      <span v-if="tx.merchant_name && !tx.description.toLowerCase().includes(tx.merchant_name.toLowerCase())" class="text-xs text-slate-500 dark:text-slate-400 font-normal shrink-0">({{ tx.merchant_name }})</span>
+                      <span v-if="tx.date" class="text-xs text-slate-500 dark:text-slate-400 shrink-0 font-mono">({{ tx.date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       Rp {{ Number(tx.amount_minor || 0).toLocaleString('id-ID') }}
@@ -925,7 +925,7 @@ onUnmounted(() => {
                   </div>
                   <a
                     :href="`/t/${tenant.slug}/apps/pekan/reminders`"
-                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-[11px] shrink-0"
+                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-xs shrink-0"
                   >
                     <span>Buka Menu Tagihan</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -938,7 +938,7 @@ onUnmounted(() => {
                   <div
                     v-for="(rem, idx) in msg.metadata.recorded_reminders"
                     :key="rem.id || idx"
-                    class="py-1.5 flex items-center justify-between text-[11px]"
+                    class="py-1.5 flex items-center justify-between text-xs"
                   >
                     <div class="flex items-center gap-2 truncate pr-2">
                       <button
@@ -946,25 +946,25 @@ onUnmounted(() => {
                         type="button"
                         @click="insertChatPrompt(`Ubah tagihan #${rem.id.substring(0, 8)} `)"
                         title="Klik untuk mengubah tagihan ini di chat"
-                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-[10px] bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
+                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
                       >
                         #{{ rem.id.substring(0, 8) }}
                       </button>
                       <span
                         v-if="rem.action === 'updated'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
                       >
                         Diperbarui
                       </span>
                       <span
                         v-else-if="rem.action === 'deleted'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
                       >
                         Dihapus
                       </span>
                       <span
                         v-else
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                       >
                         {{
                           rem.repeat_interval === 'monthly' ? 'Bulanan' :
@@ -974,7 +974,7 @@ onUnmounted(() => {
                         }}
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ rem.title }}</span>
-                      <span v-if="rem.due_date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Jatuh Tempo: {{ rem.due_date }})</span>
+                      <span v-if="rem.due_date" class="text-xs text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Jatuh Tempo: {{ rem.due_date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       Rp {{ Number(rem.amount_minor || 0).toLocaleString('id-ID') }}
@@ -1007,7 +1007,7 @@ onUnmounted(() => {
                   </div>
                   <a
                     :href="`/t/${tenant.slug}/apps/pekan/savings`"
-                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-[11px] shrink-0"
+                    class="text-teal-700 dark:text-teal-400 hover:underline font-medium flex items-center gap-1 text-xs shrink-0"
                   >
                     <span>Buka Menu Tabungan</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1020,7 +1020,7 @@ onUnmounted(() => {
                   <div
                     v-for="(sav, idx) in msg.metadata.recorded_savings"
                     :key="sav.id || idx"
-                    class="py-1.5 flex items-center justify-between text-[11px]"
+                    class="py-1.5 flex items-center justify-between text-xs"
                   >
                     <div class="flex items-center gap-2 truncate pr-2">
                       <button
@@ -1028,37 +1028,37 @@ onUnmounted(() => {
                         type="button"
                         @click="insertChatPrompt(`Ubah tabungan #${sav.id.substring(0, 8)} `)"
                         title="Klik untuk mengubah pos tabungan ini di chat"
-                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-[10px] bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
+                        class="px-1.5 py-0.5 rounded font-mono font-semibold text-xs bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600 transition-colors cursor-pointer select-all shrink-0"
                       >
                         #{{ sav.id.substring(0, 8) }}
                       </button>
                       <span
                         v-if="sav.action === 'deposited'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300"
                       >
                         Setoran
                       </span>
                       <span
                         v-else-if="sav.action === 'withdrawn'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300"
                       >
                         Penarikan
                       </span>
                       <span
                         v-else-if="sav.action === 'deleted'"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-300"
                       >
                         Dihapus
                       </span>
                       <span
                         v-else
-                        class="px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                        class="px-1.5 py-0.5 rounded text-xs font-medium uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                       >
                         Target Baru
                       </span>
                       <span class="text-slate-800 dark:text-slate-200 font-medium truncate">{{ sav.name }}</span>
-                      <span v-if="sav.progress_percent !== undefined" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">({{ sav.progress_percent }}%)</span>
-                      <span v-if="sav.target_date" class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Target: {{ sav.target_date }})</span>
+                      <span v-if="sav.progress_percent !== undefined" class="text-xs text-slate-500 dark:text-slate-400 font-mono">({{ sav.progress_percent }}%)</span>
+                      <span v-if="sav.target_date" class="text-xs text-slate-500 dark:text-slate-400 shrink-0 font-mono">(Target: {{ sav.target_date }})</span>
                     </div>
                     <div class="font-semibold text-slate-900 dark:text-slate-100 shrink-0">
                       {{
@@ -1077,7 +1077,7 @@ onUnmounted(() => {
               v-if="isSending"
               class="mr-auto items-start flex flex-col"
             >
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
                 Asisten RUDIMAH sedang berpikir...
               </div>
               <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 italic">
@@ -1108,7 +1108,7 @@ onUnmounted(() => {
                   <p class="font-medium text-slate-800 dark:text-slate-200 truncate">
                     {{ attachmentFile.name || 'Lampiran' }}
                   </p>
-                  <label class="mt-1 inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+                  <label class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
                     <input v-model="scanAsReceipt" type="checkbox" class="rounded border-slate-300" />
                     <span>Pindai sebagai struk</span>
                   </label>
@@ -1192,25 +1192,25 @@ onUnmounted(() => {
                 </svg>
                 Konfigurasi Administrasi Sistem
               </span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200">
+              <span class="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200">
                 Otomatis Aktif
               </span>
             </div>
-            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-[11px]">
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
               Ruang kerja Anda secara otomatis mewarisi kredensial AI terpusat dari Administrasi Sistem platform. Anda tidak perlu memasukkan kunci API atau URL endpoint lagi di sini.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] border-t border-teal-200/60 dark:border-teal-900/50 text-slate-700 dark:text-slate-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs border-t border-teal-200/60 dark:border-teal-900/50 text-slate-700 dark:text-slate-300">
               <div>
-                <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Penyedia Default:</span>
+                <span class="text-slate-500 dark:text-slate-400 block text-xs">Penyedia Default:</span>
                 <span class="font-semibold font-mono">{{ platform_config?.provider_name || '9Router AI Gateway' }}</span>
               </div>
               <div>
-                <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Model Platform:</span>
+                <span class="text-slate-500 dark:text-slate-400 block text-xs">Model Platform:</span>
                 <span class="font-semibold font-mono">{{ platform_config?.model || 'high-models-agent' }}</span>
               </div>
               <div class="col-span-1 sm:col-span-2">
-                <span class="text-slate-500 dark:text-slate-400 block text-[10px]">Kunci API & Endpoint:</span>
-                <span class="font-medium text-teal-700 dark:text-teal-300 text-[11px]">Dikelola Terpusat di Administrasi Sistem</span>
+                <span class="text-slate-500 dark:text-slate-400 block text-xs">Kunci API & Endpoint:</span>
+                <span class="font-medium text-teal-700 dark:text-teal-300 text-xs">Dikelola Terpusat di Administrasi Sistem</span>
               </div>
             </div>
           </div>
@@ -1222,7 +1222,7 @@ onUnmounted(() => {
                 <label for="use_custom_toggle" class="font-semibold text-slate-800 dark:text-slate-200 block text-xs cursor-pointer">
                   Kustomisasi Akun / Kunci API Sendiri (Opsional)
                 </label>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                   Centang opsi ini hanya jika ruang Anda ingin menggunakan akun/kunci API terpisah di luar Administrasi Sistem.
                 </span>
               </div>
@@ -1324,7 +1324,7 @@ onUnmounted(() => {
               <button
                 v-if="settings.is_custom"
                 type="button"
-                class="text-[11px] text-red-600 hover:text-red-700 dark:text-red-400 hover:underline cursor-pointer"
+                class="text-xs text-red-600 hover:text-red-700 dark:text-red-400 hover:underline cursor-pointer"
                 @click="resetToPlatformDefault"
               >
                 Reset ke Default

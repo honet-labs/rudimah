@@ -98,7 +98,7 @@ const tenantColumns = [
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.tenantsList?.length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Terdaftar di platform</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Terdaftar di platform</p>
       </RdCard>
 
       <RdCard padding>
@@ -106,7 +106,7 @@ const tenantColumns = [
         <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
           {{ props.tenantsList?.filter(t => t.status === 'active').length || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Dapat diakses anggota</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dapat diakses anggota</p>
       </RdCard>
 
       <RdCard padding class="col-span-2 sm:col-span-1">
@@ -114,7 +114,7 @@ const tenantColumns = [
         <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">
           {{ props.tenantsList?.reduce((acc, t) => acc + (t.members_count || 0), 0) || 0 }}
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Membership terhubung</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Membership terhubung</p>
       </RdCard>
     </div>
 

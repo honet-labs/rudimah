@@ -170,7 +170,7 @@ function submit() {
 
             <div v-if="form.is_installment" class="grid grid-cols-2 gap-4 pt-1">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Tenor Berjalan Saat Ini
                 </label>
                 <RdInput
@@ -180,7 +180,7 @@ function submit() {
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Total Seluruh Tenor
                 </label>
                 <RdInput

@@ -164,7 +164,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Email (SMTP)</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+          <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.mail?.host || 'Belum diisi' }}
           </p>
         </div>
@@ -178,7 +178,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">WhatsApp (WAHA)</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+          <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.whatsapp?.waha_api_url || 'Belum diisi' }}
           </p>
         </div>
@@ -192,7 +192,7 @@ function runTest(channel: 'mail' | 'whatsapp' | 'telegram', target?: string) {
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Telegram Bot</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+          <p class="text-xs sm:text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
             {{ notificationSettings?.telegram?.bot_username ? '@' + notificationSettings.telegram.bot_username : 'Token belum diisi' }}
           </p>
         </div>
