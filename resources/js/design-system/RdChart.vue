@@ -101,8 +101,9 @@ function getSanitizedOption(rawOption: Record<string, any>, isDark: boolean): Re
   if (!opt.tooltip) {
     opt.tooltip = { trigger: 'axis' };
   }
-  // renderMode richText menggambar tooltip di canvas; formatter HTML dari AI tidak dieksekusi.
-  delete opt.tooltip.formatter;
+  // renderMode richText menggambar tooltip di canvas; formatter teks dari kode aplikasi aman.
+  // String formatter dihapus karena bisa berisi HTML dari opsi yang dibuat AI.
+  if (typeof opt.tooltip.formatter !== 'function') delete opt.tooltip.formatter;
 
   opt.tooltip = {
     ...opt.tooltip,
@@ -282,7 +283,7 @@ onUnmounted(() => {
       </div>
       <button
         type="button"
-        class="text-[11px] text-teal-700 dark:text-teal-400 font-semibold hover:underline cursor-pointer"
+        class="text-xs text-teal-700 dark:text-teal-400 font-semibold hover:underline cursor-pointer"
         @click="renderChart"
       >
         Muat Ulang Grafik

@@ -210,7 +210,7 @@ function isCurrentRoute(targetPath: string): boolean {
         <button
           ref="navToggleRef"
           type="button"
-          class="lg:hidden size-11 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          class="lg:hidden relative size-9 rounded-md text-slate-600 before:absolute before:-inset-1 before:content-[''] hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           @click="isMobileNavOpen = !isMobileNavOpen"
           :aria-expanded="isMobileNavOpen"
           aria-controls="mobile-nav"

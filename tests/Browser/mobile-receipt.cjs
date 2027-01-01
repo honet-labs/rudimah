@@ -21,7 +21,8 @@ const props = { tenant, tenants: [tenant], user: { id: 'user-a', name: 'Pengguna
   auth: { user: { id: 'user-a', name: 'Pengguna Uji' } }, apps: [], csrf_token: 'test-only',
   accounts: [{ id: 'cash', name: 'Kas', account_type: 'cash' }], categories: [], transaction, transactions: [transaction],
   summary: { incomeMinor: 0, expenseMinor: 45000, budgetSpentMinor: 0, savingsMinor: 0 },
-  cashFlow: { startDate: '2026-11-01', endDate: '2026-11-30', incomeMinor: 60000, expenseMinor: 45000, error: null },
+  cashFlow: { startDate: '2026-11-01', endDate: '2026-11-30', incomeMinor: 60000, expenseMinor: 45000, error: null,
+    daily: [{ date: '2026-11-02', income_minor: 60000, expense_minor: 0 }, { date: '2026-11-20', income_minor: 0, expense_minor: 45000 }] },
   activeBudgets: [], activeSavings: [], recentTransactions: [transaction],
   ai_engine: { is_configured: true, provider_name: 'Fixture', model: 'test' },
   conversations: [{ id: 'conv-a', title: 'Percakapan Uji', provider: 'fixture', model: 'test',
@@ -78,7 +79,8 @@ const server = http.createServer(async (request, response) => {
   const page = { component, props, url: url.pathname + url.search, version: null };
   if (component === 'Pekan/Dashboard' && url.searchParams.has('start_date')) {
     page.props = { cashFlow: { startDate: url.searchParams.get('start_date'), endDate: url.searchParams.get('end_date'),
-      incomeMinor: 70000, expenseMinor: 20000, error: null } };
+      incomeMinor: 70000, expenseMinor: 20000, error: null,
+      daily: [{ date: '2026-11-02', income_minor: 70000, expense_minor: 0 }, { date: '2026-11-20', income_minor: 0, expense_minor: 20000 }] } };
   }
   if (request.headers['x-inertia']) {
     response.writeHead(200, { 'Content-Type': 'application/json', 'X-Inertia': 'true' });
@@ -243,10 +245,10 @@ const server = http.createServer(async (request, response) => {
             await kebab.click();
           }
           for (const label of ['Pemasukan', 'Pengeluaran']) {
-            const bar = page.getByText(label, { exact: true }).locator('../..');
-            assert.equal(await bar.getByText('Rp ••••••', { exact: true }).isVisible(), true);
-            assert.equal(await bar.locator('[style*="width:"]').isVisible(), true);
+            const legend = page.getByText(label, { exact: true }).locator('..');
+            assert.equal(await legend.getByText('Rp ••••••', { exact: true }).isVisible(), true, `legend masked: ${width}`);
           }
+          assert.equal(await page.locator('canvas').isVisible(), true, `bar chart canvas visible while masked: ${width}`);
           await reveal.press('Enter');
           await page.getByText('Rp 60.000', { exact: true }).waitFor();
           if (width < 1024) await page.keyboard.press('Escape');
@@ -274,9 +276,9 @@ const server = http.createServer(async (request, response) => {
         if (component === 'Pekan/Dashboard') {
           if (width < 1024) await page.getByRole('button', { name: 'Menu aksi cepat' }).click();
           await page.getByTestId('header-nominal').press('Enter');
-          const incomeBar = page.getByText('Pemasukan', { exact: true }).locator('../..');
-          await incomeBar.getByText('Rp ••••••', { exact: true }).waitFor();
-          assert.equal(await incomeBar.locator('[style*="width:"]').isVisible(), true);
+          const incomeLegend = page.getByText('Pemasukan', { exact: true }).locator('..');
+          await incomeLegend.getByText('Rp ••••••', { exact: true }).waitFor();
+          assert.equal(await page.locator('canvas').isVisible(), true, 'chart survives nominal toggle');
           if (width < 1024) await page.keyboard.press('Escape');
         }
       }

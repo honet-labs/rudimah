@@ -10,6 +10,7 @@ import RdMoney from '../../design-system/RdMoney.vue';
 import RdDateTime from '../../design-system/RdDateTime.vue';
 import RdBadge from '../../design-system/RdBadge.vue';
 import RdTable from '../../design-system/RdTable.vue';
+import RdChart from '../../design-system/RdChart.vue';
 import RdInfoTooltip from '../../design-system/RdInfoTooltip.vue';
 import type { User, Tenant } from '../../types/core';
 import type { Transaction, FinanceBudget, FinanceSavings } from '../../types/pekan';
@@ -26,7 +27,14 @@ const props = withDefaults(
       budgetSpentMinor: number;
       savingsMinor: number;
     };
-    cashFlow: { startDate: string; endDate: string; incomeMinor: number; expenseMinor: number; error: string | null };
+    cashFlow: {
+      startDate: string;
+      endDate: string;
+      incomeMinor: number;
+      expenseMinor: number;
+      daily?: { date: string; income_minor: number; expense_minor: number }[];
+      error: string | null;
+    };
     recentTransactions?: Transaction[];
     activeBudgets?: FinanceBudget[];
     activeSavings?: FinanceSavings[];
@@ -59,11 +67,31 @@ watch(() => props.cashFlow, (flow) => {
   }
 });
 
-const cashFlowBars = computed(() => [
-  { label: 'Pemasukan', value: props.cashFlow.incomeMinor, color: 'bg-teal-700 dark:bg-teal-400' },
-  { label: 'Pengeluaran', value: props.cashFlow.expenseMinor, color: 'bg-slate-600 dark:bg-slate-400' },
-]);
-const cashFlowMax = computed(() => Math.max(0, props.cashFlow.incomeMinor, props.cashFlow.expenseMinor));
+const cashFlowEmpty = computed(() => props.cashFlow.incomeMinor === 0 && props.cashFlow.expenseMinor === 0);
+
+// Batang vertikal per hari: nominal ikut disensor, tinggi batang tetap tampil.
+const cashFlowOption = computed(() => {
+  const daily = props.cashFlow.daily ?? [];
+  const rupiah = (value: number) => 'Rp ' + new Intl.NumberFormat('id-ID').format(value);
+  return {
+    grid: { left: 4, right: 8, bottom: 4, top: 16, containLabel: true },
+    tooltip: isNominalHidden.value ? { show: false } : {
+      trigger: 'axis',
+      formatter: (params: { dataIndex: number; marker: string; seriesName: string; value: number }[]) =>
+        [daily[params[0]?.dataIndex]?.date ?? '', ...params.map(p => `${p.marker}${p.seriesName}: ${rupiah(p.value ?? 0)}`)].join('\n'),
+    },
+    xAxis: {
+      type: 'category',
+      data: daily.map(d => `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`),
+      axisTick: { show: false },
+    },
+    yAxis: { type: 'value', axisLabel: { show: !isNominalHidden.value } },
+    series: [
+      { name: 'Pemasukan', type: 'bar', barMaxWidth: 18, data: daily.map(d => d.income_minor), itemStyle: { color: '#0f766e', borderRadius: [2, 2, 0, 0] } },
+      { name: 'Pengeluaran', type: 'bar', barMaxWidth: 18, data: daily.map(d => d.expense_minor), itemStyle: { color: '#475569', borderRadius: [2, 2, 0, 0] } },
+    ],
+  };
+});
 
 function applyCashFlowRange() {
   if (isUpdating.value) return;
@@ -154,7 +182,7 @@ const txColumns = [
           <RdButton
             variant="outline"
             size="sm"
-            class="relative size-11 px-0! lg:hidden!"
+            class="relative size-9 px-0! before:absolute before:-inset-1 before:content-['']! lg:hidden!"
             :aria-expanded="isActionMenuOpen"
             aria-controls="dashboard-actions"
             aria-label="Menu aksi cepat"
@@ -173,7 +201,7 @@ const txColumns = [
             class="items-center gap-2 lg:flex max-lg:absolute max-lg:right-0 max-lg:z-20 max-lg:mt-2 max-lg:rounded-md max-lg:border max-lg:border-slate-200 max-lg:bg-white max-lg:p-2 max-lg:shadow-lg dark:max-lg:border-slate-700 dark:max-lg:bg-slate-900"
             :class="isActionMenuOpen ? 'flex' : 'hidden'"
           >
-            <RdButton data-testid="header-nominal" variant="outline" size="sm" class="size-11 px-0! lg:size-9" :aria-label="nominalAction" :title="nominalAction" @click="toggleNominal">
+            <RdButton data-testid="header-nominal" variant="outline" size="sm" class="relative size-9 px-0! before:absolute before:-inset-1 before:content-['']" :aria-label="nominalAction" :title="nominalAction" @click="toggleNominal">
               <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" :d="isNominalHidden
                   ? 'M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'
@@ -183,7 +211,7 @@ const txColumns = [
             <a
               data-testid="header-scan-struk"
               :href="`/t/${tenant?.slug || ''}/apps/pekan/receipt-scan`"
-              class="inline-flex size-11 items-center justify-center gap-1.5 rounded-md border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600 active:bg-slate-100 lg:h-9 lg:w-auto lg:px-2.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700"
+              class="relative inline-flex size-9 items-center justify-center gap-1.5 rounded-md border border-slate-300 before:absolute before:-inset-1 before:content-[''] text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600 active:bg-slate-100 lg:h-9 lg:w-auto lg:px-2.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 dark:active:bg-slate-700"
               title="Pindai Struk"
               aria-label="Pindai struk"
             >
@@ -198,7 +226,7 @@ const txColumns = [
             <a
               data-testid="header-add-transaksi"
               :href="`/t/${tenant?.slug || ''}/apps/pekan/transactions/create`"
-              class="inline-flex size-11 items-center justify-center gap-1.5 rounded-md bg-teal-700 text-xs font-medium text-white hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 active:bg-teal-900 lg:h-9 lg:w-auto lg:px-2.5"
+              class="relative inline-flex size-9 items-center justify-center gap-1.5 rounded-md bg-teal-700 before:absolute before:-inset-1 before:content-[''] text-xs font-medium text-white hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 active:bg-teal-900 lg:h-9 lg:w-auto lg:px-2.5"
               title="Tambah Transaksi"
               aria-label="Tambah transaksi"
             >
@@ -259,7 +287,7 @@ const txColumns = [
       <form class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_auto] xl:items-end" @submit.prevent="applyCashFlowRange">
         <RdInput v-model="startDate" type="date" label="Tanggal awal" :max="endDate || undefined" required input-class="min-h-11 min-w-0 dark:scheme-dark" />
         <RdInput v-model="endDate" type="date" label="Tanggal akhir" :min="startDate || undefined" required input-class="min-h-11 min-w-0 dark:scheme-dark" />
-        <RdButton type="submit" class="min-h-11 sm:col-span-2 xl:col-span-1" :disabled="isUpdating">
+        <RdButton type="submit" class="min-h-10 sm:col-span-2 xl:col-span-1" :disabled="isUpdating">
           {{ isUpdating ? 'Memuat grafik...' : 'Terapkan Rentang' }}
         </RdButton>
       </form>
@@ -270,18 +298,24 @@ const txColumns = [
         <p class="text-xs text-slate-600 dark:text-slate-300">
           <RdDateTime :value="cashFlow.startDate" format="date" /> sampai <RdDateTime :value="cashFlow.endDate" format="date" />
         </p>
-        <p v-if="cashFlowMax === 0" class="text-sm text-slate-600 dark:text-slate-300">
+        <p v-if="cashFlowEmpty" class="text-sm text-slate-600 dark:text-slate-300">
           Tidak ada pemasukan atau pengeluaran dalam rentang ini. Coba tanggal lain.
         </p>
-        <div v-for="bar in cashFlowMax > 0 ? cashFlowBars : []" :key="bar.label">
-          <div class="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-medium">
-            <span>{{ bar.label }}</span>
-            <RdMoney :amount-minor="bar.value" :masked="isNominalHidden" />
-          </div>
-          <div aria-hidden="true" class="h-4 rounded-sm bg-slate-100 dark:bg-slate-800">
-            <div class="h-full rounded-sm" :class="bar.color" :style="{ width: `${bar.value / cashFlowMax * 100}%` }"></div>
-          </div>
-        </div>
+        <template v-else>
+          <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+            <div class="flex items-center gap-2">
+              <span aria-hidden="true" class="size-2.5 rounded-sm bg-teal-700"></span>
+              <dt>Pemasukan</dt>
+              <dd><RdMoney :amount-minor="cashFlow.incomeMinor" :masked="isNominalHidden" /></dd>
+            </div>
+            <div class="flex items-center gap-2">
+              <span aria-hidden="true" class="size-2.5 rounded-sm bg-slate-600 dark:bg-slate-400"></span>
+              <dt>Pengeluaran</dt>
+              <dd><RdMoney :amount-minor="cashFlow.expenseMinor" :masked="isNominalHidden" /></dd>
+            </div>
+          </dl>
+          <RdChart :option="cashFlowOption" height="260px" class="mt-3" />
+        </template>
       </div>
     </RdCard>
 
@@ -373,7 +407,7 @@ const txColumns = [
           <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden mb-2">
             <div class="bg-teal-700 h-full" :style="{ width: `${Math.min(s.progress_percent || 0, 100)}%` }"></div>
           </div>
-          <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
             <span>Terkumpul: <RdMoney :amount-minor="s.current_amount_minor" :masked="isNominalHidden" /></span>
             <span>Target: <RdMoney :amount-minor="s.target_amount_minor" :masked="isNominalHidden" /></span>
           </div>

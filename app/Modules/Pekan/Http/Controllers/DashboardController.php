@@ -44,6 +44,25 @@ class DashboardController
         $monthTotals = $cashFlow($startOfMonth, $endOfMonth);
         $rangeTotals = $start === $startOfMonth && $end === $endOfMonth ? $monthTotals : $cashFlow($start, $end);
 
+        $perDay = FinanceTransaction::query()
+            ->whereIn('type', ['income', 'expense'])
+            ->whereBetween('transaction_date', [$start, $end])
+            ->groupBy('transaction_date', 'type')
+            ->selectRaw('transaction_date, type, SUM(amount_minor) as total')
+            ->get()
+            ->groupBy(fn ($row) => $row->transaction_date->toDateString());
+        $daily = [];
+        $lastDay = \Illuminate\Support\Carbon::parse($end);
+        for ($day = \Illuminate\Support\Carbon::parse($start); $day->lte($lastDay); $day->addDay()) {
+            $date = $day->toDateString();
+            $totals = $perDay->get($date, collect())->pluck('total', 'type');
+            $daily[] = [
+                'date' => $date,
+                'income_minor' => (int) ($totals['income'] ?? 0),
+                'expense_minor' => (int) ($totals['expense'] ?? 0),
+            ];
+        }
+
         $savingsMinor = (int) FinanceSavings::where('status', 'active')->sum('current_amount_minor');
 
         $recentTransactions = FinanceTransaction::with(['category'])
@@ -99,6 +118,7 @@ class DashboardController
                 'endDate' => $end,
                 'incomeMinor' => (int) ($rangeTotals['income'] ?? 0),
                 'expenseMinor' => (int) ($rangeTotals['expense'] ?? 0),
+                'daily' => $daily,
                 'error' => $rangeError,
             ],
             'recentTransactions' => $recentTransactions,

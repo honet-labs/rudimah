@@ -132,6 +132,10 @@ class ReportPeriodTest extends TestCase
         $props = $response->viewData('page')['props'];
         $this->assertSame(100000, $props['cashFlow']['incomeMinor']);
         $this->assertSame(30000, $props['cashFlow']['expenseMinor']);
+        $daily = $props['cashFlow']['daily'];
+        $this->assertCount(31, $daily);
+        $this->assertSame(['date' => '2026-10-01', 'income_minor' => 100000, 'expense_minor' => 0], $daily[0]);
+        $this->assertSame(['date' => '2026-10-31', 'income_minor' => 0, 'expense_minor' => 30000], $daily[30]);
         $this->assertSame(45000, $props['summary']['expenseMinor']);
         $this->assertCount(1, $props['activeBudgets']);
         $this->assertSame(75000, $props['summary']['budgetSpentMinor']);

@@ -44,7 +44,7 @@ const formatted = computed(() => {
 </script>
 
 <template>
-  <span class="font-mono tracking-tight font-medium">
+  <span class="font-mono tracking-tight font-medium whitespace-nowrap">
     {{ formatted }}
   </span>
 </template>
