@@ -40,6 +40,8 @@ return [
     ],
 
     'ai' => [
+        // Daftar transaksi panjang butuh keluaran lebih besar dari 2048 token.
+        'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 8192),
         'default_provider' => env('AI_DEFAULT_PROVIDER', 'gemini'),
         'gemini_key' => env('GEMINI_API_KEY', ''),
         'gemini_endpoint' => env('GEMINI_API_ENDPOINT', 'https://generativelanguage.googleapis.com'),

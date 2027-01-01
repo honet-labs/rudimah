@@ -85,9 +85,12 @@ class ClaudeProvider implements AiProviderInterface
         }
 
         $url = $this->buildMessagesUrl($endpoint);
+        // Model lama (3-haiku/3-opus) menolak max_tokens di atas 4096.
+        // shortcut: peta model ini hanya menutup keluarga 3.x; perbarui bila model baru punya batas lain.
+        $maxTokens = min((int) ($options['max_tokens'] ?? 8192), preg_match('/3-(haiku|opus)/i', $model) ? 4096 : 8192);
         $payload = [
             'model' => $model,
-            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+            'max_tokens' => $maxTokens,
             'messages' => $formattedMessages,
             'temperature' => (float) ($options['temperature'] ?? 0.7),
         ];

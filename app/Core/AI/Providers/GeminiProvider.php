@@ -74,7 +74,7 @@ class GeminiProvider implements AiProviderInterface
             'contents' => $contents,
             'generationConfig' => [
                 'temperature' => (float) ($options['temperature'] ?? 0.7),
-                'maxOutputTokens' => 2048,
+                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 8192),
             ],
         ];
 

@@ -274,6 +274,7 @@ class TenantAssistantService
             'model' => $activeModel,
             'temperature' => $setting?->temperature ?? 0.7,
             'api_endpoint' => $activeEndpoint,
+            'max_tokens' => (int) config('rudimah.ai.max_output_tokens', 8192),
         ];
 
         try {
