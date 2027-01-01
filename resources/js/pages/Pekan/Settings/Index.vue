@@ -298,7 +298,7 @@ function deleteAccount() {
         @click="mainSection = 'categories'"
       >
         <span>Kategori Transaksi</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+        <span class="px-2 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
           {{ (categories || []).length }}
         </span>
       </button>
@@ -314,7 +314,7 @@ function deleteAccount() {
         @click="mainSection = 'accounts'"
       >
         <span>Metode Pembayaran</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+        <span class="px-2 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
           {{ (accounts || []).length }}
         </span>
       </button>
@@ -340,7 +340,7 @@ function deleteAccount() {
         description="Kelola pos pengeluaran, pemasukan, dan tabungan kas untuk pencatatan transaksi, anggaran bulanan, dan ekstraksi struk OCR"
       >
         <template #actions>
-          <RdButton variant="primary" size="sm" @click="openCreateModal">
+          <RdButton variant="primary" size="sm" class="min-h-11" @click="openCreateModal">
             + Tambah Kategori
           </RdButton>
         </template>
@@ -358,7 +358,7 @@ function deleteAccount() {
             @click="categoryTab = 'all'"
           >
             <span>Semua Kategori</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
               {{ (categories || []).length }}
             </span>
           </button>
@@ -374,7 +374,7 @@ function deleteAccount() {
             @click="categoryTab = 'expense'"
           >
             <span>Pengeluaran</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
               {{ expenseCount }}
             </span>
           </button>
@@ -390,7 +390,7 @@ function deleteAccount() {
             @click="categoryTab = 'income'"
           >
             <span>Pemasukan</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
               {{ incomeCount }}
             </span>
           </button>
@@ -406,7 +406,7 @@ function deleteAccount() {
             @click="categoryTab = 'savings'"
           >
             <span>Tabungan</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="px-1.5 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
               {{ savingsCount }}
             </span>
           </button>
@@ -494,7 +494,7 @@ function deleteAccount() {
             </template>
 
             <template #account_type="{ value }">
-              <RdBadge variant="neutral" class="whitespace-nowrap uppercase text-[10px]">
+              <RdBadge variant="neutral" class="whitespace-nowrap uppercase text-xs">
                 {{ value === 'cash' ? 'Tunai' : (value === 'bank' ? 'Bank' : (value === 'ewallet' ? 'E-Wallet' : (value === 'credit_card' ? 'Kartu Kredit' : 'Lainnya'))) }}
               </RdBadge>
             </template>

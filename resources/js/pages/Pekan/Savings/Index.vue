@@ -58,7 +58,7 @@ function openPreview(url: string, title: string) {
       >
         <div class="flex items-center justify-between mb-1.5">
           <code
-            class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] select-all cursor-default"
+            class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs select-all cursor-default"
             :title="s.id"
           >
             #{{ s.id && s.id.length > 8 ? s.id.substring(0, 8) : s.id }}
@@ -86,7 +86,7 @@ function openPreview(url: string, title: string) {
               <img :src="img.url" :alt="img.name || 'Foto impian'" class="w-full h-full object-cover" />
             </button>
           </div>
-          <span class="text-[10px] text-slate-500 dark:text-slate-400">
+          <span class="text-xs text-slate-500 dark:text-slate-400">
             {{ s.images.length }} foto impian / berkas terlampir
           </span>
         </div>
@@ -107,18 +107,19 @@ function openPreview(url: string, title: string) {
             <span class="text-slate-500 dark:text-slate-400">Target Total:</span>
             <span class="font-semibold"><RdMoney :amount-minor="s.target_amount_minor" /></span>
           </div>
-          <div v-if="s.target_date" class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div v-if="s.target_date" class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Target Waktu:</span>
             <span><RdDateTime :value="s.target_date" format="date" /></span>
           </div>
         </div>
 
         <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between">
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 uppercase font-medium">Status: Aktif</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 uppercase font-medium">Status: Aktif</span>
           <a
             :href="`/t/${tenant.slug}/apps/pekan/savings/${s.id}/edit`"
             title="Ubah Pos Tabungan"
-            class="p-1.5 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
+            aria-label="Ubah Pos Tabungan"
+            class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

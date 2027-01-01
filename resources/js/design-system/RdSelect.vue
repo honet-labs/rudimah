@@ -45,7 +45,7 @@ defineEmits<{
       :required="required"
       :aria-invalid="!!error"
       :class="[
-        'w-full px-3 py-2 text-sm rounded-md border transition-colors focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-teal-700 disabled:bg-slate-100 disabled:cursor-not-allowed dark:bg-slate-800 dark:text-slate-100 cursor-pointer',
+        'w-full min-h-11 px-3 py-2 text-sm rounded-md border transition-colors focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-teal-700 disabled:bg-slate-100 disabled:cursor-not-allowed dark:bg-slate-800 dark:text-slate-100 cursor-pointer',
         error
           ? 'border-red-600 focus:ring-red-600 focus:border-red-600'
           : 'border-slate-300 dark:border-slate-700',

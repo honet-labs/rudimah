@@ -174,7 +174,7 @@ onUnmounted(() => {
       ref="triggerRef"
       type="button"
       :class="[
-        'rounded-full inline-flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-700/30 shrink-0 select-none',
+        'relative rounded-full inline-flex items-center justify-center transition-colors before:absolute before:-inset-2.5 before:content-[\'\'] cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-700/30 shrink-0 select-none',
         size === 'sm'
           ? 'w-5 h-5 text-slate-400 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800'
           : 'w-6 h-6 text-slate-400 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800',
@@ -219,7 +219,7 @@ onUnmounted(() => {
         >
           <!-- Header Info Card -->
           <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9" />
                 <path stroke-linecap="round" d="M12 16v-4M12 8h.01" />

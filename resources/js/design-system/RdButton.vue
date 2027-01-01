@@ -41,12 +41,13 @@ const variantClasses = computed(() => {
 const sizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'px-2.5 py-1.5 text-xs font-medium rounded-md';
+      // Visual 36 px, area sentuh 44 px lewat pseudo-element.
+      return "relative before:absolute before:-inset-1 before:content-[''] min-h-9 px-2.5 py-1.5 text-xs font-medium rounded-md";
     case 'lg':
       return 'px-5 py-2.5 text-base font-medium rounded-lg';
     case 'md':
     default:
-      return 'px-3.5 py-2 text-sm font-medium rounded-md';
+      return 'min-h-11 px-3.5 py-2 text-sm font-medium rounded-md';
   }
 });
 

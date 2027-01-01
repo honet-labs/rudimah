@@ -179,7 +179,7 @@ const transactionColumns = [
         @click="activeTab = 'active'"
       >
         <span>Anggaran Berjalan</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+        <span class="px-2 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
           {{ activeBudgets.length }}
         </span>
       </button>
@@ -195,7 +195,7 @@ const transactionColumns = [
         @click="activeTab = 'history'"
       >
         <span>Histori Anggaran</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+        <span class="px-2 py-0.5 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
           {{ historyBudgets.length }}
         </span>
       </button>
@@ -212,7 +212,7 @@ const transactionColumns = [
           <div>
             <div class="flex items-center gap-1.5 mb-1">
               <code
-                class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] select-all cursor-default"
+                class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs select-all cursor-default"
                 :title="b.id"
               >
                 #{{ b.id && b.id.length > 8 ? b.id.substring(0, 8) : b.id }}
@@ -258,7 +258,7 @@ const transactionColumns = [
             class="text-left group cursor-pointer focus:outline-none"
             title="Klik untuk melihat rincian transaksi"
           >
-            <span class="block text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 text-[11px] transition-colors flex items-center gap-1">
+            <span class="block text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 text-xs transition-colors flex items-center gap-1">
               <span>Realisasi</span>
               <svg class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -269,7 +269,7 @@ const transactionColumns = [
             </span>
           </button>
           <div class="text-right">
-            <span class="block text-slate-500 dark:text-slate-400 text-[11px]">Batas Plafon</span>
+            <span class="block text-slate-500 dark:text-slate-400 text-xs">Batas Plafon</span>
             <span class="font-semibold"><RdMoney :amount-minor="b.amount_limit_minor" /></span>
           </div>
         </div>
@@ -293,10 +293,10 @@ const transactionColumns = [
           </button>
         </div>
 
-        <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <span>Periode: {{ b.period_label || (b.period === 'monthly' ? 'Bulanan' : 'Mingguan') }}</span>
           <div class="flex items-center gap-1.5">
-            <span v-if="b.is_past" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mr-1">
+            <span v-if="b.is_past" class="text-xs text-slate-500 dark:text-slate-400 font-medium mr-1">
               Periode Selesai
             </span>
             <span v-else-if="b.progress_percent >= b.alert_threshold_pct" class="font-medium text-amber-800 dark:text-amber-400 mr-1">
@@ -307,7 +307,8 @@ const transactionColumns = [
             <a
               :href="`/t/${tenant.slug}/apps/pekan/budgets/${b.id}/edit`"
               title="Ubah Anggaran"
-              class="p-1.5 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+              aria-label="Ubah Anggaran"
+              class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -319,7 +320,8 @@ const transactionColumns = [
               type="button"
               @click.stop="confirmDelete(b)"
               title="Hapus Anggaran"
-              class="p-1.5 text-slate-500 hover:text-red-700 dark:text-slate-400 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+              aria-label="Hapus Anggaran"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-slate-500 hover:text-red-700 dark:text-slate-400 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -362,25 +364,25 @@ const transactionColumns = [
         <div class="p-3 sm:p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
-              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Kategori Anggaran</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-xs mb-0.5">Kategori Anggaran</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block">
                 {{ selectedBudgetForTransactions.category_name || 'Semua Kategori' }}
               </span>
             </div>
             <div>
-              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Periode Evaluasi</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-xs mb-0.5">Periode Evaluasi</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block">
                 {{ selectedBudgetForTransactions.period_label || 'Bulanan' }}
               </span>
             </div>
             <div>
-              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Batas Plafon</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-xs mb-0.5">Batas Plafon</span>
               <span class="font-semibold text-slate-800 dark:text-slate-100 block">
                 <RdMoney :amount-minor="selectedBudgetForTransactions.amount_limit_minor" />
               </span>
             </div>
             <div>
-              <span class="block text-slate-500 dark:text-slate-400 text-[11px] mb-0.5">Total Realisasi</span>
+              <span class="block text-slate-500 dark:text-slate-400 text-xs mb-0.5">Total Realisasi</span>
               <span class="font-bold text-teal-800 dark:text-teal-300 block">
                 <RdMoney :amount-minor="selectedBudgetForTransactions.spent_amount_minor" />
               </span>
@@ -432,7 +434,7 @@ const transactionColumns = [
                   <RdDateTime :value="value" format="date" />
                 </div>
                 <code
-                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono text-[10px] select-all cursor-default block w-fit"
+                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono text-xs select-all cursor-default block w-fit"
                   :title="item.id"
                 >
                   #{{ item.id && item.id.length > 8 ? item.id.substring(0, 8) : item.id }}
@@ -446,10 +448,10 @@ const transactionColumns = [
                 <span class="font-semibold text-slate-800 dark:text-slate-100 text-xs block truncate" :title="item.description || '-'">
                   {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : '-' }}
                 </span>
-                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 dark:text-slate-400 truncate" :title="item.merchant_name">
+                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-xs text-slate-500 dark:text-slate-400 truncate" :title="item.merchant_name">
                   {{ item.merchant_name }}
                 </div>
-                <div v-if="item.items && item.items.length > 0" class="text-[11px] text-teal-700 dark:text-teal-400 font-medium">
+                <div v-if="item.items && item.items.length > 0" class="text-xs text-teal-700 dark:text-teal-400 font-medium">
                   <button
                     type="button"
                     @click.stop="openItemsModal(item)"
@@ -492,7 +494,7 @@ const transactionColumns = [
                 <button
                   type="button"
                   @click.stop="openPreview(item.images[0].url, `${item.merchant_name || item.description || 'Transaksi'} - Lampiran Struk`, item.images)"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
                   title="Lihat berkas lampiran struk"
                 >
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -572,24 +574,24 @@ const transactionColumns = [
                 <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
                   {{ item.description ? item.description.replace(/^Struk Belanja:\s*/i, '') : (item.merchant_name || 'Pengeluaran') }}
                 </h4>
-                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <div v-if="item.merchant_name && item.merchant_name !== item.description" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {{ item.merchant_name }}
                 </div>
               </div>
 
               <!-- Baris 3: ID, Kategori, & Multi-item -->
               <div class="flex items-center gap-1.5 flex-wrap">
-                <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono text-[10px]">
+                <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono text-xs">
                   #{{ item.id && item.id.length > 8 ? item.id.substring(0, 8) : item.id }}
                 </code>
-                <span v-if="item.category_name" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                <span v-if="item.category_name" class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                   {{ item.category_name }}
                 </span>
                 <button
                   v-if="item.items && item.items.length > 0"
                   type="button"
                   @click.stop="openItemsModal(item)"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 border border-teal-200/80 dark:border-teal-800 cursor-pointer"
+                  class="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 border border-teal-200/80 dark:border-teal-800 cursor-pointer"
                 >
                   {{ item.items.length }} item barang
                 </button>
@@ -610,7 +612,7 @@ const transactionColumns = [
                     </svg>
                     <span>Struk ({{ item.images.length }})</span>
                   </button>
-                  <span v-else class="text-[11px] text-slate-500 dark:text-slate-400">Tanpa lampiran</span>
+                  <span v-else class="text-xs text-slate-500 dark:text-slate-400">Tanpa lampiran</span>
                 </div>
 
                 <a
@@ -664,25 +666,25 @@ const transactionColumns = [
         <!-- Header Ringkasan Transaksi -->
         <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.description">
               {{ selectedTransactionForItems.description || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.merchant_name">
               {{ selectedTransactionForItems.merchant_name || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 block mt-0.5">
               <RdDateTime :value="selectedTransactionForItems.transaction_date" format="date" />
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
             <span class="font-bold text-teal-800 dark:text-teal-300 block mt-0.5">
               <RdMoney :amount-minor="selectedTransactionForItems.amount_minor" />
             </span>

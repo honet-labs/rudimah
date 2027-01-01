@@ -346,12 +346,13 @@ function statusLabel(status?: string): string {
 
             <!-- 7. Aksi (Icon-Only Buttons) -->
             <template #actions="{ item }">
-              <div class="flex items-center justify-center gap-1">
+              <div class="flex items-center justify-center gap-2">
                 <!-- Bayar -->
                 <button
                   type="button"
-                  class="p-1.5 text-teal-700 hover:text-teal-900 dark:text-teal-400 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+                  class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-teal-700 hover:text-teal-900 dark:text-teal-400 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
                   title="Bayar Tagihan"
+                  aria-label="Bayar Tagihan"
                   @click.stop="openPayModal(item)"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -361,8 +362,9 @@ function statusLabel(status?: string): string {
                 <!-- Riwayat -->
                 <button
                   type="button"
-                  class="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+                  class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
                   :title="`Riwayat Pembayaran${item.payments && item.payments.length > 0 ? ` (${item.payments.length})` : ''}`"
+                  aria-label="Riwayat Pembayaran"
                   @click.stop="openHistory(item)"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -372,8 +374,9 @@ function statusLabel(status?: string): string {
                 <!-- Rincian -->
                 <button
                   type="button"
-                  class="p-1.5 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+                  class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
                   title="Rincian Tagihan"
+                  aria-label="Rincian Tagihan"
                   @click.stop="openDetail(item)"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -385,7 +388,8 @@ function statusLabel(status?: string): string {
                 <a
                   :href="`/t/${tenantSlug}/apps/pekan/reminders/${item.id}/edit`"
                   title="Ubah Tagihan"
-                  class="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
+                  aria-label="Ubah Tagihan"
+                  class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -395,7 +399,8 @@ function statusLabel(status?: string): string {
                 <button
                   type="button"
                   title="Hapus Tagihan"
-                  class="p-1.5 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+                  aria-label="Hapus Tagihan"
+                  class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
                   @click.stop="confirmDelete(item)"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -474,11 +479,12 @@ function statusLabel(status?: string): string {
           </div>
 
           <!-- Aksi Mobile: Bayar, Riwayat, Rincian, Ubah, Hapus (Icon-Only Buttons) -->
-          <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <button
               type="button"
-              class="p-2 text-teal-700 hover:text-teal-900 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/50 rounded-md inline-flex items-center justify-center cursor-pointer"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-teal-700 hover:text-teal-900 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/50 rounded-md inline-flex items-center justify-center cursor-pointer"
               title="Bayar Tagihan"
+              aria-label="Bayar tagihan"
               @click="openPayModal(rem)"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -487,8 +493,9 @@ function statusLabel(status?: string): string {
             </button>
             <button
               type="button"
-              class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center cursor-pointer"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center cursor-pointer"
               :title="`Riwayat Pembayaran${rem.payments && rem.payments.length > 0 ? ` (${rem.payments.length})` : ''}`"
+              aria-label="Riwayat pembayaran"
               @click="openHistory(rem)"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -497,8 +504,9 @@ function statusLabel(status?: string): string {
             </button>
             <button
               type="button"
-              class="p-2 text-slate-600 hover:text-teal-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center cursor-pointer"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-slate-600 hover:text-teal-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center cursor-pointer"
               title="Rincian Tagihan"
+              aria-label="Rincian tagihan"
               @click="openDetail(rem)"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -509,7 +517,8 @@ function statusLabel(status?: string): string {
             <a
               :href="`/t/${tenantSlug}/apps/pekan/reminders/${rem.id}/edit`"
               title="Ubah Tagihan"
-              class="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center"
+              aria-label="Ubah tagihan"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-slate-600 hover:text-slate-900 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md inline-flex items-center justify-center"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -518,7 +527,8 @@ function statusLabel(status?: string): string {
             <button
               type="button"
               title="Hapus Tagihan"
-              class="p-2 text-red-600 hover:text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-md inline-flex items-center justify-center cursor-pointer"
+              aria-label="Hapus tagihan"
+              class="relative before:absolute before:-inset-1 before:content-[''] size-9 text-red-600 hover:text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-md inline-flex items-center justify-center cursor-pointer"
               @click="confirmDelete(rem)"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -562,7 +572,7 @@ function statusLabel(status?: string): string {
             :error="payForm.errors.transaction_id"
             @update:model-value="onPayTransactionSelected"
           />
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Pilih bila tagihan ini sudah Anda catat di daftar Transaksi. Nominal, tanggal, akun, dan kategori mengikuti transaksi tersebut.
           </p>
         </div>
@@ -731,7 +741,7 @@ function statusLabel(status?: string): string {
           class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg"
         >
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold uppercase text-[11px] border-b border-slate-200 dark:border-slate-800">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 font-semibold uppercase text-xs border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th class="px-3 py-2.5">Tanggal Bayar</th>
                 <th class="px-3 py-2.5 text-right">Nominal</th>

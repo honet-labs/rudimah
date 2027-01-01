@@ -176,11 +176,11 @@ const columns = [
           @update:model-value="applyFilter(1)"
         />
         <div class="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-1">
-          <RdButton type="submit" variant="primary" size="md" class="h-10 whitespace-nowrap justify-center">
+          <RdButton type="submit" variant="primary" size="md" class="h-11 whitespace-nowrap justify-center">
             Terapkan Filter
           </RdButton>
           <a :href="`/t/${tenant.slug}/apps/pekan/reports`" class="flex">
-            <RdButton type="button" variant="outline" size="md" class="w-full h-10 whitespace-nowrap justify-center">
+            <RdButton type="button" variant="outline" size="md" class="w-full h-11 whitespace-nowrap justify-center">
               Lihat Laporan
             </RdButton>
           </a>
@@ -304,7 +304,8 @@ const columns = [
               <a
                 :href="`/t/${tenantSlug}/apps/pekan/transactions/${item.id}`"
                 title="Rincian Transaksi"
-                class="p-1.5 text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
+                aria-label="Rincian transaksi"
+                class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -314,7 +315,8 @@ const columns = [
               <a
                 :href="`/t/${tenantSlug}/apps/pekan/transactions/${item.id}/edit`"
                 title="Ubah Transaksi"
-                class="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
+                aria-label="Ubah transaksi"
+                class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors inline-flex items-center justify-center"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -323,7 +325,8 @@ const columns = [
               <button
                 type="button"
                 title="Hapus Transaksi"
-                class="p-1.5 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
+                aria-label="Hapus transaksi"
+                class="relative size-9 before:absolute before:-inset-1 before:content-[''] text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md transition-colors inline-flex items-center justify-center cursor-pointer"
                 @click.stop="confirmDelete(item)"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -365,7 +368,7 @@ const columns = [
             </div>
 
             <!-- Meta: jenis, tanggal, sumber dana, kategori -->
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
               <RdBadge :variant="item.type === 'income' ? 'success' : (item.type === 'savings' ? 'info' : 'neutral')">
                 {{ item.type === 'income' ? 'Pemasukan' : (item.type === 'savings' ? 'Tabungan' : 'Pengeluaran') }}
               </RdBadge>
@@ -392,7 +395,7 @@ const columns = [
               <button
                 v-if="item.items.length > 2"
                 type="button"
-                class="text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+                class="text-xs font-medium text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                 @click.stop="openItemsModal(item)"
               >
                 +{{ item.items.length - 2 }} item lainnya
@@ -402,7 +405,7 @@ const columns = [
             <button
               v-if="item.images && item.images.length > 0"
               type="button"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
               @click.stop="openPreview(item.images[0].url, `${item.merchant_name || item.description || 'Transaksi'} - Lampiran Struk`, item.images)"
             >
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -557,25 +560,25 @@ const columns = [
         <!-- Header Ringkasan Transaksi -->
         <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Nama Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.description">
               {{ selectedTransactionForItems.description || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Nama Merchant</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 truncate block mt-0.5" :title="selectedTransactionForItems.merchant_name">
               {{ selectedTransactionForItems.merchant_name || '-' }}
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Tanggal Transaksi</span>
             <span class="font-semibold text-slate-800 dark:text-slate-100 block mt-0.5">
               <RdDateTime :value="selectedTransactionForItems.transaction_date" format="date" />
             </span>
           </div>
           <div>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Total Nilai</span>
             <span class="font-bold text-teal-800 dark:text-teal-300 block mt-0.5">
               <RdMoney :amount-minor="selectedTransactionForItems.amount_minor" />
             </span>
@@ -604,7 +607,7 @@ const columns = [
                 <td class="py-2 px-3 text-center text-slate-500 dark:text-slate-400 font-mono">{{ idx + 1 }}</td>
                 <td class="py-2 px-3 font-medium text-slate-800 dark:text-slate-200">
                   {{ it.item_name }}
-                  <span v-if="it.notes" class="block text-[11px] text-slate-500 dark:text-slate-400 font-normal">{{ it.notes }}</span>
+                  <span v-if="it.notes" class="block text-xs text-slate-500 dark:text-slate-400 font-normal">{{ it.notes }}</span>
                 </td>
                 <td class="py-2 px-3 text-center font-mono font-medium text-slate-700 dark:text-slate-300">
                   {{ formatQuantity(it.quantity) }}

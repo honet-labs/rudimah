@@ -165,18 +165,18 @@ function printReport() {
               <select
                 id="report-period"
                 v-model="period"
-                class="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800"
+                class="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 text-xs bg-white dark:bg-slate-800"
                 @change="applyPeriod"
               >
                 <option v-for="(label, value) in periods" :key="value" :value="value">{{ label }}</option>
               </select>
-              <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 <RdDateTime :value="report.from" format="date" /> &ndash; <RdDateTime :value="report.to" format="date" />
               </p>
             </div>
 
             <div class="pt-2">
-              <RdButton variant="primary" size="sm" class="w-full justify-center" @click="applyPeriod">
+              <RdButton variant="primary" size="sm" class="w-full min-h-11 justify-center" @click="applyPeriod">
                 Perbarui Laporan
               </RdButton>
             </div>

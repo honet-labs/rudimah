@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import RdTenantSwitcher from '../design-system/RdTenantSwitcher.vue';
 import RdAppLauncher from '../design-system/RdAppLauncher.vue';
@@ -28,6 +28,8 @@ const props = withDefaults(
 
 const isMobileNavOpen = ref(false);
 const navToggleRef = ref<HTMLButtonElement | null>(null);
+const navPanelRef = ref<HTMLElement | null>(null);
+const navCloseRef = ref<HTMLButtonElement | null>(null);
 const isUserMenuOpen = ref(false);
 
 const currentDateTime24H = ref('');
@@ -62,12 +64,27 @@ onUnmounted(() => {
 function handleNavKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     isMobileNavOpen.value = false;
+    return;
+  }
+  if (event.key !== 'Tab' || !navPanelRef.value) return;
+
+  const focusable = [...navPanelRef.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), select, input')];
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
   }
 }
 
 watch(isMobileNavOpen, open => {
   if (open) {
     document.addEventListener('keydown', handleNavKeydown);
+    nextTick(() => navCloseRef.value?.focus());
   } else {
     document.removeEventListener('keydown', handleNavKeydown);
     navToggleRef.value?.focus();
@@ -392,6 +409,7 @@ function isCurrentRoute(targetPath: string): boolean {
       >
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="isMobileNavOpen = false"></div>
         <div
+          ref="navPanelRef"
           id="mobile-nav"
           role="dialog"
           aria-modal="true"
@@ -403,8 +421,9 @@ function isCurrentRoute(targetPath: string): boolean {
               Navigasi {{ appName }}
             </span>
             <button
+              ref="navCloseRef"
               type="button"
-              class="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              class="size-9 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               @click="isMobileNavOpen = false"
               aria-label="Tutup menu navigasi"
             >

@@ -212,6 +212,9 @@ const server = http.createServer(async (request, response) => {
           await navToggle.click();
           const drawer = page.getByRole('dialog', { name: 'Navigasi PEKAN' });
           assert.equal(await drawer.isVisible(), true, 'tablet nav drawer opens');
+          assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Tutup menu navigasi', 'focus moves into drawer');
+          await page.keyboard.press('Shift+Tab');
+          assert.equal(await page.evaluate(() => document.getElementById('mobile-nav')?.contains(document.activeElement)), true, 'focus trapped in drawer');
           await page.keyboard.press('Escape');
           assert.equal(await drawer.count(), 0, 'tablet nav drawer closes on Escape');
           assert.equal(await navToggle.evaluate(el => el === document.activeElement), true, 'focus returns to nav toggle');
@@ -258,6 +261,11 @@ const server = http.createServer(async (request, response) => {
           await page.getByText('Rp 70.000', { exact: true }).waitFor();
           assert.match(new URL(page.url()).search, /start_date=2026-11-02/);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+        if (component === 'Pekan/Transactions/Index' && width === 360) {
+          // Kontrol filter memakai tinggi 44 px agar nyaman disentuh.
+          assert.ok((await page.locator('main input').first().boundingBox()).height >= 44, 'filter input 44px');
+          assert.ok((await page.locator('main select').first().boundingBox()).height >= 44, 'filter select 44px');
         }
         if (component === 'Assistant/Index') {
           // Kolom kirim harus terlihat tanpa menggeser halaman: tinggi layout memakai 100dvh, bukan 100vh.
