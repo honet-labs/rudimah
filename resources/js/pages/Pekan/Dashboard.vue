@@ -154,7 +154,7 @@ const txColumns = [
           <RdButton
             variant="outline"
             size="sm"
-            class="relative size-9 px-0! before:absolute before:-inset-1 before:content-[''] lg:hidden!"
+            class="relative size-11 px-0! lg:hidden!"
             :aria-expanded="isActionMenuOpen"
             aria-controls="dashboard-actions"
             aria-label="Menu aksi cepat"
@@ -213,13 +213,13 @@ const txColumns = [
     </RdPageHeader>
 
     <!-- Kartu Metrik Utama -->
-    <div class="mb-6 grid grid-cols-2 gap-3 [&>*]:min-w-0 sm:gap-4 xl:grid-cols-4">
+    <div class="mb-6 grid grid-cols-2 gap-3 [&>*]:min-w-0 sm:gap-4 md:grid-cols-4">
       <RdCard padding>
         <div class="flex items-center gap-1.5">
           <RdInfoTooltip text="Total seluruh mutasi kas masuk bulan berjalan" size="sm" title="Pemasukan" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pemasukan Bulan Ini</span>
         </div>
-        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] xl:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.incomeMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -229,7 +229,7 @@ const txColumns = [
           <RdInfoTooltip text="Total mutasi belanja dan biaya bulan berjalan" size="sm" title="Pengeluaran" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pengeluaran Bulan Ini</span>
         </div>
-        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] xl:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.expenseMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -239,7 +239,7 @@ const txColumns = [
           <RdInfoTooltip text="Jumlah pengeluaran yang terpakai di semua pos anggaran yang berlaku hari ini" size="sm" title="Anggaran Aktif" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Penggunaan Anggaran</span>
         </div>
-        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] xl:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.budgetSpentMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>
@@ -249,7 +249,7 @@ const txColumns = [
           <RdInfoTooltip text="Total akumulasi saldo dari seluruh pos simpanan aktif" size="sm" title="Tabungan" />
           <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Akumulasi Tabungan</span>
         </div>
-        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] sm:text-xl dark:text-white">
+        <div class="mt-1 text-base font-bold text-slate-900 [overflow-wrap:anywhere] xl:text-xl dark:text-white">
           <RdMoney :amount-minor="summary.savingsMinor" :masked="isNominalHidden" />
         </div>
       </RdCard>

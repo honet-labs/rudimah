@@ -203,6 +203,17 @@ const server = http.createServer(async (request, response) => {
           assert.equal(order, true, `information icon before title: ${component}`);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no page overflow: ${width}/${component}`);
+        if (width === 768 && component === 'Pekan/Dashboard') {
+          // Tablet: sidebar penuh diganti drawer supaya konten tidak terjepit.
+          const navToggle = page.getByRole('button', { name: 'Buka menu navigasi' });
+          assert.equal(await page.locator('aside').isVisible(), false, 'sidebar collapsed on tablet');
+          await navToggle.click();
+          const drawer = page.getByRole('dialog', { name: 'Navigasi PEKAN' });
+          assert.equal(await drawer.isVisible(), true, 'tablet nav drawer opens');
+          await page.keyboard.press('Escape');
+          assert.equal(await drawer.count(), 0, 'tablet nav drawer closes on Escape');
+          assert.equal(await navToggle.evaluate(el => el === document.activeElement), true, 'focus returns to nav toggle');
+        }
         if (component === 'Pekan/Dashboard') {
           // Satu panel aksi: berlabel di layar lebar, ikon saja di dalam menu titik tiga pada layar kecil.
           const kebab = page.getByRole('button', { name: 'Menu aksi cepat' });

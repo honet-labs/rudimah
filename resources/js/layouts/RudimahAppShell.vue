@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import RdTenantSwitcher from '../design-system/RdTenantSwitcher.vue';
 import RdAppLauncher from '../design-system/RdAppLauncher.vue';
@@ -27,6 +27,7 @@ const props = withDefaults(
 );
 
 const isMobileNavOpen = ref(false);
+const navToggleRef = ref<HTMLButtonElement | null>(null);
 const isUserMenuOpen = ref(false);
 
 const currentDateTime24H = ref('');
@@ -54,6 +55,22 @@ onMounted(() => {
 onUnmounted(() => {
   if (clockTimer !== null) {
     clearInterval(clockTimer);
+  }
+  document.removeEventListener('keydown', handleNavKeydown);
+});
+
+function handleNavKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    isMobileNavOpen.value = false;
+  }
+}
+
+watch(isMobileNavOpen, open => {
+  if (open) {
+    document.addEventListener('keydown', handleNavKeydown);
+  } else {
+    document.removeEventListener('keydown', handleNavKeydown);
+    navToggleRef.value?.focus();
   }
 });
 
@@ -191,10 +208,13 @@ function isCurrentRoute(targetPath: string): boolean {
       <div class="flex items-center gap-3">
         <!-- Mobile hamburger -->
         <button
+          ref="navToggleRef"
           type="button"
-          class="md:hidden p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          class="lg:hidden size-11 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
           @click="isMobileNavOpen = !isMobileNavOpen"
-          aria-label="Buka menu navigasi"
+          :aria-expanded="isMobileNavOpen"
+          aria-controls="mobile-nav"
+          :aria-label="isMobileNavOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
         >
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -233,7 +253,7 @@ function isCurrentRoute(targetPath: string): boolean {
       <!-- Right Header Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
         <!-- Tanggal dan Jam 24H di samping label Aplikasi -->
-        <div class="hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+        <div class="hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
           <svg class="w-3.5 h-3.5 text-slate-400 dark:text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -241,7 +261,7 @@ function isCurrentRoute(targetPath: string): boolean {
         </div>
 
         <!-- App Indicator Badge (Aplikasi: PEKAN) -->
-        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
           Aplikasi: {{ appName }}
         </span>
 
@@ -277,7 +297,7 @@ function isCurrentRoute(targetPath: string): boolean {
           >
             <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 text-xs">
               <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">{{ userName }}</p>
-              <p class="text-slate-500 dark:text-slate-400 text-[11px] truncate">{{ currentUser.email }}</p>
+              <p class="text-slate-500 dark:text-slate-400 text-xs truncate">{{ currentUser.email }}</p>
             </div>
             <a
               href="/profile"
@@ -292,7 +312,7 @@ function isCurrentRoute(targetPath: string): boolean {
               Administrasi Sistem
             </a>
             <div class="px-3 py-1.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 border-t border-slate-100 dark:border-slate-800">
-              <span class="text-[11px]">Mode Tampilan</span>
+              <span class="text-xs">Mode Tampilan</span>
               <RdThemeToggle size="sm" />
             </div>
             <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
@@ -313,7 +333,7 @@ function isCurrentRoute(targetPath: string): boolean {
       <!-- Desktop Sidebar -->
       <aside
         :class="[
-          'print:hidden hidden md:flex flex-col w-60 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 sticky top-14 h-[calc(100dvh-3.5rem)] self-start z-20',
+          'print:hidden hidden lg:flex flex-col w-60 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 sticky top-14 h-[calc(100dvh-3.5rem)] self-start z-20',
           noPadding ? 'h-full' : ''
         ]"
       >
@@ -357,21 +377,27 @@ function isCurrentRoute(targetPath: string): boolean {
         <!-- Footer Workspace / Platform Status -->
         <div v-if="appKey === 'admin'" class="p-3.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 shrink-0">
           <div class="font-semibold text-slate-900 dark:text-slate-100">Cakupan: Seluruh Platform</div>
-          <div class="text-[11px] text-teal-700 dark:text-teal-400 font-bold uppercase mt-0.5">Hak: Super Administrator</div>
+          <div class="text-xs text-teal-700 dark:text-teal-400 font-bold uppercase mt-0.5">Hak: Super Administrator</div>
         </div>
         <div v-else class="p-3.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 shrink-0">
           <div class="font-medium truncate">Ruang: <span class="font-semibold text-slate-900 dark:text-slate-100">{{ currentTenant.name }}</span></div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Peran: {{ tenantRole }}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Peran: {{ tenantRole }}</div>
         </div>
       </aside>
 
       <!-- Mobile Navigation Drawer -->
       <div
         v-if="isMobileNavOpen"
-        class="fixed inset-0 z-50 md:hidden flex"
+        class="fixed inset-0 z-50 lg:hidden flex"
       >
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="isMobileNavOpen = false"></div>
-        <div class="relative w-72 bg-white dark:bg-slate-900 h-full p-4 flex flex-col z-10 shadow-2xl">
+        <div
+          id="mobile-nav"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="`Navigasi ${appName}`"
+          class="relative w-72 bg-white dark:bg-slate-900 h-full p-4 flex flex-col z-10 shadow-2xl"
+        >
           <div class="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-slate-800 mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Navigasi {{ appName }}
@@ -435,12 +461,12 @@ function isCurrentRoute(targetPath: string): boolean {
             <div class="pt-2.5 border-t border-slate-200 dark:border-slate-800">
               <div v-if="appKey === 'admin'" class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
                 <div class="font-semibold text-slate-900 dark:text-slate-100">Cakupan: Seluruh Platform</div>
-                <div class="text-[11px] text-teal-700 dark:text-teal-400 font-bold uppercase mt-0.5">Hak: Super Administrator</div>
+                <div class="text-xs text-teal-700 dark:text-teal-400 font-bold uppercase mt-0.5">Hak: Super Administrator</div>
               </div>
               <div v-else class="space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <span>Ruang</span>
-                  <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ tenantRole }}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">{{ tenantRole }}</span>
                 </div>
                 <RdTenantSwitcher
                   :current-tenant="currentTenant"
